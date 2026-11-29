@@ -170,16 +170,32 @@ const NeonAccounts = (() => {
     Object.assign(active,{avatar,accent});
   }
 
-  async function readClan(){
-    const {data,error}=await client.from('neon_clans').select('name,crest').maybeSingle();
-    if(error)throw new Error('Не удалось загрузить клан.');
+  const clanMessages={
+    PROFILE_REQUIRED:'Сначала завершите настройку профиля.',
+    INVITE_NOT_FOUND:'Приглашение не найдено.',
+    ALREADY_MEMBER:'Вы уже состоите в клане.',
+    CLAN_REQUIRED:'Вступите в клан или создайте свой.',
+    STAGE_CHANGED:'Открылся другой этап. Обновите экран.',
+    ATTEMPT_PENDING:'Сначала завершите начатую попытку.',
+    NO_ATTEMPTS:'Попытки на сегодня закончились.',
+    RAID_LOCKED:'Для рейда сначала нанесите урон в бою на этом этапе.',
+    ATTEMPT_NOT_FOUND:'Попытка не найдена.',
+    ATTEMPT_EXPIRED:'Время попытки истекло.',
+  };
+  async function clanRequest(name,payload){
+    const {data,error}=await client.rpc('neon_clan_'+name,payload);
+    if(error)throw Object.assign(new Error(clanMessages[error.message]||'Связь с кланом недоступна. Повторите попытку.'),{code:error.message});
     return data;
   }
+  const readClan=()=>clanRequest('status');
+  const joinClan=code=>clanRequest('join',{code});
+  const beginClan=(mode,stage)=>clanRequest('begin',{attempt_mode:mode,expected_stage:stage});
+  const finishClan=(id,damage)=>clanRequest('finish',{attempt_id:id,reported_damage:damage});
 
   async function createClan(name,crest){
     const clans=client.from('neon_clans');
-    const {data,error}=await clans.insert({name,crest}).select('name,crest').single();
-    if(!error)return data;
+    const {error}=await clans.insert({name,crest});
+    if(!error)return readClan();
     if(error.code==='23505'){
       const own=await readClan();
       if(own)return own;
@@ -232,6 +248,6 @@ const NeonAccounts = (() => {
   }
   window.addEventListener('online',()=>{if(queued)sync()});
   return {accents, configured,nickname,validNick,normalizeLogin,deviceSignUp,deviceSignIn,oauth,
-    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,
+    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,joinClan,beginClan,finishClan,
     get active(){return active},get restoreSave(){return restoreSave}};
 })();

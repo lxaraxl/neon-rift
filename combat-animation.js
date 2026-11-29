@@ -15,6 +15,9 @@ const CombatAnimation = (() => {
   ));
   const newerSheets = new Set(['cipher','grom','lyra','pixel','rain','raven','tesla','zhar']);
   const frontLeft = new Set(['cipher','raven']);
+  // Volta's rear three-quarter artwork is only slightly rotated. Use her explicit
+  // profiles sooner so the railgun reads as pointing across the field.
+  const sideThreshold={volta:.70};
   const backLeft = new Set(['bastion','cipher','grom','kairos','lyra','mila','nyx','pixel','scrap','tesla','zhar']);
   const atlas = Object.fromEntries(Object.keys(groups).map(name=>[name,new Map()]));
   const atlasBudget = {rest:15e6,motion:14.5e6,clash:17e6,power:10e6};
@@ -94,7 +97,8 @@ const CombatAnimation = (() => {
     const vertical = Math.abs(dy);
     const face = down ? 'front' : 'back';
     const wasSide=previous?.view==='left'||previous?.view==='right';
-    const sideways=wasSide?1.44:1.72;
+    const limit=sideThreshold[hero]??1.15;
+    const sideways=wasSide?limit*.83:limit;
     if(horizontal>vertical*sideways){
       return {view:sign<0?'left':'right',flip:false,sign};
     }
@@ -102,9 +106,11 @@ const CombatAnimation = (() => {
     const sameSide=previous?.view.startsWith(face);
     const isNew=newerSheets.has(hero);
     const wasDiagonal=sameSide&&(previous.view.endsWith('-alt')===isNew);
-    const diagonal=horizontal>vertical*(wasDiagonal?.14:.19);
+    const diagonal=horizontal>vertical*(wasDiagonal?.10:.15);
     const alternate=isNew===diagonal;
-    const flip=horizontal<=vertical*.08&&sameSide?previous.flip:horizontal>vertical*.08&&original!==sign;
+    const previousAlt=previous?.view.endsWith('-alt');
+    const flip=horizontal<=vertical*.065&&sameSide&&previousAlt===alternate
+      ?previous.flip:horizontal>vertical*.065&&original!==sign;
     return {view:face+(alternate?'-alt':''),flip,sign:flip?-original:original};
   }
 

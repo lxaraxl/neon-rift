@@ -149,3 +149,39 @@ test('each portrait moves separate regions without folding or crushing the mesh'
     assert(moving,id+' has distinct poses');
   }
 });
+
+test('Volta uses a readable profile on her left-flank diagonal and mirrors a target switch',()=>{
+  const animation=load('combat-animation.js','CombatAnimation');
+  assert.equal(animation.facing('volta',93,-106).view,'right');
+  assert.equal(animation.facing('volta',-93,106).view,'left');
+  const left=animation.facing('volta',-32,-125);
+  const right=animation.facing('volta',48,-110,left);
+  assert.equal(left.sign,-1);
+  assert.equal(right.sign,1);
+  assert.equal(left.view,'back');
+  assert.equal(right.view,'back');
+  assert.notEqual(left.flip,right.flip);
+});
+
+test('a clan challenge unlocks raid on that stage and repeat submission cannot hit the next boss',async()=>{
+  const bosses=load('clan-bosses.js','ClanBosses',{crypto:require('node:crypto').webcrypto});
+  const guild={clan:{name:'Дозор',crest:'rift'}};
+  const run=bosses.local(guild,'Курьер',()=>{});
+  assert.equal(run.status().hp,7200);
+  await assert.rejects(run.begin('raid',1));
+  const challenge=await run.begin('challenge',1);
+  assert.equal((await run.begin('challenge',1)).id,challenge.id);
+  const result=await run.finish(challenge.id,7200);
+  assert.equal(result.applied,5400);
+  assert.equal(result.state.hp,1800);
+  const raid=await run.begin('raid',1);
+  assert.equal(bosses.raidDamage(result.state.best),4050);
+  const clear=await run.finish(raid.id,0);
+  assert.equal(clear.applied,1800);
+  assert.equal(clear.state.stage,2);
+  assert.equal(clear.state.hp,18000);
+  assert.equal(clear.state.awards.length,1);
+  assert.equal((await run.finish(raid.id,9000)).state.hp,18000);
+  assert.equal(run.status().tries,1);
+  await assert.rejects(run.begin('raid',2));
+});

@@ -210,23 +210,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .gbanner .gt b{font-size:22px;font-weight:900;display:block;text-shadow:0 2px 0 #000}.gbanner .gt small{font-size:12px;opacity:.9}
 .gbanner .rate{position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.55);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800}
 .pull-ov{position:absolute;inset:0;z-index:70;background:#05030d;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.portal{width:220px;height:220px;border-radius:50%;background:conic-gradient(from 0deg,var(--pc),#fff,var(--pc),#000,var(--pc));animation:spin 1s linear infinite,grow 1.6s forwards;filter:blur(2px);box-shadow:0 0 80px var(--pc)}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes grow{0%{scale:0}60%{scale:1}85%{scale:1.1}100%{scale:6;opacity:0}}
 .pull-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;width:100%}
 .pull-cards.one{grid-template-columns:1fr;width:200px}
 .pc{aspect-ratio:.72;border-radius:12px;position:relative;perspective:600px}
-.pc .in{position:absolute;inset:0;transition:transform .5s;transform-style:preserve-3d}
-.pc.flip .in{transform:rotateY(180deg)}
-.pc .fr,.pc .bk{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.pc .bk{background:linear-gradient(135deg,#3a1a80,#120a2a);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:28px}
-.pc .fr{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3px}
+.pc .fr{position:absolute;inset:0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3px}
 .pc .fr img{position:absolute;top:8%;width:92%}
 .pc .fr b{position:relative;font-size:9px;background:rgba(0,0,0,.7);border-radius:5px;padding:0 3px;text-align:center;line-height:1.2}
 .pc .fr .nw{position:absolute;top:2px;right:2px;background:var(--pink);font-size:8px;font-weight:900;padding:0 3px;border-radius:4px}
 .pc.UR .fr{box-shadow:0 0 18px #ffc23a;animation:urglow 1s infinite alternate}
 @keyframes urglow{to{box-shadow:0 0 30px #fff0a0}}
-.ur-flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#ffc23a 30%,transparent 70%);animation:urf 1.2s forwards;pointer-events:none}
-@keyframes urf{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 /* misc lists */
 .li{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(0,0,0,.3);margin-bottom:6px;border:1px solid rgba(255,255,255,.05)}
 .li .ic{font-size:26px;width:40px;text-align:center}.li .tx{flex:1;min-width:0}.li .tx b{display:block;font-size:13px}.li .tx small{color:var(--mut);font-size:11px}
@@ -845,8 +837,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .pull-results .pull-cards.one{grid-template-columns:minmax(0,166px);justify-content:center}
 .pull-results .pc{min-width:0;width:auto}
 .pull-results .pc .fr b{font-size:11px;overflow-wrap:anywhere}
-.pull-results .pc .bk .ico{width:45%;height:45%}
-.pull-ov.instant .pc .in{transition:none!important}
 .pull-actions{width:min(100%,400px);flex:none;padding-top:9px;display:grid;gap:8px;z-index:2}
 .pull-actions .row>.btn{min-height:44px;flex:1}
 .pull-ov>.pull-skip{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));min-height:44px}
@@ -855,7 +845,60 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .rift-choice .buff:focus-visible,.pull-ov .btn:focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
 @media(max-width:365px){.pull-results .pull-cards:not(.one){grid-template-columns:repeat(3,minmax(0,1fr))}.pull-results .hero-rank{letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){.pull-ov *{animation:none!important;transition:none!important}}
-</style></head><body><div id="app"></div><script src="miniatures.js?v=raven3"></script><script src="battle-layout.js?v=arena2"></script><script src="combat-animation.js?v=raven3"></script><script src="account-config.js"></script><script src="accounts.js?v=clans"></script><script src="hero-rank.js?v=1"></script><script src="hero-showcase.js?v=raven3"></script><script src="portrait-rig.js?v=1"></script><script src="profile-motion.js?v=jointed"></script><script src="title-chase.js?v=avenue"></script><script src="camp-patrol.js?v=roads"></script><script>
+/* Summon reveal */
+.skip-pull-pref{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-height:44px;margin:3px 0;color:#f7eafa;font:700 13px Manrope,system-ui}
+.skip-pull-pref input{width:19px;height:19px;accent-color:#c791ed}
+.summon-screen .skip-pull-pref{padding:0 10px;border-radius:10px;background:#25153ccc}
+.pull-ov[data-scene]{background:#100b22}
+.pull-stage{--light:color-mix(in srgb,var(--drop) 55%,#f4f1ff);position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;gap:12px;width:min(100%,385px);height:min(75%,540px);overflow:hidden;border-radius:30px;background:radial-gradient(ellipse at 50% 58%,#263851a0,#130c2750 65%,transparent)}
+.pull-ov[data-scene=rare] .pull-stage{background:radial-gradient(ellipse at 50% 57%,color-mix(in srgb,var(--drop) 37%,#20153e),#160f2a 62%,#100b22)}
+.pull-relic{position:relative;display:grid;place-items:center;width:clamp(72px,28vmin,124px);aspect-ratio:1;border:1px solid var(--light);border-radius:23%;background:linear-gradient(145deg,#372959,#101737);box-shadow:0 0 0 5px #7d64b02a,0 0 32px color-mix(in srgb,var(--drop) 42%,transparent);rotate:45deg;animation:relic-in .32s cubic-bezier(.18,1,.36,1) both}
+.pull-relic .ico{width:56%;height:56%;rotate:-45deg}
+.pull-ov[data-scene=rare] .pull-relic{animation:relic-rare .96s ease-out both}
+.pull-stage::before,.pull-stage::after{content:'';position:absolute;z-index:-1;pointer-events:none;inset:12% 16%;background:radial-gradient(ellipse,var(--drop),transparent 62%);opacity:.12;transform:scale(.6)}
+.pull-ov[data-scene=rare] .pull-stage::after{inset:2%;background:linear-gradient(105deg,transparent 36%,var(--light) 49.5%,transparent 50.7%) center/40% 100% no-repeat;opacity:0}
+.pull-preview{z-index:1;margin:0;display:grid;justify-items:center;align-content:center;gap:8px;max-width:95%;opacity:0;transform:translateY(14px) scale(.94)}
+.pull-preview img{width:min(57vmin,230px);height:min(47dvh,266px);object-fit:contain;filter:drop-shadow(0 8px 25px color-mix(in srgb,var(--drop) 62%,transparent))}
+.pull-preview figcaption{display:grid;gap:5px;text-align:center}
+.pull-preview .rarity{justify-self:center;border:1px solid var(--light);border-radius:999px;padding:3px 10px;color:var(--light);font:800 12px Manrope,system-ui}
+.pull-preview b{font:800 clamp(18px,5vw,28px)/1.07 Philosopher,serif;color:#fff4eb}
+.pull-stage:has(.pull-preview){gap:0}
+.pull-stage.is-open .pull-relic{display:none}
+.pull-stage.is-open::before{animation:reveal-halo .62s ease-out both}
+.pull-stage.is-open .pull-preview{animation:reward-in .33s cubic-bezier(.15,.8,.25,1) both}
+.pull-ov[data-scene=rare] .pull-stage.is-open .pull-preview{animation-duration:.49s}
+.pull-ov[data-scene=rare] .pull-stage.is-open::after{animation:rare-prism .64s ease-out both}
+@keyframes relic-in{from{opacity:.15;scale:.66;rotate:30deg}to{opacity:1;scale:1;rotate:45deg}}
+@keyframes relic-rare{0%{opacity:.2;scale:.68}32%,68%{opacity:1;scale:1}96%,100%{scale:1.12;box-shadow:0 0 45px var(--drop)}}
+@keyframes rare-prism{0%,35%{opacity:0;transform:scale(.55)}75%{opacity:.58;transform:scale(1.3)}100%{opacity:0;transform:scale(1.65)}}
+@keyframes reveal-halo{0%{opacity:.43;transform:scale(.52)}100%{opacity:.20;transform:scale(1.4)}}
+@keyframes reward-in{to{opacity:1;transform:none}}
+@media(max-height:440px){.pull-stage{height:78%}.pull-preview img{height:40dvh}.pull-preview b{font-size:18px}}
+/* Clan boss chain */
+.gacha.clan-screen{display:flex;flex-direction:column;overflow:hidden;padding:calc(12px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#20113260,#120a24d4),url(art/bg_guild.webp) center top/cover no-repeat!important}
+.clan-screen>.row,.clan-screen>.card,.clan-screen>.tabs{flex:none}
+.clan-screen>.body{min-height:0;overflow:auto;overscroll-behavior:contain}
+.clan-entry{margin-top:8px}.clan-entry .btn{flex:1;min-height:44px}
+.clan-entry .clan-create{margin:0;width:auto}
+.clan-tabs{flex-wrap:wrap}.clan-tabs button{flex:1 1 auto}
+.clan-boss-panel{display:grid;gap:8px;color:#fbecff}
+.clan-stages{display:flex;list-style:none;padding:6px;margin:0;gap:5px;background:#211332e8;border:1px solid #805ea0;border-radius:13px}
+.clan-stages li{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 3px;border-radius:7px;font:700 11px Manrope,system-ui;background:#36264f}
+.clan-stages li.current{color:#28163e;background:#ffdb8e}.clan-stages li.passed{background:#214a45;color:#cdf8d6}.clan-stages li.locked{color:#ddd0ee}
+.clan-boss-stage{text-align:center;padding:9px 9px 7px;border-radius:18px;border:1px solid color-mix(in srgb,var(--boss) 60%,#61517c);background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--boss) 25%,#201031),#1a132b 69%);overflow:hidden}
+.boss-stage-number{margin:0;font:800 11px Manrope,system-ui;color:var(--boss);text-transform:uppercase;letter-spacing:.07em}
+.clan-boss-stage h1{margin:3px 0 0;font:800 clamp(22px,6vw,32px) Philosopher,serif}
+.clan-boss-stage img{display:block;width:min(78%,223px);height:clamp(110px,28dvh,225px);object-fit:contain;margin:auto;filter:drop-shadow(0 5px 12px color-mix(in srgb,var(--boss) 43%,transparent))}
+.boss-health{padding:7px 8px;background:#170b2ccc;border-radius:9px;font:700 12px Manrope,system-ui}.boss-health span{white-space:nowrap}
+.boss-health progress{display:block;width:100%;height:9px;border:0;border-radius:8px;overflow:hidden;margin-top:6px;appearance:none;background:#42275d;accent-color:var(--boss)}
+.boss-health progress::-webkit-progress-bar{background:#42275d}.boss-health progress::-webkit-progress-value{background:var(--boss)}.boss-health progress::-moz-progress-bar{background:var(--boss)}
+.boss-rules p,.clan-boss-controls p{margin:3px 0 5px;font-size:12px}
+.boss-items{display:flex;gap:6px;flex-wrap:wrap}.boss-items span{white-space:nowrap;font-weight:800}
+.clan-boss-controls{position:sticky;bottom:0;display:grid;gap:5px;padding:8px;border:1px solid #8157ac;border-radius:12px;background:#211438e8;font:700 13px Manrope,system-ui}
+.clan-boss-controls .btn{flex:1;min-height:43px}.clan-boss-controls .btn:disabled{opacity:.5}.clan-boss-controls p{color:#e8d2f8}
+.clan-chain-complete{display:grid;justify-items:center;gap:6px;padding:20px}.clan-chain-complete>.ico,.clan-chain-complete>span{width:52px;height:52px}
+.clan-invitation input{flex:1;min-width:0;padding:6px;border:1px solid #824f93;border-radius:6px;background:#fff4dc;color:#3c2255}
+</style></head><body><div id="app"></div><script src="miniatures.js?v=raven3"></script><script src="battle-layout.js?v=arena2"></script><script src="combat-animation.js?v=aim4"></script><script src="account-config.js"></script><script src="accounts.js?v=clan-bosses"></script><script src="clan-bosses.js?v=1"></script><script src="hero-rank.js?v=1"></script><script src="hero-showcase.js?v=raven3"></script><script src="portrait-rig.js?v=1"></script><script src="profile-motion.js?v=jointed"></script><script src="title-chase.js?v=avenue"></script><script src="camp-patrol.js?v=roads"></script><script>
 // ===== ICONS: hand-made game icons (SVG), no emoji =====
 const ICON=(()=>{
   const G=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -2596,11 +2639,15 @@ const Battle=(()=>{
 
   function makeBg(type){const c=LOC.render(type,W,H,bgOpt)||SCENE.render(type,W,H,.36);rifts=LOC.makeRifts(W,H,bgOpt.rifts??2,[c.pal.n1,'#ff3d8a','#00ffc8']);return c}
   let amb={},rifts=null,bgOpt={},locSt={};
+  const clanArt=new Map();
   // ---------- unit ----------
   function mkUnit(u,side,i,buffs){
     const st=Object.assign({},u.st);
     if(buffs){if(buffs.atk)st.atk*=1+.2*buffs.atk;if(buffs.hp)st.hp*=1+.25*buffs.hp;if(buffs.crit)st.crit+=.2*buffs.crit;if(buffs.spd)st.spd+=15*buffs.spd}
-    const art=u.hid?(side==='a'?ART.get('hb:'+u.hid,()=>ART.heroBack(HMAP[u.hid])):ART.get('h:'+u.hid,()=>ART.hero(HMAP[u.hid]))):ART.get('m:'+u.mon+u.col,()=>ART.monster(u.mon,u.col));
+    if(u.clanArt&&!clanArt.has(u.clanArt)){
+      const image=new Image();image.src=u.clanArt;clanArt.set(u.clanArt,image);
+    }
+    const art=u.clanArt?clanArt.get(u.clanArt):u.hid?(side==='a'?ART.get('hb:'+u.hid,()=>ART.heroBack(HMAP[u.hid])):ART.get('h:'+u.hid,()=>ART.hero(HMAP[u.hid]))):ART.get('m:'+u.mon+u.col,()=>ART.monster(u.mon,u.col));
     const o={...u,side,idx:i,st,maxhp:Math.round(st.hp),hp:Math.round(st.hp),energy:buffs&&buffs.energy?50:0,s:{},art,dmg:0,heal:0,dead:false,x:0,y:0,ax:0,ay:0,anim:null,hitT:-Infinity,appear:now()+1150+i*110+(side==='e'?260:0)};
     if(u.hpFrac!=null){o.hp=Math.round(o.maxhp*u.hpFrac);if(o.hp<=0){o.hp=0;o.dead=true}}
     return o;
@@ -2667,42 +2714,58 @@ const Battle=(()=>{
   }
   const alive=side=>units.filter(u=>u.side===side&&!u.dead);
   const foe=s=>s==='a'?'e':'a';
+  const groundX=u=>u.renderX??u.x;
+  const groundY=u=>u.renderY??u.y;
   function nearestOpponent(u){
     let target,nearest=Infinity;
     for(const enemy of units){
       if(enemy.dead||enemy.side===u.side)continue;
-      const distance=(enemy.x-u.x)**2+(enemy.y-u.y)**2;
+      const distance=(groundX(enemy)-groundX(u))**2+(groundY(enemy)-groundY(u))**2;
       if(distance<nearest){target=enemy;nearest=distance}
     }
     return target;
   }
-  function battleDirection(u){
-    const target=u.aim?.unit||nearestOpponent(u);
-    const side=u.side==='a'?1:-1;
-    const moving=Boolean(u.anim||u.cast||u.aim);
-    const x=moving?(u.renderX??u.x):u.x,y=moving?(u.renderY??u.y):u.y;
-    const dx=target?(moving?(target.renderX??target.x):target.x)-x:0;
-    const dy=target?(moving?(target.renderY??target.y):target.y)-y:-side;
-    return {dx,dy,angle:Math.atan2(dy,dx)};
+  function battleDirection(u,target=u.aim?.unit||nearestOpponent(u)){
+    const dx=target?groundX(target)-groundX(u):0;
+    const dy=target?groundY(target)-groundY(u):u.side==='a'?-1:1;
+    const angle=dx||dy?Math.atan2(dy,dx):u.aim?.angle??(u.side==='a'?-Math.PI/2:Math.PI/2);
+    return dx||dy?{dx,dy,angle}:{dx:Math.cos(angle),dy:Math.sin(angle),angle};
   }
   function aimAt(u,target,duration,groups){
-    if(!target||headless)return;
-    u.aim={unit:target,until:now()+duration/speed};
+    if(!target||headless)return null;
+    const direction=battleDirection(u,target);
+    const changed=u.aim?.unit!==target;
+    u.aim={unit:target,angle:direction.angle,until:Math.max(changed?0:u.aim.until,now()+duration/speed)};
     if(u.hid){
-      const {view}=CombatAnimation.facing(u.hid,target.x-u.x,target.y-u.y);
-      CombatAnimation.preload(u.hid,view,groups);
+      const facing=CombatAnimation.facing(u.hid,direction.dx,direction.dy,u.facing);
+      if(changed||groups)CombatAnimation.preload(u.hid,facing.view,groups);
     }
+    return direction;
   }
 
   // ---------- fx helpers ----------
   function float(x,y,text,color,size=1){if(headless)return;floats.push({x:x+rnd(-12,12)*DPR,y,text,color,t0:now(),dur:1000/Math.sqrt(speed),size})}
   function burst(x,y,color,n=14,pw=1){if(headless)return;for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(1.5,5)*DPR*pw;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5*DPR,t0:now(),life:rnd(350,750),color,sz:rnd(2,4.5)*DPR})}}
-  function proj(a,b,color,kind='orb'){if(headless)return Promise.resolve();const dur=260;aimAt(a,b,dur+100);fx.push({k:'proj',x0:a.x,y0:a.y-unitH(a)*.5,x1:b.x,y1:b.y-unitH(b)*.5,t0:now(),dur:dur/speed,color,kind});return wait(dur)}
+  async function proj(a,b,color,kind='orb'){
+    if(headless)return;
+    if(a.hid&&a.aim?.unit!==b){
+      aimAt(a,b,460,['clash']);
+      await wait(120);
+      if(headless)return;
+    }
+    const dur=260,direction=aimAt(a,b,dur+130);
+    const height=unitH(a),muzzle=a.hid&&a.cls==='arch'?.25:.13;
+    if(a.hid==='volta')kind='rail';
+    fx.push({k:'proj',x0:groundX(a)+Math.cos(direction.angle)*height*muzzle,
+      y0:groundY(a)-height*.58+Math.sin(direction.angle)*height*muzzle,
+      x1:groundX(b),y1:groundY(b)-unitH(b)*.52,t0:now(),dur:dur/speed,color,kind});
+    await wait(dur);
+  }
   function ring(x,y,color,r=60,dur=450){if(headless)return;fx.push({k:'ring',x,y,color,r:r*DPR,t0:now(),dur:dur/speed})}
   function beam(x,color,y){if(headless)return;fx.push({k:'beam',x,y:y==null?H*.6:y,color,t0:now(),dur:500/speed})}
   const fighterHeight=()=>Math.min(W*.178,H*.115);
-  const uw=u=>fighterHeight()*(u.hid?.77:1);
-  const unitH=u=>u.height??fighterHeight();
+  const uw=u=>unitH(u)*(u.hid?.77:1);
+  const unitH=u=>u.height??fighterHeight()*(u.clanBoss?1.53:1);
   function slash(x,y,col,angle){if(headless)return;fx.push({k:'slash',x,y,color:col,t0:now(),dur:300/speed,rot:angle})}
 
 
@@ -2746,7 +2809,7 @@ const Battle=(()=>{
     }
     t.hp-=v;src.dmg+=v;t.energy=Math.min(100,t.energy+8);
     t.hitT=v?now():-Infinity;
-    if((src.hid||src.mon)&&!t.anim&&!t.cast)aimAt(t,src,v?400:460,['clash']);
+    if((src.hid||src.mon)&&!t.active&&!t.anim&&!t.cast)aimAt(t,src,v?400:460,['clash']);
     if(v)float(t.x,t.y-unitH(t)*.8,(r.crit?'Крит ':'')+(r.dt==='tru'?'Чистый ':'')+'-'+fmt(v),r.crit?'#ff3b3b':(label||(r.dt==='mag'?'#c9a2ff':r.dt==='tru'?'#fff6a0':'#ffd0a0')),r.crit?1.45:r.dt==='tru'?1.25:1.05);totalDmg+=src.side==='a'?v:0;
     if(r.adv===1)float(t.x,t.y-unitH(t)*1.15,'▲','#7aff9a',.7);
     const critical=Boolean(v&&r.crit);
@@ -2775,19 +2838,21 @@ const Battle=(()=>{
   const LUNGE_MS=1130, STRIKE_START=.30, STRIKE_END=.71;
   const STRIKE_IMPACT=STRIKE_START+(STRIKE_END-STRIKE_START)*.42;
   async function lunge(u,t){
-    const dx=t.x-u.x,dy=t.y-u.y, distance=Math.hypot(dx,dy)||1;
+    const {dx,dy}=battleDirection(u,t),distance=Math.hypot(dx,dy)||1;
     const reach=Math.min(distance*.8,(uw(t)+uw(u))*.49);
-    aimAt(u,t,LUNGE_MS,['motion','clash']);
+    aimAt(u,t,LUNGE_MS+140,['motion','clash']);
+    await wait(120);
     if(u.hid)CombatAnimation.preload(u.hid,CombatAnimation.facing(u.hid,-dx,-dy).view,['motion']);
-    const stop=floorPoint(t.x-dx/distance*reach,t.y-dy/distance*reach,u);
+    const stop=floorPoint(groundX(t)-dx/distance*reach,groundY(t)-dy/distance*reach,u);
     u.anim={t0:now(),dur:LUNGE_MS/speed,tx:stop.x,ty:stop.y};
     await wait(LUNGE_MS*STRIKE_IMPACT);
   }
   async function rangedShot(u,target,kind){
-    const duration=450;
-    aimAt(u,target,duration,['clash']);
+    const duration=560;
+    aimAt(u,target,duration+80,['clash']);
+    await wait(130);
     u.cast={t0:now(),dur:duration/speed};
-    await wait(duration*.42);
+    await wait(175);
     await proj(u,target,ELEM[u.el].c,kind);
   }
   async function basic(u){
@@ -2795,7 +2860,7 @@ const Battle=(()=>{
     if(u.cls==='war'||u.cls==='tank'){
       const t=frontTarget(E);
       await lunge(u,t);
-      slash(t.x,t.y-unitH(t)*.5,ELEM[u.el].c,Math.atan2(t.y-u.y,t.x-u.x));
+      slash(groundX(t),groundY(t)-unitH(t)*.5,ELEM[u.el].c,battleDirection(u,t).angle);
       damage(u,t,calc(u,t,u.cls==='tank'?.85:1.05));
       if(u.cls==='tank'&&!u.dead)grantShield(u,Math.round(u.maxhp*.05));
       await wait(LUNGE_MS*(STRIKE_END-STRIKE_IMPACT));
@@ -2861,12 +2926,43 @@ const Battle=(()=>{
     if(!headless){sp.pulse=now();const el=document.createElement('div');el.className='sp-cast '+side;el.innerHTML=`<b>${sp.d.name}</b><small>${sp.d.role}${coreWin?' · Ядро ▲':''}</small>`;ov.appendChild(el);setTimeout(()=>el.remove(),1000/speed)}
     await wait(450);await ultimate(fake,sk,true);sp.dmg=(sp.dmg||0)+fake.dmg;
   }
+  async function clanStrike(u){
+    const targets=alive(foe(u.side)).sort((a,b)=>
+      (groundX(a)-groundX(u))**2+(groundY(a)-groundY(u))**2-
+      ((groundX(b)-groundX(u))**2+(groundY(b)-groundY(u))**2));
+    if(!targets.length)return;
+    const back=targets.filter(t=>t.row==='b');
+    const marked=u.clanBoss==='forge'?targets.slice(0,2):u.clanBoss==='hydra'?targets.slice(0,3):back.length?back:targets.slice(-2);
+    const prep=1050;
+    aimAt(u,marked[0],prep+520);
+    if(!headless){
+      u.cast={t0:now(),dur:(prep+490)/speed,big:true};
+      tags.push({x:u.x,y:Math.max(H*.25,u.y-unitH(u)*.92),text:u.specialty,color:u.col,t0:now(),dur:prep/speed});
+      for(const t of marked)fx.push({k:'bossMark',x:groundX(t),y:groundY(t),r:unitH(t)*.33,color:u.col,t0:now(),dur:prep/speed,type:u.clanBoss});
+    }
+    await wait(prep);
+    for(const t of marked){
+      const y=groundY(t)-unitH(t)*.43;
+      if(u.clanBoss==='forge'){
+        nova(t.x,t.y,u.col,70,440);
+        slash(t.x,y,u.col,battleDirection(u,t).angle);
+      }else if(u.clanBoss==='hydra'){
+        bolt(groundX(u),groundY(u)-unitH(u)*.70,t.x,y,u.col,420);
+      }else{
+        vortex(t.x,t.y,u.col,560);
+        applyStatus(t,'burn',1,u);
+      }
+      damage(u,t,calc(u,t,u.clanBoss==='hydra'?.72:1.03));
+    }
+    await wait(360);
+  }
   async function turn(u){
     if(u.dead)return;
     if(u.s.burn&&u.s.burn.t>0){damage({side:foe(u.side),el:'fire',dmg:0,st:{atk:0}},u,{v:u.s.burn.v,crit:false,adv:0},'#ff8a3d');u.s.burn.t--;if(u.dead)return}
     if(u.s.stun>0){u.s.stun--;u.stunUntil=now()+400/speed;float(u.x,u.y-unitH(u)*1.2,'Zzz','#ffd84a',.8);await wait(250);return}
     u.active=true;
-    if(u.energy>=100){u.energy=0;await ultimate(u)}else await basic(u);
+    if(u.clanBoss)await clanStrike(u);
+    else if(u.energy>=100){u.energy=0;await ultimate(u)}else await basic(u);
     u.active=false;await wait(120);
   }
   function endRound(){units.forEach(u=>{['fragile','atkUp','weak'].forEach(k=>{if(u.s[k]>0)u.s[k]--})})}
@@ -2961,15 +3057,22 @@ const Battle=(()=>{
       g.translate(X,Y);
 
       if(u.hid){
-        const travelFace=u.anim&&u.runP&&(u.returning?-1:1);
-        const dx=travelFace?(u.anim.tx-u.x)*travelFace:direction.dx;
-        const dy=travelFace?(u.anim.ty-u.y)*travelFace:direction.dy;
+        const returning=u.anim&&u.runP&&u.returning;
+        const dx=returning?u.x-u.anim.tx:direction.dx;
+        const dy=returning?u.y-u.anim.ty:direction.dy;
         const facing=CombatAnimation.facing(u.hid,dx,dy,u.facing);
         u.facing=facing;
         const id=facing.view.startsWith('back')?u.hid+'_b':u.hid;
         if(!RIG.draw(g,id,action,time,progress,0,0,h,facing.flip,facing)){
-          if(direction.dx<0)g.scale(-1,1);
+          if(facing.flip)g.scale(-1,1);
           if(u.art.width>1){const width=h*u.art.width/u.art.height;g.drawImage(u.art,-width/2,-h,width,h)}
+        }
+      }else if(u.clanBoss){
+        g.scale(direction.dx>0?-1:1,1);
+        if(u.art.naturalWidth){
+          const width=h*u.art.naturalWidth/u.art.naturalHeight;
+          const pulse=u.cast?Math.sin(Math.PI*Math.min(1,progress))*.042:Math.sin(t/560)*.013;
+          g.drawImage(u.art,-width*(1+pulse)/2,-h*(1+pulse),width*(1+pulse),h*(1+pulse));
         }
       }else{
         g.scale(direction.dx<0?-1:1,1);
@@ -3008,9 +3111,31 @@ const Battle=(()=>{
     const effectsLimit=light?20:44;
     if(fx.length>effectsLimit)fx.splice(0,fx.length-effectsLimit);
     fx=fx.filter(f=>{const p=(t-f.t0)/f.dur;if(p>=1)return false;
-      if(f.k==='proj'){const x=f.x0+(f.x1-f.x0)*p,y=f.y0+(f.y1-f.y0)*p-Math.sin(p*Math.PI)*36*DPR;const px=f.x0+(f.x1-f.x0)*Math.max(0,p-.25),py=f.y0+(f.y1-f.y0)*Math.max(0,p-.25)-Math.sin(Math.max(0,p-.25)*Math.PI)*36*DPR;
-        const tr=g.createLinearGradient(px,py,x,y);tr.addColorStop(0,'transparent');tr.addColorStop(1,f.color);g.strokeStyle=tr;g.lineWidth=(f.kind==='orb'?9:5)*DPR;g.lineCap='round';g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();
-        const pr=(f.kind==='orb'?20:13)*DPR;g.drawImage(PERF.glow(f.color),x-pr,y-pr,pr*2,pr*2)}
+      if(f.k==='proj'){
+        const orb=f.kind==='orb',rail=f.kind==='rail',arc=orb?23*DPR:0;
+        const tail=Math.max(0,p-(rail?.5:.25));
+        const x=f.x0+(f.x1-f.x0)*p,y=f.y0+(f.y1-f.y0)*p-Math.sin(p*Math.PI)*arc;
+        const px=f.x0+(f.x1-f.x0)*tail,py=f.y0+(f.y1-f.y0)*tail-Math.sin(tail*Math.PI)*arc;
+        const tr=g.createLinearGradient(px,py,x,y);tr.addColorStop(0,'transparent');tr.addColorStop(1,f.color);
+        g.lineCap='round';g.strokeStyle=tr;g.lineWidth=(orb?9:rail?7:5)*DPR;
+        g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();
+        if(rail){g.strokeStyle='#e0fbff';g.lineWidth=1.7*DPR;g.stroke()}
+        const pr=(orb?20:rail?16:13)*DPR;g.drawImage(PERF.glow(f.color),x-pr,y-pr,pr*2,pr*2);
+      }
+      if(f.k==='bossMark'){
+        g.save();g.translate(f.x,f.y);
+        g.strokeStyle=f.color;g.fillStyle=f.color;g.lineWidth=2*DPR;
+        g.globalAlpha=.25+p*.64;g.beginPath();
+        const edges=f.type==='forge'?4:f.type==='hydra'?6:3;
+        for(let i=0;i<=edges;i++){
+          const a=i*Math.PI*2/edges+(f.type==='forge'?Math.PI/4:Math.PI/2);
+          const x=Math.cos(a)*f.r,y=Math.sin(a)*f.r*.47;
+          if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+        }
+        g.closePath();g.stroke();g.globalAlpha=.12+p*.15;g.fill();
+        g.globalAlpha=.72;g.beginPath();g.ellipse(0,0,f.r*.72,f.r*.34,0,-Math.PI/2,-Math.PI/2+Math.PI*2*p);g.stroke();
+        g.restore();
+      }
       if(f.k==='ring'){g.globalAlpha=1-p;g.strokeStyle=f.color;g.lineWidth=6*DPR*(1-p)+1;g.shadowColor=f.color;g.shadowBlur=16*DPR;g.beginPath();g.ellipse(f.x,f.y,f.r*p+5,f.r*p*.55+3,0,0,7);g.stroke();g.shadowBlur=0;g.globalAlpha=1}
       if(f.k==='beam'){const L=170*DPR,top=f.y-L;const bw=(22*(1-p)+4)*DPR;g.globalAlpha=(1-p)*.8;const vg=g.createLinearGradient(0,top,0,f.y);vg.addColorStop(0,'transparent');vg.addColorStop(.5,f.color);vg.addColorStop(1,'#fff');g.fillStyle=vg;g.beginPath();g.moveTo(f.x-bw*.3,top);g.lineTo(f.x+bw*.3,top);g.lineTo(f.x+bw,f.y);g.lineTo(f.x-bw,f.y);g.fill();g.globalAlpha=1}
       if(f.k==='nova'){const e=1-Math.pow(1-p,3);const R=f.r*e;g.save();g.translate(f.x,f.y);g.rotate(f.a0+p*.6);g.globalAlpha=(1-p);g.fillStyle=f.color;g.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6,L=R*(i%2?1.25:.85),a1=a-.07,a2=a+.07;g.moveTo(Math.cos(a1)*R*.15,Math.sin(a1)*R*.15);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.lineTo(Math.cos(a2)*R*.15,Math.sin(a2)*R*.15)}g.fill();
@@ -3093,12 +3218,14 @@ const Battle=(()=>{
       ov.querySelector('.b-skip').onclick=e=>{e.currentTarget.disabled=true;headless=true;floats=[];fx=[]};
       resize();window.addEventListener('resize',resize);
       const faces=units.map(u=>{
+        if(u.clanBoss)return null;
         if(!u.hid)return {id:'mob-'+u.mon,view:'front'};
         const d=battleDirection(u);
         return {id:u.hid,view:CombatAnimation.facing(u.hid,d.dx,d.dy).view};
       });
-      const turns=faces.map(({id,view})=>CombatAnimation.preload(id,view,[]));
-      const ready=faces.map(({id,view})=>CombatAnimation.preload(id,view));
+      const turns=faces.filter(Boolean).map(({id,view})=>CombatAnimation.preload(id,view,[]));
+      turns.push(...units.filter(u=>u.clanBoss).map(u=>u.art.decode?.().catch(()=>{})));
+      const ready=faces.filter(Boolean).map(({id,view})=>CombatAnimation.preload(id,view));
       for(const sp of Object.values(sprites)){
         if(sp)CombatAnimation.preload('companion-'+sp.d.id,'front',['rest','power']);
       }
@@ -3122,7 +3249,7 @@ const Battle=(()=>{
     units.forEach(u=>{u.aim=null});
     const ally=units.filter(u=>u.side==='a');const mvp=ally.slice().sort((a,b)=>b.dmg-a.dmg)[0];
     const res={win,rounds:roundNo,mvp,ally,enemyDmg:ally.reduce((a,u)=>a+u.dmg,0)+(sprites.a?sprites.a.dmg||0:0),hpFrac:Object.fromEntries(ally.map(u=>[u.hid,u.dead?0:u.hp/u.maxhp])),enemies:units.filter(u=>u.side==='e')};
-    const rewards=o.onResult?o.onResult(res):[];
+    const rewards=o.onResult?await o.onResult(res):[];
     if(o.headless&&!ov){return res}
     if(headless&&ov){headless=false} // restore after skip for UI
     if(!ov||!ov.isConnected){return res}
@@ -3157,7 +3284,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const heroImg=id=>ART.url('h:'+id,()=>ART.hero(HMAP[id]));
 const collectionMini=(id,live=false)=>`<img class="collection-mini" src="${miniatureSource(id,'front')||RIG.frontUrl(id)||heroImg(id)}" alt="${HMAP[id].name}">${live?'<canvas class="showcase" width="112" height="119" aria-hidden="true" hidden></canvas>':''}`;
 const spImg=id=>ART.url('s:'+id,()=>ART.sprite(SMAP[id]));
-const monImg=u=>u.hid?heroImg(u.hid):ART.url('m:'+u.mon+u.col,()=>ART.monster(u.mon,u.col));
+const monImg=u=>u.clanArt|| (u.hid?heroImg(u.hid):ART.url('m:'+u.mon+u.col,()=>ART.monster(u.mon,u.col)));
 const stars=n=>'★'.repeat(n);
 let curTab='city',sceneRAF=null;
 function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild}
@@ -3772,11 +3899,11 @@ function openSummon(){let bn='prem';S.signal=S.signal||0;S.hearts=S.hearts||0;
       <div class="card" style="margin-top:10px"><div class="row"><span class="sp">Гарант UR через <b style="color:var(--gold)">${60-S.pity}</b> призывов</span><button class="btn sm cyan wish">Сменить желание</button></div><div class="bar" style="margin-top:6px"><i style="width:${S.pity/60*100}%"></i></div>
       <div class="row" style="margin-top:10px"><span class="sp">Очки сигнала <b style="color:#9ff3ff">${Math.min(S.signal,SIG_NEED)}</b> / ${SIG_NEED}</span>${S.signal>=SIG_NEED?'<button class="btn sm gold sig">Выбрать SSR</button>':'<small class="mut">+10 за призыв</small>'}</div><div class="bar sigb" style="margin-top:6px"><i style="width:${Math.min(100,S.signal/SIG_NEED*100)}%"></i></div>
       <div class="row" style="margin-top:8px"><span class="mut sp">Призвано: <b style="color:#fff">${S.totalPulls}</b> / ${CALENDAR_TOTAL}</span>${!S.firstTen?'<span class="chip" style="color:var(--gold)">Первый ×10 = гарант UR!</span>':''}</div></div>
-      <div class="row"><button class="btn sp p1 ${S.daily.freeHero?'gold dot':''}">${S.daily.freeHero?'Бесплатно ×1':`×1 · ${S.tickets>=1?ICON.svg('ticket','ri')+'1':ICON.svg('gem','ri')+'300'}`}</button><button class="btn pink sp p10">×10 · ${S.tickets>=10?ICON.svg('ticket','ri')+'10':ICON.svg('gem','ri')+'2800'}</button></div>`}
+      ${skipPullControl()}<div class="row"><button class="btn sp p1 ${S.daily.freeHero?'gold dot':''}">${S.daily.freeHero?'Бесплатно ×1':`×1 · ${S.tickets>=1?ICON.svg('ticket','ri')+'1':ICON.svg('gem','ri')+'300'}`}</button><button class="btn pink sp p10">×10 · ${S.tickets>=10?ICON.svg('ticket','ri')+'10':ICON.svg('gem','ri')+'2800'}</button></div>`}
     else{const isN=bn==='norm',cur=isN?'coin':'heart',have=isN?S.gold:S.hearts;const show=HEROES.filter(h=>isN?h.rar!=='UR':(h.rar==='SR'||h.rar==='R'));
       body=`<div class="gbanner ${bn}"><img src="${heroImg(show.find(h=>h.rar===(isN?'SSR':'SR')).id)}"><div class="gt"><span class="chip" style="background:${isN?'#3a8a5a':'#e0306a'}">${isN?'ВСЕГДА':'ДРУЗЬЯ'}</span><b>${B.sub}</b><small>${isN?'Копи героев для звёзд за золото':'Сердечки приходят от друзей каждый день'}</small></div><div class="rate">${B.rate}</div></div>
       <div class="card" style="margin-top:10px"><div class="row"><span class="sp">У тебя: ${ICON.svg(cur,'ri')} <b>${fmt(have)}</b></span></div><div class="mut" style="margin-top:4px">${isN?'Не тратит купоны и алмазы. Очки сигнала не даёт.':'+60 сердечек каждый день от друзей и гильдии.'}</div></div>
-      <div class="row"><button class="btn sp p1 ${have>=B.cost1?'cyan':'gray'}">×1 · ${ICON.svg(cur,'ri')}${fmt(B.cost1)}</button><button class="btn sp p10 ${have>=B.cost10?'pink':'gray'}">×10 · ${ICON.svg(cur,'ri')}${fmt(B.cost10)}</button></div>
+      ${skipPullControl()}<div class="row"><button class="btn sp p1 ${have>=B.cost1?'cyan':'gray'}">×1 · ${ICON.svg(cur,'ri')}${fmt(B.cost1)}</button><button class="btn sp p10 ${have>=B.cost10?'pink':'gray'}">×10 · ${ICON.svg(cur,'ri')}${fmt(B.cost10)}</button></div>
       <div class="card" style="margin-top:10px"><b>Герои баннера</b><div class="grid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${show.map(h=>`<div class="hc ranked-card ${S.heroes[h.id]?'':'lock'}" data-r="${h.rar}">${collectionMini(h.id)}${HeroRank.badge(HeroRank.summoned)}</div>`).join('')}</div></div>`}
     o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">${ICON.svg('ticket','ri')} ${S.tickets}</span><span class="chip">${ICON.svg('gem','ri')} ${fmt(S.gems)}</span></div>${tabs}${body}${elems}
       ${bn==='prem'?`<div class="card" style="margin-top:10px"><b>UR-герои</b><div class="grid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${HEROES.filter(h=>h.rar==='UR').map(h=>`<div class="hc ranked-card ${S.heroes[h.id]?'':'lock'}" data-r="UR">${collectionMini(h.id)}${HeroRank.badge(HeroRank.summoned)}</div>`).join('')}</div></div>`:''}`;
@@ -3785,6 +3912,7 @@ function openSummon(){let bn='prem';S.signal=S.signal||0;S.hearts=S.hearts||0;
     o.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{S.sigEl=x.dataset.e==='any'?null:x.dataset.e;save();SFX.click();render()});
     const wb=$('.wish',o);if(wb)wb.onclick=()=>{const m=modal('Выберите желаемого UR',`<div class="grid" style="grid-template-columns:repeat(3,1fr)">${HEROES.filter(h=>h.rar==='UR').map(h=>`<div class="hc ranked-card" data-w="${h.id}" data-r="UR" ${S.wish===h.id?'data-picked="1"':''}>${collectionMini(h.id)}${HeroRank.badge(HeroRank.summoned)}<span class="lv">${h.name}</span></div>`).join('')}</div>`,[]);m.m.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{S.wish=x.dataset.w;save();m.close();render()})};
     const sg=$('.sig',o);if(sg)sg.onclick=()=>{if(!S.sigEl){toast('Сначала выбери стихию-фокус ниже');return}signalPick(()=>render())};
+    bindSkipPull(o);
     $('.p1',o).onclick=()=>doPull(1);$('.p10',o).onclick=()=>doPull(10);
   };
   const doPull=n=>{
@@ -3799,73 +3927,63 @@ function openSummon(){let bn='prem';S.signal=S.signal||0;S.hearts=S.hearts||0;
   };
   render();
 }
+function skipPullControl(){
+  return `<label class="skip-pull-pref"><input type="checkbox" ${S.skipPullMotion?'checked':''}>Пропускать анимации</label>`;
+}
+function bindSkipPull(root){
+  $('.skip-pull-pref input',root).onchange=event=>{S.skipPullMotion=event.currentTarget.checked;save()};
+}
 function pullAnim(cards,onDone,again){
-  const best=['UR','SSR','SR','R'].find(r=>cards.some(c=>c.rar===r));
-  const color=RAR[best].c;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const o=el(`<section class="pull-ov" role="dialog" aria-modal="true" aria-label="Результат призыва">
-    <div class="portal" style="--pc:${color}" aria-hidden="true"></div>
-    <button class="btn gray pull-skip">Пропустить анимацию</button></section>`);
-  $('#app').appendChild(o);SFX.gacha();
-  let revealTimer=0,cardTimers=[],revealed=false,closed=false;
+  const best=['UR','SSR','SR','R'].map(r=>cards.find(c=>c.rar===r)).find(Boolean);
+  const rare=best.rar==='UR'||best.rar==='SSR';
+  const color=RAR[best.rar].c;
+  const immediate=S.skipPullMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const o=el('<section class="pull-ov" role="dialog" aria-modal="true" aria-label="Результат призыва"></section>');
+  const source=document.activeElement;
+  $('#app').appendChild(o);
+  let opening,ending,closed=false;
+  const done=()=>{onDone?.();renderTop();if(source?.isConnected)source.focus({preventScroll:true})};
+  const clear=()=>{clearTimeout(opening);clearTimeout(ending)};
   function finish(next){
     if(closed)return;
-    closed=true;
-    clearTimeout(revealTimer);
-    cardTimers.forEach(clearTimeout);
-    o.remove();
-    next?.();
+    closed=true;clear();o.remove();next?.();
   }
-  function reveal(immediate=false){
-    clearTimeout(revealTimer);
+  function result(){
     if(closed||!o.isConnected)return;
-    if(!revealed){
-      revealed=true;
-      o.innerHTML=`<div class="pull-results">${best==='UR'&&!immediate?'<div class="ur-flash" aria-hidden="true"></div>':''}
-        <h1 class="title-neon">${cards[0].star?'Герои призваны':'Спрайты призваны'}</h1>
-        <div class="pull-cards ${cards.length===1?'one':''}">${cards.map(c=>`<div class="pc ${c.rar}${c.star?' rank-pull':''}">
-          <div class="in"><div class="bk" aria-hidden="true">${ICON.svg('riftSpark','ri')}</div><div class="fr" style="background:${RAR[c.rar].g}">
-          <img src="${c.img}" alt="">${c.isNew?'<span class="nw">Новый</span>':''}
-          <b>${c.star?'':c.rar+'<br>'}${c.name}</b>${c.star?HeroRank.badge(c.star):''}
-          ${c.star&&!c.isNew?'<small class="pull-shards">+10 осколков</small>':''}</div></div></div>`).join('')}</div></div>
-        <footer class="pull-actions">${!immediate?'<button class="btn gray pull-skip">Пропустить анимацию</button>':''}
-        <div class="row"><button class="btn gray ok">Готово</button>${again?`<button class="btn gold again">Ещё ×${cards.length}</button>`:''}</div></footer>`;
-      $('.ok',o).onclick=()=>finish(()=>{onDone?.();renderTop()});
-      const repeat=$('.again',o);
-      if(repeat)repeat.onclick=()=>finish(again);
-      const skip=$('.pull-skip',o);
-      if(skip)skip.onclick=()=>reveal(true);
-      (skip||$('.ok',o)).focus({preventScroll:true});
-      if(!immediate){
-        if(best==='UR')SFX.ur();
-        cardTimers=[...o.querySelectorAll('.pc')].map((card,i)=>setTimeout(()=>{
-          card.classList.add('flip');
-          if(i===cards.length-1)cardTimers.push(setTimeout(()=>{
-            if(document.activeElement===skip)$(".ok",o)?.focus({preventScroll:true});
-            skip?.remove();
-          },520));
-        },110+i*85));
-      }
-    }
-    if(immediate){
-      cardTimers.forEach(clearTimeout);
-      o.classList.add('instant');
-      o.querySelectorAll('.pc').forEach(card=>card.classList.add('flip'));
-      $('.pull-skip',o)?.remove();
-      $('.ok',o).focus({preventScroll:true});
-    }
+    clear();delete o.dataset.scene;
+    o.innerHTML=`<div class="pull-results">
+      <h1 class="title-neon">${cards[0].star?'Герои призваны':'Спрайты призваны'}</h1>
+      <div class="pull-cards ${cards.length===1?'one':''}">${cards.map(c=>`<div class="pc flip ${c.rar}${c.star?' rank-pull':''}">
+        <div class="fr" style="background:${RAR[c.rar].g}">
+        <img src="${c.img}" alt="">${c.isNew?'<span class="nw">Новый</span>':''}
+        <b>${c.star?'':c.rar+'<br>'}${c.name}</b>${c.star?HeroRank.badge(c.star):''}
+        ${c.star&&!c.isNew?'<small class="pull-shards">+10 осколков</small>':''}</div></div>`).join('')}</div></div>
+      <footer class="pull-actions"><div class="row"><button class="btn gray ok">Готово</button>${again?`<button class="btn gold again">Ещё ×${cards.length}</button>`:''}</div></footer>`;
+    $('.ok',o).onclick=()=>finish(done);
+    if(again)$('button.again',o).onclick=()=>finish(again);
+    $('.ok',o).focus({preventScroll:true});
   }
   o.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     event.preventDefault();
-    if($('.pull-skip',o))reveal(true);
-    else finish(()=>{onDone?.();renderTop()});
+    if(o.dataset.scene)result();else finish(done);
   });
-  const skip=$('.pull-skip',o);
-  skip.onclick=()=>reveal(true);
-  skip.focus({preventScroll:true});
-  if(reduced)reveal(true);
-  else revealTimer=setTimeout(()=>reveal(),1000);
+  if(immediate){result();return}
+  o.dataset.scene=rare?'rare':'common';
+  o.innerHTML=`<div class="pull-stage" style="--drop:${color}"><div class="pull-relic" aria-hidden="true">${ICON.svg(cards[0].star?'riftSpark':'nestSeal')}</div></div>
+    <button class="btn gray pull-skip">Пропустить анимацию</button>`;
+  const stage=$('.pull-stage',o),skip=$('.pull-skip',o);
+  skip.onclick=result;skip.focus({preventScroll:true});
+  const preview=el(`<figure class="pull-preview"><img src="${best.img}" alt=""><figcaption><span class="rarity">${best.rar}</span><b>${best.name}</b></figcaption></figure>`);
+  const image=$('img',preview);
+  const imageReady=image.decode?.().catch(()=>{})||Promise.resolve();
+  opening=setTimeout(async ()=>{
+    await Promise.race([imageReady,new Promise(resolve=>setTimeout(resolve,180))]);
+    if(closed||!o.dataset.scene)return;
+    stage.appendChild(preview);stage.classList.add('is-open');
+    rare?SFX.ur():SFX.click();
+    ending=setTimeout(result,rare?1150:620);
+  },rare?930:240);
 }
 
 // ---------- SPRITES ----------
@@ -3891,9 +4009,10 @@ function scrSprites(sc){
         <div class="nest-copy"><div class="nest-seal" aria-hidden="true">${ICON.svg('nestSeal')}</div><h1>Гнездо спрайтов</h1><p>Спутники атакуют, лечат и усиливают отряд в бою.</p></div></div>
       <div class="card nest-odds"><div class="row"><b class="sp">Гарант UR через ${40-S.spritePity}</b><span>${RES.cores.i} ${fmt(S.cores)}</span></div>
         <div class="bar"><i style="width:${S.spritePity/40*100}%"></i></div><small>UR 4% · SSR 18% · SR 78%</small></div>
-      <div class="row" style="margin-top:10px"><button class="btn sp s1 ${S.daily.freeSprite?'gold':''}">${S.daily.freeSprite?'Бесплатно ×1':`×1 · ${S.cores>=1?RES.cores.i+'1':RES.gems.i+'200'}`}</button><button class="btn cyan sp s10">×10 · ${S.cores>=10?RES.cores.i+'10':RES.gems.i+'1800'}</button></div>`;
+      ${skipPullControl()}<div class="row"><button class="btn sp s1 ${S.daily.freeSprite?'gold':''}">${S.daily.freeSprite?'Бесплатно ×1':`×1 · ${S.cores>=1?RES.cores.i+'1':RES.gems.i+'200'}`}</button><button class="btn cyan sp s10">×10 · ${S.cores>=10?RES.cores.i+'10':RES.gems.i+'1800'}</button></div>`;
       const doS=n=>{if($('.pull-ov'))return;if(n===1&&S.daily.freeSprite)S.daily.freeSprite=false;else if(S.cores>=n)S.cores-=n;else{const c=n===1?200:1800;if(S.gems<c){toast('Не хватает алмазов');return}S.gems-=c}
         const res=[];for(let i=0;i<n;i++)res.push(pullSprite());quest('sprite',n);save();pullAnim(res.map(r=>({img:spImg(r.id),name:SMAP[r.id].name,rar:r.rar,isNew:r.isNew})),()=>refresh(),()=>doS(n))};
+      bindSkipPull(B);
       $('.s1',B).onclick=()=>doS(1);$('.s10',B).onclick=()=>doS(10);
     }
     if(spTab==='album'){const ab=albumBonus();
@@ -4175,29 +4294,77 @@ function openClanForm(create){
     }
   };
 }
-let gTab='boss';
+let gTab='clan-boss';
 function guildBots(){const R=seeded(+today().replace(/-/g,''));const p=teamPower();return['Aurora','Nova77','Котлетка','R0nin','SakuraX','ГлитчБой','Luna','Valkyr'].map((n,i)=>({n,role:i===0?'Глава':i<3?'Офицер':'Участник',pow:Math.round(p*(.6+R()*1)),dmg:Math.round(p*(1.5+R()*4))}))}
+function openClanInvite(accept){
+  const form=el('<form class="clan-form"><label for="clan-invite-code">Код приглашения</label><input id="clan-invite-code" name="name" maxlength="36" required autocomplete="off" spellcheck="false"><div class="clan-error" role="alert"></div><div class="row"><button type="button" class="btn gray cancel">Отмена</button><button type="submit" class="btn gold">Вступить</button></div></form>');
+  const dialog=modal('Вступить в клан',form,[],{dismiss:false});
+  const button=$('[type=submit]',form),cancel=$('.cancel',form),error=$('.clan-error',form);
+  cancel.onclick=dialog.close;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const code=$('input',form).value.trim();
+    if(!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(code)){
+      error.textContent='Введите код из приглашения владельца клана.';return;
+    }
+    button.disabled=cancel.disabled=true;error.textContent='';
+    try{await accept(code);dialog.close()}
+    catch(e){error.textContent=e.message;button.disabled=cancel.disabled=false}
+  };
+}
 function openGuild(){
   if(modeLock('guild'))return;if(!teamCheck())return;
-  const o=el(`<div class="gacha" style="background:linear-gradient(rgba(10,4,30,.1),rgba(10,4,30,.35)),url(art/bg_guild.webp) center top/cover"></div>`);$('#app').appendChild(o);
+  const o=el('<section class="gacha clan-screen"></section>');$('#app').appendChild(o);
   const cloudClan=NeonAccounts.active?.kind==='cloud';
-  let clan=cloudClan?null:S.guild.clan;
-  let loading=cloudClan,loadError=false;
+  const localBosses=()=>S.guild.clan?ClanBosses.local(S.guild,S.name,save):null;
+  let clans=cloudClan?{status:NeonAccounts.readClan,begin:NeonAccounts.beginClan,finish:NeonAccounts.finishClan}:localBosses();
+  let clan=cloudClan?null:clans?.status(),loading=cloudClan,loadError=false,busy=false,fetching=false,poll=0;
+  function receive(state){
+    clan=state;
+    const receipts=S.guild.bossReceipts||={};
+    const awards=(state?.awards||[]).filter(a=>!receipts[a.id]);
+    for(const award of awards)receipts[award.id]=true;
+    return awards.length?grantBatch(awards.map(award=>award.items)):[];
+  }
+  async function submitBoss(){
+    const pending=S.guild.bossSubmission;
+    if(!pending)return [];
+    try{
+      const outcome=await clans.finish(pending.id,pending.damage);
+      delete S.guild.bossSubmission;
+      ensureDaily();S.daily.q.guild=(S.daily.q.guild||0)+1;
+      const rewards=receive(outcome.state);
+      save();
+      toast(outcome.cleared?'Этап пройден':outcome.applied?'Урон клану: '+fmt(outcome.applied):'Попытка учтена');
+      return rewards;
+    }catch(e){
+      if(['ATTEMPT_EXPIRED','ATTEMPT_NOT_FOUND'].includes(e.code)){delete S.guild.bossSubmission;save()}
+      toast(e.message);
+      return [];
+    }
+  }
   const render=()=>{const bots=guildBots();
     o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">${RES.guildCoins.i} ${fmt(S.guildCoins)}</span></div>
     <section class="card clan-card"><div class="row"><span class="clan-emblem">${ICON.svg(CLAN_CRESTS[clan?.crest]?.[1]||'clanStandard')}</span><div class="sp"><b style="font-size:18px">${clan?safeText(clan.name):'Кланы'}</b><div class="mut">${clan?(cloudClan?'Ваш облачный клан':'Ваш клан на этом устройстве'):loading?'Загрузка клана…':loadError?'Не удалось загрузить клан':cloudClan?'Создайте свой клан и выберите герб':'Клан сохранится на этом устройстве'}</div></div></div>
-    ${clan||loading?'':`<button class="btn gold clan-create">${loadError?'Повторить загрузку':'Создать клан'}</button>`}</section>
-    <div class="tabs">${[['boss','Босс'],['tree','Навыки'],['shop','Лавка'],['mem','Участники']].map(([k,n])=>`<button data-t="${k}" class="${gTab===k?'on':''}">${n}</button>`).join('')}</div><div class="body"></div>`;
-    o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;render()});$('.back',o).onclick=()=>{o.remove();refresh()};const B=$('.body',o);
+    ${clan||loading?'':`<div class="row clan-entry"><button class="btn gold clan-create">${loadError?'Повторить загрузку':'Создать клан'}</button>${cloudClan&&!loadError?'<button class="btn cyan clan-join">По приглашению</button>':''}</div>`}</section>
+    <div class="tabs clan-tabs">${[['clan-boss','Клановые боссы'],['boss','Тренировка'],['tree','Навыки'],['shop','Лавка'],['mem','Участники']].map(([k,n])=>`<button data-t="${k}" class="${gTab===k?'on':''}">${n}</button>`).join('')}</div><div class="body"></div>`;
+    o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;render()});$('.back',o).onclick=()=>{clearInterval(poll);o.remove();refresh()};const B=$('.body',o);
     const newClan=$('.clan-create',o);
     if(newClan)newClan.onclick=()=>{
       if(loadError){loadClan();return}
       openClanForm(async (name,crest)=>{
-        if(cloudClan)clan=await NeonAccounts.createClan(name,crest);
-        else{clan=S.guild.clan||{name,crest};S.guild.clan=clan;save()}
-        gTab='mem';render();
+        if(cloudClan)receive(await NeonAccounts.createClan(name,crest));
+        else{
+          S.guild.clan||={name,crest};clans=localBosses();receive(clans.status());save();
+        }
+        gTab='clan-boss';render();
       });
     };
+    const join=$('.clan-join',o);
+    if(join)join.onclick=()=>openClanInvite(async code=>{
+      receive(await NeonAccounts.joinClan(code));gTab='clan-boss';render();
+    });
+    if(gTab==='clan-boss')renderBoss(B);
     if(gTab==='boss'){const rank=bots.map(b=>({n:b.n,d:b.dmg})).concat([{n:safeText(S.name)+' (вы)',d:S.guild.best,me:1}]).sort((a,b)=>b.d-a.d);
       B.innerHTML=`<div class="card" style="text-align:center;background:radial-gradient(circle,#4a0a1a,#120a2a)"><img src="${ART.url('m:golem#ff2a4a',()=>ART.monster('golem','#ff2a4a'))}" style="width:130px;filter:drop-shadow(0 0 16px #ff2a4a)"><div class="title-neon" style="font-size:18px">Пожиратель Сети</div><div class="mut">6 раундов · наносите максимум урона · награда зависит от урона</div><button class="btn pink atk" style="width:100%;margin-top:8px">Атаковать (${S.daily.guildTries}/2)</button></div>
       <div class="h2">Урон за сегодня · тренировка</div>${rank.map((x,i)=>`<div class="li" style="${x.me?'border-color:var(--pink)':''}"><b style="width:22px">${i+1}</b><div class="tx"><b>${x.n}</b></div><span style="color:var(--gold)">${fmt(x.d)}</span></div>`).join('')}`;
@@ -4211,18 +4378,121 @@ function openGuild(){
       B.innerHTML=items.map((x,i)=>`<div class="li"><div class="tx"><b>${x.n}</b></div><button class="btn sm ${S.guildCoins>=x.c?'gold':'gray'}" data-i="${i}">🏅${x.c}</button></div>`).join('');
       B.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=items[+b.dataset.i];if(S.guildCoins<x.c){toast('Не хватает жетонов');return}S.guildCoins-=x.c;showRewards(grant(x.it));render();renderTop()})}
     if(gTab==='mem'){
-      const owner={n:safeText(S.name),role:clan?'Глава':'Вы',pow:teamPower()};
-      B.innerHTML=`${clan?'':'<div class="h2">Тренировочный отряд</div>'}${(clan?[owner]:[owner,...bots]).map(b=>`<div class="li"><div class="ic">${ICON.svg('heroes')}</div><div class="tx"><b>${b.n}</b><small>${b.role}</small></div><span style="color:var(--gold)">⚔ ${fmt(b.pow)}</span></div>`).join('')}`;
+      const players=clan?clan.members.map(m=>({n:safeText(m.name),role:m.leader?'Глава':'Участник',pow:null}))
+        :[{n:safeText(S.name),role:'Вы',pow:teamPower()},...bots];
+      B.innerHTML=`${clan?'':'<div class="h2">Тренировочный отряд</div>'}${players.map(b=>`<div class="li"><div class="ic">${ICON.svg('heroes')}</div><div class="tx"><b>${b.n}</b><small>${b.role}</small></div>${b.pow==null?'':`<span style="color:var(--gold)">⚔ ${fmt(b.pow)}</span>`}</div>`).join('')}
+        ${clan?.invite?`<section class="card clan-invitation"><b>Приглашение в клан</b><div class="row"><input readonly aria-label="Код приглашения" value="${safeText(clan.invite)}"><button class="btn sm cyan copy-invite">Копировать</button></div></section>`:''}`;
+      const copy=$('.copy-invite',B);
+      if(copy)copy.onclick=async()=>{
+        try{await navigator.clipboard.writeText(clan.invite);toast('Код скопирован')}
+        catch{$('.clan-invitation input',B).select()}
+      };
     }
   };
-  async function loadClan(){
-    loading=true;loadError=false;render();
-    try{clan=await NeonAccounts.readClan()}
-    catch{loadError=true}
-    finally{loading=false;if(o.isConnected)render()}
+  function renderBoss(B){
+    if(!clan){
+      B.innerHTML=`<div class="card"><b>Клановые боссы</b><p>${loading?'Загружаем состояние…':cloudClan?'Создайте клан или вступите по приглашению.':'Создайте клан, чтобы открыть цепочку боссов на устройстве.'}</p></div>`;
+      return;
+    }
+    const {stages,maxTries,art,raidDamage}=ClanBosses;
+    const stage=stages[clan.stage-1],num=n=>n.toLocaleString('ru-RU');
+    const progress=stages.map((spec,i)=>{
+      const n=i+1,passed=n<clan.stage,active=n===clan.stage;
+      const state=passed?'Пройден':active?'Открыт':'Закрыт';
+      return `<li class="${passed?'passed':active?'current':'locked'}" ${active?'aria-current="step"':''}><b>${n}</b><span>${state}</span></li>`;
+    }).join('');
+    const rewardStatus=clan.awards.length?`<small>Получено наград за этапы: ${clan.awards.length}</small>`:'';
+    B.innerHTML=`<section class="clan-boss-panel"><ol class="clan-stages" aria-label="Этапы босса">${progress}</ol>
+    ${!stage?`<div class="card clan-chain-complete"><span>${ICON.svg('medal')}</span><b>Цепочка пройдена</b>${rewardStatus}</div>`:
+     `<div class="clan-boss-stage" style="--boss:${stage.color}">
+        <p class="boss-stage-number">Этап ${clan.stage} из ${stages.length}</p><h1>${stage.name}</h1>
+        <img src="${art(stage)}" alt="">
+        <div class="boss-health"><div class="row"><b class="sp">Здоровье босса</b><span>${num(clan.hp)} / ${num(stage.max)}</span></div>
+        <progress value="${clan.hp}" max="${stage.max}" aria-label="Здоровье босса"></progress></div>
+      </div>
+      <section class="card boss-rules"><b>${stage.attack}</b><p>${stage.rule}</p>
+        <div class="row"><b class="sp">Награда участнику</b><div class="boss-items">${itemsText(stage.items)}</div></div>
+      </section>
+      <div class="clan-boss-controls">
+        <div class="row"><b class="sp">Попытки сегодня</b><span>${clan.tries} / ${maxTries}</span></div>
+        <div class="row"><button class="btn pink boss-challenge" ${busy||clan.pending==='raid'||(!clan.tries&&!clan.pending)?'disabled':''}>${clan.pending==='challenge'?'Продолжить бой':'Вызов'}</button>
+        <button class="btn cyan boss-raid" ${busy||clan.pending==='challenge'||!clan.best||(!clan.tries&&!clan.pending)?'disabled':''}>Рейд</button></div>
+        <p>${clan.best?'Рейд · '+num(raidDamage(clan.best))+' урона до ограничения остатком HP':'Рейд откроется после вызова, в котором вы нанесёте урон.'}</p>
+      </div>`}${S.guild.bossSubmission?`<div class="card"><button class="btn sm cyan boss-resend" ${busy?'disabled':''}>Повторить отправку результата</button></div>`:''}</section>`;
+    const challenge=$('.boss-challenge',B),raid=$('.boss-raid',B),resend=$('.boss-resend',B);
+    if(challenge)challenge.onclick=()=>runBoss('challenge');
+    if(raid)raid.onclick=()=>modal('Рейд на босса',`<p>Быстрая попытка против <b>${stage.name}</b>. Урон до ${num(raidDamage(clan.best))}, расходуется одна попытка.</p>`,
+      [{t:'Отмена',c:'gray'},{t:'Начать рейд',c:'gold',fn:()=>{runBoss('raid')}}]);
+    if(resend)resend.onclick=async()=>{
+      if(busy)return;
+      busy=true;render();const rewards=await submitBoss();busy=false;render();
+      if(rewards.length){showRewards(rewards);renderTop()}
+    };
   }
-  if(cloudClan)loadClan();
-  else render();
+  async function runBoss(mode){
+    if(!clan||busy||!teamCheck())return;
+    busy=true;const stageNumber=clan.stage;render();
+    try{
+      if(S.guild.bossSubmission){
+        const rewards=await submitBoss();if(rewards.length)showRewards(rewards);
+        return;
+      }
+      const ticket=await clans.begin(mode,stageNumber);
+      const spec=ClanBosses.stages[ticket.stage-1];
+      if(mode==='raid'){
+        S.guild.bossSubmission={id:ticket.id,damage:0};save();
+        const rewards=await submitBoss();if(rewards.length)showRewards(rewards);
+        return;
+      }
+      const boss={name:spec.name,lvl:spec.level,clanBoss:spec.id,clanArt:ClanBosses.art(spec),col:spec.color,
+        specialty:spec.attack,el:spec.el,cls:'tank',rar:'UR',boss:true,st:{hp:ticket.hp,atk:spec.atk,def:spec.def,res:spec.def,spd:91,crit:.05,pen:0}};
+      o.style.display='none';
+      await Battle.run({title:spec.name,ally:playerTeamUnits(),enemy:[boss],allySprite:allySprite(),bg:'guild_boss',bgOpt:{rifts:1},
+        maxRounds:4,resultTitle:'ВЫЗОВ ЗАВЕРШЁН',
+        onResult:async result=>{
+          S.guild.bossSubmission={id:ticket.id,damage:Math.round(result.enemyDmg)};save();
+          return submitBoss();
+        }});
+    }catch(e){
+      toast(e.message);
+      if(e.code==='STAGE_CHANGED'){try{receive(await clans.status())}catch{}}
+    }finally{
+      busy=false;
+      if(o.isConnected){o.style.display='';render();renderTop()}
+    }
+  }
+  async function loadClan(visible=true){
+    if(!clans||busy||fetching)return;
+    fetching=true;
+    if(visible){loading=true;loadError=false;render()}
+    try{
+      const updated=await clans.status();
+      if(!o.isConnected||busy)return;
+      if(!visible&&JSON.stringify(updated)===JSON.stringify(clan))return;
+      loadError=false;
+      const rewards=receive(updated);
+      if(rewards.length){if(visible)showRewards(rewards);else toast('Получена награда за этап клана');renderTop()}
+    }catch{if(visible)loadError=true}
+    finally{
+      fetching=false;
+      if(visible)loading=false;
+      if(o.isConnected&&!busy&&(visible||gTab==='clan-boss'||gTab==='mem')){
+        // Avoid replacing a focused button when only a background poll ran.
+        const signature=JSON.stringify(clan);
+        if(visible||o.dataset.clanStatus!==signature){o.dataset.clanStatus=signature;render();renderTop()}
+      }
+    }
+  }
+  if(cloudClan){
+    loadClan();
+    poll=setInterval(()=>{
+      if(!o.isConnected){clearInterval(poll);return}
+      if(document.hidden||$('.modal')||$('.pull-ov')||$('#battle')||loading)return;
+      loadClan(false);
+    },5500);
+  }else{
+    receive(clan);render();
+  }
 }
 
 // ---------- BOOT ----------
