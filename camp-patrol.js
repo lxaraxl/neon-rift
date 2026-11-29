@@ -56,7 +56,7 @@ const CampPatrol = (() => {
       g.globalAlpha=alpha;
       g.save();
       if(o.facing.flip)g.scale(-1,1);
-      CombatAnimation.draw(g,id,o.facing.view,action,elapsed,progress,h,o.tint);
+      CombatAnimation.draw(g,id,o.facing.view,action,elapsed,progress,h,o.tint,o.blend);
       g.restore();
       if(!reduced.matches&&o.hero)CombatAnimation.effect(g,action,elapsed,progress,h,o.hero.color,angle,o.hero.cls);
       g.restore();
@@ -85,7 +85,7 @@ const CampPatrol = (() => {
       const time=still?1300:now-start+720;
       const wave=Math.floor(time/cycle), t=time%cycle;
       const {size,homes,paths,fire}=scene;
-      const road=paths[wave%2], walking=t<1850, travelled=clamp(t/1850);
+      const road=paths[wave%2], walking=t<1850, travelled=ease(t/1850);
       const entry=road.at(travelled), meeting=road.at(1), id='mob-'+monster(wave);
       const leadHome=homes[front];
       const target=leadHome?{x:mix(meeting.x,leadHome.x,.39),y:mix(meeting.y,leadHome.y,.39)}:meeting;
@@ -104,7 +104,7 @@ const CampPatrol = (() => {
         if(leadHome){
           const leadActor=actors[front];
           const direction=facing(leadActor,leadHome,meeting);
-          CombatAnimation.preload(leadActor.id,direction.view,['rest','motion','clash']);
+          CombatAnimation.preload(leadActor.id,direction.view,['rest','motion','clash','actions']);
           CombatAnimation.preload(leadActor.id,facing(leadActor,meeting,leadHome).view,['motion']);
         }
       }
@@ -121,11 +121,18 @@ const CampPatrol = (() => {
         if(moving&&(t>=1240&&t<2200||returning&&p>.005)){
           actor.action=returning?'walk':'run';
           heading=returning?facing(a,target,anchor):facing(a,anchor,target);
+          const travelPhase=(t-(returning?4350:1240))/(returning?1130:960);
+          actor.blend=HeroMovement.gaitBlend(travelPhase);
           actor.elapsed=CombatAnimation.strideTime(distance(anchor,target)*(returning?1-p:p),size,actor.action);
         }else if(!still&&isLead&&activeMelee&&t>=2220&&t<2710){
           actor.action='block';actor.progress=(t-2220)/490;
-        }else if(!still&&(i===shooter||isLead)&&(t>=2740&&t<3440)){
-          actor.action='attack';actor.progress=(t-2740)/700;
+        }else if(!still&&(i===shooter||isLead)){
+          const cue=HeroMovement.get(a.id).attack;
+          const begin=hitAt-cue.duration*cue.release-(moving?0:cue.flight);
+          if(t>=begin&&t<begin+cue.duration){
+            actor.action='attack';actor.progress=(t-begin)/cue.duration;
+            heading=facing(a,actor,enemy);
+          }
         }
         a.facing=actor.facing=heading;
         return actor;
@@ -141,7 +148,10 @@ const CampPatrol = (() => {
       present.sort((a,b)=>a.y-b.y).forEach(silhouette);
       if(still||!figures.length)return;
       const ranged=figures[shooter]||(!activeMelee?figures[front]:null);
-      if(ranged&&t>=2890&&t<hitAt)projectile(ranged,enemy,(t-2890)/(hitAt-2890),ranged.hero.color);
+      if(ranged){
+        const flight=HeroMovement.get(ranged.id).attack.flight;
+        if(flight&&t>=hitAt-flight&&t<hitAt)projectile(ranged,enemy,(t-hitAt+flight)/flight,ranged.hero.color);
+      }
       if(t>=hitAt&&t<hitAt+350)impact(enemy,(t-hitAt)/350,ranged?.hero.color||figures[front].hero.color);
     }
     function heroAt(event){

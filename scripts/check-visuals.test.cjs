@@ -99,7 +99,7 @@ test('the requested angle stays visible while its action sheet loads',async()=>{
   class PendingImage{
     set src(source){
       this.path=source;
-      if(source.endsWith('-turn.webp')){
+      if(source.includes('-turn.webp')){
         this.naturalWidth=576;
         queueMicrotask(()=>this.onload());
       }else{
@@ -118,10 +118,10 @@ test('the requested angle stays visible while its action sheet loads',async()=>{
   assert.equal(animation.draw(g,'bastion','right','attack',0,.4,100),true);
   assert.equal(painted[0].x,192);
   assert.equal(painted[1].x,480);
-  assert(painted.every(p=>p.source.endsWith('-turn.webp')));
+  assert(painted.every(p=>p.source.includes('-turn.webp')));
   atlasRequests[1].onload();
   assert.equal(animation.draw(g,'bastion','right','attack',0,.5,100),true);
-  assert.match(painted.at(-1).source,/bastion-right-clash\.webp/);
+  assert.match(painted.at(-1).source,/actions\/bastion-right\.webp/);
   atlasRequests[0].onload();
 });
 
@@ -137,8 +137,10 @@ test('each portrait moves separate regions without folding or crushing the mesh'
     const binding=rig.bind(id);
     const reel=motion.reelFor(id);
     let moving=false;
+    let first,latest;
     for(const pose of reel){
       const positions=rig.deform(binding,pose,.659);
+      first??=positions.slice();latest=positions;
       moving ||= positions.some((v,i)=>Math.abs(v-uv[i]-(positions[i%2]-uv[i%2]))>.00001);
       for(let i=0;i<triangles.length;i+=3){
         const a=triangles[i]*2,b=triangles[i+1]*2,c=triangles[i+2]*2;
@@ -147,6 +149,7 @@ test('each portrait moves separate regions without folding or crushing the mesh'
       }
     }
     assert(moving,id+' has distinct poses');
+    assert(latest.every((q,i)=>Math.abs(q-first[i])<.0045),id+' closes seamlessly');
   }
 });
 
@@ -184,4 +187,26 @@ test('a clan challenge unlocks raid on that stage and repeat submission cannot h
   assert.equal((await run.finish(raid.id,9000)).state.hp,18000);
   assert.equal(run.status().tries,1);
   await assert.rejects(run.begin('raid',2));
+});
+
+test('every playable hero has two authored cues and six action atlases',()=>{
+  const read=file=>readFileSync(join(__dirname,'..',file),'utf8');
+  const {data,motion}=vm.runInNewContext(read('hero-movement.js')+'\n({data:HERO_MOVEMENT_DATA,motion:HeroMovement})');
+  const heroIds=[...read('index.html').matchAll(/\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:/g)].map(m=>m[1]);
+  assert.equal(heroIds.length,21);
+  assert.deepEqual(heroIds.toSorted(),Object.keys(data).sort());
+  assert.equal(new Set(Object.values(data).map(([,a])=>JSON.stringify(a[7]))).size,21);
+  assert.equal(new Set(Object.values(data).map(([, ,a])=>JSON.stringify(a[7]))).size,21);
+  for(const id of heroIds){
+    const {attack,ult}=motion.get(id);
+    assert(attack.motif!==ult.motif);
+    for(const cue of [attack,ult]){
+      assert(cue.release>0&&cue.release<.8);
+      assert(cue.duration*cue.release+cue.flight<cue.duration);
+    }
+    for(const view of ['front','front-alt','back','back-alt','left','right']){
+      const art=readFileSync(join(__dirname,'..','art','actions',id+'-'+view+'.webp'));
+      assert.equal(art.toString('ascii',8,12),'WEBP');
+    }
+  }
 });

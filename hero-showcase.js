@@ -1,11 +1,5 @@
 const HeroShowcase = (() => {
   const width=112,height=119,frames=24,columns=6,body=87.5,foot=102.08;
-  const periods={
-    astra:4600,bastion:3900,cipher:3500,glitch:4800,grom:3750,kairos:5200,lyra:4100,
-    mila:3150,murr:4250,nyx:4700,phoenix:5100,pixel:3350,pyro:4400,rain:4750,raven:5250,
-    scrap:3850,silas:4000,sol:4900,tesla:3600,volta:3450,zhar:3250,
-  };
-  const phases=Object.fromEntries(Object.keys(periods).map((id,i)=>[id,(i*.61803398875)%1]));
   const images=new Map(),views=new WeakMap();
 
   function load(id){
@@ -13,14 +7,15 @@ const HeroShowcase = (() => {
       const image=new Image();
       image.decoding='async';
       image.fetchPriority='low';
-      image.src=`art/showcase/${id}.webp${id==='raven'?'?v=raven3':''}`;
+      image.src=`art/showcase/${id}.webp?v=hero-movement`;
       images.set(id,image);
     }
     return images.get(id);
   }
 
   function frame(id,time){
-    const cycle=time/periods[id]+phases[id];
+    const phase=id.charCodeAt(0)*.137+id.charCodeAt(1)*.287;
+    const cycle=time/HeroMovement.get(id).idle+phase;
     return Math.floor((cycle-Math.floor(cycle))*frames);
   }
 

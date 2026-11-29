@@ -65,12 +65,14 @@ const ProfileMotion = (() => {
     const reel=Array.from({length:count},(_,i)=>{
       const phase=i/count, angle=phase*TAU;
       const breath=Math.sin(angle*2-.4);
+      const weight=.62*Math.sin(angle)+.38*Math.sin(angle*2+.31);
       const move=key(stances[id],phase);
-      const follow=key(stances[id],(phase+.92)%1);
+      const delay=.067+Math.abs(lean)*1.31;
+      const follow=key(stances[id],(phase+1-delay)%1);
       const gaze=key(stances[id],(phase+.045)%1);
-      const pulse=key(stances[id],(phase+.854)%1);
+      const pulse=key(stances[id],(phase+1-delay*1.70)%1);
       return {
-        phase,move,follow,pulse,breath,gaze,
+        phase,move,follow,pulse,breath,gaze,weight,
         drift:[lean*(.40*Math.sin(angle)+.60*move),lift*Math.cos(angle)-.002*breath],
         turns:new Float32Array([
           first[0]*move*1.26,first[1]*move*1.22,first[2]*move*1.24,
@@ -189,11 +191,11 @@ const ProfileMotion = (() => {
   function orbit(g,r,flat,a,length){
     g.beginPath();g.ellipse(0,0,r,r*flat,-.28,a,a+length);g.stroke();
   }
-  function accent(g,b,pose,[kind,u,v,color]){
-    const {phase,move,turns}=pose;
+  function accent(g,b,pose,[kind,u,v,color],positions){
+    const {phase,move,drift}=pose;
     const a=phase*TAU,pulse=clamp(Math.abs(move),0,1);
-    const x=b.x+b.w*(u+turns[0]*.66);
-    const y=b.y+b.h*(v+turns[1]*.66-pose.drift[1]);
+    const [px,py]=positions?PortraitRig.positionAt(positions,u,v):[u+drift[0]*.4,v-drift[1]*.47];
+    const x=b.x+b.w*px,y=b.y+b.h*py;
     const size=Math.min(b.w,b.h)*.16;
     g.save();g.translate(x,y);g.scale(size,size);
     g.globalCompositeOperation='screen';
@@ -355,6 +357,7 @@ const ProfileMotion = (() => {
     const g=fx.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
     const reel=reelFor(id),effect=rigs[id][5],binding=PortraitRig.bind(id);
     const start=performance.now();
+    const baked=new Array(reel.length);
     let lastFrame=-1,lastImage,lastReduced,box;
     let width=fx.clientWidth,height=fx.clientHeight;
     const resize=new ResizeObserver(([entry])=>{
@@ -374,6 +377,7 @@ const ProfileMotion = (() => {
       const i=reduced?0:Math.floor(elapsed*FPS/1000)%reel.length;
       const resized=fx.width!==W||fx.height!==H;
       if(resized){fx.width=W;fx.height=H}
+      if(im!==lastImage)baked.fill(undefined);
       if(resized||im!==lastImage||!box){
         const scale=Math.min(W*.94/im.width,H*.92/im.height),w=im.width*scale,h=im.height*scale;
         box={x:(W-w)/2,y:H-h-H*.04,w,h};
@@ -391,8 +395,10 @@ const ProfileMotion = (() => {
         try{mesh=createMesh()}catch{mesh=null}
       }
       if(mesh&&mesh.canvas.nextElementSibling!==fx)fx.before(mesh.canvas);
-      if(!mesh||!mesh.draw(im,box,PortraitRig.deform(binding,pose,box.w/box.h),W,H))fallback(g,im,box,pose);
-      accent(g,box,pose,effect);
+      const vertices=mesh?(baked[i]||=PortraitRig.deform(binding,pose,box.w/box.h).slice()):null;
+      const rendered=mesh?.draw(im,box,vertices,W,H);
+      if(!rendered)fallback(g,im,box,pose);
+      accent(g,box,pose,effect,rendered?vertices:null);
     }
     requestAnimationFrame(loop);
   }

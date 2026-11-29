@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import ctypes
+import json
 import math
 import re
 import subprocess
@@ -12,10 +13,12 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+MOTIONS = json.loads((ROOT / 'hero-movement.js').read_text().split('const HERO_MOVEMENT_DATA = ',1)[1].split(';',1)[0])
 SOURCES = ROOT / 'art/miniatures'
 OUTPUT = ROOT / 'art/combat'
 STRIDE_OUTPUT = ROOT / 'art/stride'
 SHOWCASE_OUTPUT = ROOT / 'art/showcase'
+ACTION_OUTPUT = ROOT / 'art/actions'
 SHOWCASE_SIZE = (112, 119)
 HERO_SIZE = (192, 204, 150, 175)
 CREATURE_SIZE = (144, 153, 111, 131)
@@ -35,30 +38,6 @@ HEAD = {'astra':.31, 'glitch':.31, 'pyro':.36, 'sol':.29, 'mila':.32, 'kairos':.
         'raven':.27, 'rain':.31, 'phoenix':.30, 'volta':.29, 'lyra':.27, 'murr':.28}
 HIPS = {'astra':.72, 'glitch':.69, 'kairos':.68, 'raven':.68, 'pyro':.72,
         'silas':.65, 'scrap':.66, 'mila':.64, 'pixel':.66, 'nyx':.69}
-# Timing, hand reach/lift, opposite hand, turn, body tilt, lift, cloth follow-through.
-SHOWCASE = {
-    'astra':  ((.10,.44,.89), .05,-.19,-.04,-.05,-.58, .035,.023, .075),
-    'bastion':((.06,.31,.87), .16,-.12, .08,-.15,-.44,-.045,0,  -.030),
-    'cipher': ((.16,.43,.72), .18,-.11,-.08,-.08,-.74, .059,0,   .056),
-    'glitch': ((.13,.56,.90), .06,-.15,-.09,-.16,-.48, .024,.052,.096),
-    'grom':   ((.08,.33,.82), .12,-.15, .09,-.13, .44,-.055,0,  -.044),
-    'kairos': ((.20,.58,.94), .12,-.14,-.16,-.06,-.67, .036,.012,.100),
-    'lyra':   ((.09,.39,.79), .08,-.19,-.13,-.09,-.54, .065,.027,.070),
-    'mila':   ((.07,.26,.65), .14,-.14,-.09,-.10, .64, .069,.013,.084),
-    'murr':   ((.18,.56,.86), .12,-.12, .11,-.16,-.58,-.058,0,  -.083),
-    'nyx':    ((.10,.35,.73), .06,-.09,-.14,-.15,-.70,-.063,.018,.108),
-    'phoenix':((.08,.47,.92), .10,-.23,-.14,-.20,-.39, .008,.067,.140),
-    'pixel':  ((.10,.25,.70), .14,-.19,-.05,-.14, .61, .062,.008,.060),
-    'pyro':   ((.17,.48,.86), .12,-.21,-.07,-.05,-.62, .044,.019,.120),
-    'rain':   ((.11,.52,.92), .13,-.15,-.09,-.11,-.48, .038,.021,.090),
-    'raven':  ((.21,.61,.94), .11,-.18,-.10,-.13,-.57,-.041,.036,.138),
-    'scrap':  ((.07,.31,.76), .11,-.12, .07,-.17, .44,-.040,0,  -.050),
-    'silas':  ((.15,.44,.82), .18,-.09,-.13,-.13,-.70, .071,.004,.108),
-    'sol':    ((.11,.49,.93), .09,-.21,-.13,-.11,-.49, .028,.025,.086),
-    'tesla':  ((.09,.36,.72), .14,-.13,-.08,-.08, .52, .053,0,   .055),
-    'volta':  ((.13,.42,.74), .19,-.10, .08,-.08,-.64,-.048,0,  -.074),
-    'zhar':   ((.04,.24,.68), .19,-.11, .10,-.04,-.77, .076,.015,.100),
-}
 Y, X = np.mgrid[:HEIGHT, :WIDTH].astype(np.float32)
 RASTERIZE = None
 
@@ -239,7 +218,59 @@ def setup(path, hero, view, direction):
     return rgba, weights, gait_weights, arm_pivots, arm_masks, far_leg
 
 
+def hero_pose(action, q, direction, hero):
+    idle, attack, ultimate = MOTIONS[hero]
+    _, shift, breath, head, grip, loose, gait, rhythm = idle
+    tau=2*math.pi
+    if action=='idle':
+        weight=math.sin(tau*q)
+        inhale=.5-.5*math.cos(tau*q*2)
+        reach=grip*impulse(q,*rhythm)
+        offset=.06+loose*.32
+        delayed=math.sin(tau*(q-offset))-math.sin(-tau*offset)
+        weight=weight*.55+.45*(impulse(q,*rhythm)-impulse(q,.44,.74,.99))
+        return hero_controls(direction,shift*weight,-breath*inhale,head*delayed,
+                             reach,-reach*.73,-reach*5,
+                             -.30*reach,-.46*reach,reach*3,loose*.42*delayed,
+                             .016*weight*gait)
+    _, release, _, _, _, _, draw, contact = attack if action=='attack' else ultimate
+    peak=release*.57
+    end=min(.91,release+.22)
+    anticipate=impulse(q,0,peak,release)
+    strike=impulse(q,peak,release,1)
+    follow=impulse(q,max(.02,release-.12),end,1)
+    # The prop is carried with its wrist and releases at the authored cue.
+    x,y,face,hx,hy,rot,ox,oy,other_rot=[a*anticipate+b*strike for a,b in zip(draw,contact)]
+    recoil=contact[0]*follow*.17
+    tail=loose*(.42*anticipate-.94*strike+1.06*follow)
+    return hero_controls(direction,x-recoil,y+abs(recoil)*.23,face,
+                         hx,hy,rot,ox,oy,other_rot,tail,0)
+
+
+def hero_controls(direction,x,y,head,hx,hy,rot,ox,oy,other_rot,trail,press):
+    lead=direction
+    x*=lead
+    head*=lead
+    trail*=lead
+    offsets=[(x+head,y*.83),(x+head*.34,y),(x*.71,y*.59)]
+    for side in (-1,1):
+        reach,lift=(hx,hy) if side==lead else (ox,oy)
+        reach*=lead
+        offsets.extend([
+            (x+reach*.25,y+lift*.25),
+            (x+reach*.61,y+lift*.62),
+            (x+reach,y+lift),
+            (x*.46+side*press*.18,y*.40),
+            (side*press*.08,0),
+            (x*.81+head*.17+trail*(.83 if side==lead else 1.12),y*.66+trail*side*.17),
+        ])
+    rotation=(other_rot,rot) if lead>0 else (-rot,-other_rot)
+    return np.array(offsets,dtype=np.float32)*BODY,rotation
+
+
 def pose(action,q,style,direction,shape,hero=None):
+    if hero in MOTIONS and action in ('idle','attack','ult'):
+        return hero_pose(action,q,direction,hero)
     # Coordinates are measured in units of character height.
     # Timed positions are authored for the head, torso, pelvis, arms, knees, boots and cloth.
     wave, strut = math.sin(2*math.pi*q), math.cos(2*math.pi*q)
@@ -247,22 +278,7 @@ def pose(action,q,style,direction,shape,hero=None):
     lead = 1 if direction>0 else -1
     root_x = root_y = tilt = arm_x = arm_y = guard = stride = crouch = fabric = rise = fall = 0.
     arm_x_other = arm_y_other = lead_turn = support_turn = 0.
-    if action=='showcase':
-        timing,reach,lift,other,other_lift,turn,lean,hover,trail=SHOWCASE[hero]
-        gesture=impulse(q,*timing)
-        follow=impulse(q,timing[1]-.12,min(.83,timing[1]+.13),min(1,timing[2]+.09))
-        root_y=-.011*wave
-        rise=hover*gesture
-        crouch=(.015 if style=='tank' else 0)*follow
-        tilt=lean*gesture+.010*wave
-        arm_x=direction*reach*gesture
-        arm_y=lift*gesture-.008*wave
-        arm_x_other=direction*other*follow
-        arm_y_other=other_lift*follow
-        lead_turn=direction*turn*gesture
-        support_turn=-direction*turn*.46*follow
-        fabric=trail*follow+.021*math.sin(2*math.pi*q+.75)
-    elif action=='idle':
+    if action=='idle':
         root_y=-.010*wave
         tilt=.013*wave
         arm_y=.014*wave
@@ -420,7 +436,28 @@ def pose(action,q,style,direction,shape,hero=None):
     return np.array(offsets,dtype=np.float32)*BODY, rotation
 
 
-def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction):
+def safe_sprite_gain(rgba, dx, dy):
+    # Measure both triangles of each visible 3-pixel cell, as the rasterizer does.
+    # A displacement gradient norm below one prevents inverted triangles.
+    opacity=rgba[::3,::3,3]>10
+    visible=opacity[1:,1:]|opacity[:-1,1:]|opacity[1:,:-1]|opacity[:-1,:-1]
+    if not np.any(visible):
+        return 1
+    ux=np.diff(dx[::3,::3],axis=1)/3
+    uy=np.diff(dy[::3,::3],axis=1)/3
+    vx=np.diff(dx[::3,::3],axis=0)/3
+    vy=np.diff(dy[::3,::3],axis=0)/3
+    def norm(a,b,c,d):
+        a,b,c,d=(v[visible] for v in (a,b,c,d))
+        e=a*a+b*b+c*c+d*d
+        det=a*d-b*c
+        return float(np.sqrt((e+np.sqrt(np.maximum(0,e*e-4*det*det)))*.5).max())
+    length=max(norm(ux[:-1],vx[:,:-1],uy[:-1],vy[:,:-1]),
+               norm(ux[1:],vx[:,1:],uy[1:],vy[:,1:]))
+    return min(1,.51/max(.01,length))
+
+
+def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, safe=False):
     dx=np.einsum('i,ijk->jk',offsets[:,0],weights,optimize=False)
     dy=np.einsum('i,ijk->jk',offsets[:,1],weights,optimize=False)
     for (px,py),mask,angle in zip(pivots,masks,rotations):
@@ -430,6 +467,9 @@ def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction):
         ax,ay=X-px,Y-py
         dx += (c*ax-s*ay)*mask
         dy += (s*ax+c*ay)*mask
+    if safe:
+        gain=safe_sprite_gain(rgba,dx,dy)
+        dx*=gain;dy*=gain
     tx,ty=X+dx,Y+dy
     if fall:
         # The stagger turns into a grounded diagonal collapse.
@@ -457,10 +497,10 @@ def build(job):
         atlas=Image.new('RGBA',(COLS*WIDTH,len(actions)*3*HEIGHT))
         for row,action in enumerate(actions):
             for i in range(FRAMES):
-                q=i/(FRAMES-1 if action=='die' else FRAMES)
-                offsets,rotations=pose(action,q,style,direction,shape)
+                q=i/(FRAMES-1 if action in ('attack','ult','die') else FRAMES)
+                offsets,rotations=pose(action,q,style,direction,shape,hero)
                 locomotion=action in ('walk','run')
-                frame=render(rgba,gait_weights if locomotion else weights,offsets,pivots,masks,rotations,ease(q) if action=='die' else 0,direction)
+                frame=render(rgba,gait_weights if locomotion else weights,offsets,pivots,masks,rotations,ease(q) if action=='die' else 0,direction,shape=='hero' and action in ('idle','attack','ult'))
                 if locomotion and far_leg:
                     rear=7 if direction>0 else 13
                     dx,dy=offsets[rear]
@@ -474,6 +514,19 @@ def build(job):
         atlas.save(OUTPUT/f'{hero}-{view}-{group}.webp',quality=82,method=3,alpha_quality=78)
 
 
+def build_actions(job):
+    path,hero,view,style,shape=job
+    direction=-1 if view=='left' or view.startswith('front') and hero in FRONT_LEFT or view.startswith('back') and hero in BACK_LEFT else 1
+    rgba,weights,_,pivots,masks,_=setup(path,hero,view,direction)
+    atlas=Image.new('RGBA',(COLS*WIDTH,6*HEIGHT))
+    for row,action in enumerate(('attack','ult')):
+        for i in range(FRAMES):
+            offsets,rotations=pose(action,i/(FRAMES-1),style,direction,shape,hero)
+            frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True)
+            atlas.paste(frame,(i%COLS*WIDTH,(row*3+i//COLS)*HEIGHT))
+    atlas.save(ACTION_OUTPUT/f'{hero}-{view}.webp',quality=83,method=3,alpha_quality=85)
+
+
 def build_showcase(job):
     path,hero,_,style,shape=job
     direction=-1 if hero in FRONT_LEFT else 1
@@ -484,8 +537,8 @@ def build_showcase(job):
     w,h=SHOWCASE_SIZE
     atlas=Image.new('RGBA',(6*w,4*h))
     for i in range(FRAMES):
-        offsets,rotations=pose('showcase',i/FRAMES,style,direction,shape,hero)
-        frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction)
+        offsets,rotations=pose('idle',i/FRAMES,style,direction,shape,hero)
+        frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True)
         atlas.paste(frame.resize((w,h),Image.Resampling.LANCZOS),(i%6*w,i//6*h))
     atlas.save(SHOWCASE_OUTPUT/f'{hero}.webp',quality=81,method=4,alpha_quality=86)
 
@@ -503,10 +556,17 @@ def build_stride(job):
             q=i/FRAMES
             action='run' if running else 'walk'
             offsets,turns=pose(action,q,style,direction,'hero')
+            gait=MOTIONS[hero][0][6]
+            loose=MOTIONS[hero][0][5]
+            delayed=math.sin(2*math.pi*(q-.16))
+            for j in (3,9):
+                offsets[j:j+3]*=gait
+                offsets[j+5,0]+=delayed*loose*BODY*.35*direction
+                offsets[j+5,1]+=delayed*loose*BODY*.14
             contact=[footfall((q+j*.5)%1,running) for j in (0,1)]
             # Speed comes from the feet. The head settles over the planted hip,
             # and loose hair/clothes follow the shoulders with a slight delay.
-            bounce=(.020 if running else .013)*math.cos(4*math.pi*q)*BODY
+            bounce=(.020 if running else .013)*math.cos(4*math.pi*q)*BODY*gait
             body_shift=BODY*(.032 if running else .019)+bounce
             offsets[:3,1]=body_shift*np.array([.70,.90,1])
             if profile:
@@ -545,14 +605,18 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--hero',action='append',help='Only build the named hero (repeatable)')
     parser.add_argument('--creatures-only',action='store_true')
+    parser.add_argument('--heroes-only',action='store_true',help='Rebuild only playable heroes')
     parser.add_argument('--turns-only',action='store_true',help='Build the compact turn previews from rest frames')
     parser.add_argument('--showcase',action='store_true',help='Build the 24-frame collection and profile miniature loops')
+    parser.add_argument('--actions',action='store_true',help='Bake the individual attacks and skills for heroes')
     parser.add_argument('--stride',action='store_true',help='Build the articulated walking and running loops')
     parser.add_argument('--group',action='append',choices=GROUPS,help='Only rebake this clip group')
     parser.add_argument('--jobs',type=int,default=4)
     args=parser.parse_args()
-    if (args.showcase or args.stride) and (args.creatures_only or args.turns_only or args.group or args.showcase and args.stride):
+    hero_only=sum((args.showcase,args.stride,args.actions))
+    if hero_only>1 or hero_only and (args.creatures_only or args.turns_only or args.group):
         parser.error('Choose one hero-only build. Use --hero to filter it.')
+    if args.heroes_only and args.creatures_only:parser.error('Choose heroes or creatures')
     html=(ROOT/'index.html').read_text()
     classes=dict(re.findall(r"\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:'([^']+)'",html))
     jobs=[]
@@ -561,7 +625,7 @@ def main():
             hero,view=path.stem.split('-',1)
             if not args.hero or hero in args.hero:
                 jobs.append((path,hero,view,classes[hero],'hero'))
-    if not args.hero:
+    if not args.hero and not args.heroes_only:
         mobs = {'bat':'war','golem':'tank','ghost':'mage','slime':'tank','bot':'arch'}
         for mon,style in mobs.items():
             jobs.append((ROOT/'art'/f'enemy_{mon}.webp',f'mob-{mon}','front',style,mon))
@@ -576,6 +640,9 @@ def main():
     if args.showcase:
         jobs=[job for job in jobs if job[2]=='front' and job[4]=='hero']
         SHOWCASE_OUTPUT.mkdir(exist_ok=True)
+    if args.actions:
+        jobs=[job for job in jobs if job[4]=='hero']
+        ACTION_OUTPUT.mkdir(exist_ok=True)
     if args.stride:
         jobs=[job for job in jobs if job[4]=='hero']
         STRIDE_OUTPUT.mkdir(exist_ok=True)
@@ -585,6 +652,10 @@ def main():
                         str(Path(__file__).with_name('skin-rasterizer.cpp')),
                         '-o',str(library)],check=True)
         with ProcessPoolExecutor(args.jobs,initializer=load_rasterizer,initargs=(library,)) as pool:
+            if args.actions:
+                for i,_ in enumerate(pool.map(build_actions,jobs),1):
+                    if i==len(jobs) or i%12==0: print(f'{i}/{len(jobs)} hero actions baked',flush=True)
+                return
             if args.stride:
                 for i,_ in enumerate(pool.map(build_stride,jobs),1):
                     if i==len(jobs) or i%12==0: print(f'{i}/{len(jobs)} hero strides baked',flush=True)

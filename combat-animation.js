@@ -8,9 +8,10 @@ const CombatAnimation = (() => {
     motion: ['walk', 'run', 'fly'],
     clash: ['attack', 'block', 'hit'],
     power: ['ult', 'stun', 'victory', 'die'],
+    actions: ['attack','ult'],
   };
   const periods = {idle:2400, walk:850, run:520, fly:1200, stun:840, victory:1080};
-  const clips = new Map(Object.entries(groups).flatMap(([group,list]) =>
+  const clips = new Map(Object.entries(groups).filter(([group])=>group!=='actions').flatMap(([group,list]) =>
     list.map((action,index)=>[action,{group,index,period:periods[action]}])
   ));
   const newerSheets = new Set(['cipher','grom','lyra','pixel','rain','raven','tesla','zhar']);
@@ -20,7 +21,8 @@ const CombatAnimation = (() => {
   const sideThreshold={volta:.70};
   const backLeft = new Set(['bastion','cipher','grom','kairos','lyra','mila','nyx','pixel','scrap','tesla','zhar']);
   const atlas = Object.fromEntries(Object.keys(groups).map(name=>[name,new Map()]));
-  const atlasBudget = {rest:15e6,motion:14.5e6,clash:17e6,power:10e6};
+  const atlasBudget = {rest:15e6,motion:14.5e6,clash:14e6,power:8e6,actions:15e6};
+  const authored={attack:{group:'actions',index:0},ult:{group:'actions',index:1}};
   const stills=new Map(),turns=new Map(),tints=new Map();
   const turnViews=['front','front-alt','back','back-alt','left','right'];
   const pending=[],deferred=new Map();
@@ -122,12 +124,13 @@ const CombatAnimation = (() => {
     const stride=dims===heroSize&&name==='motion'&&!legacy;
     const weight=dims.width*dims.height*frameCount*(stride?2:groups[name].length);
     const revised=name==='motion'||hero==='bastion';
-    const source=stride?`art/stride/${hero}-${view}.webp`:`art/combat/${hero}-${view}-${name}.webp?v=${revised?'stride2':'hd1'}`;
-    const tagged=hero==='raven'?source.replace(/\?.*$/,'')+'?v=raven3':source;
+    const source=name==='actions'?`art/actions/${hero}-${view}.webp`:stride?`art/stride/${hero}-${view}.webp`:
+      `art/combat/${hero}-${view}-${name}.webp?v=${revised?'stride2':'hd1'}`;
+    const tagged=dims===heroSize&&(stride||name==='rest'||name==='actions')?source.replace(/\?.*$/,'')+'?v=hero-movement':source;
     return load(atlas[name],tagged,atlasBudget[name],weight);
   }
   function warmTurn(hero){
-    return load(turns,`art/combat/${hero}-turn.webp${hero==='raven'?'?v=raven3':''}`,48);
+    return load(turns,`art/combat/${hero}-turn.webp${size(hero)===heroSize?'?v=hero-movement':''}`,48);
   }
   function release(){
     for(const cache of Object.values(atlas)){
@@ -146,9 +149,10 @@ const CombatAnimation = (() => {
   function preload(hero,view,names=['rest']){
     return Promise.all([warmTurn(hero).ready,...names.map(name=>group(hero,view,name).ready)]);
   }
-  function frameIndex(action,time,progress){
+  function frameIndex(action,time,progress,hero){
     const clip = clips.get(action==='tap'?'attack':action) || clips.get('idle');
-    const phase = clip.period ? ((time%clip.period)+clip.period)%clip.period/clip.period
+    const period=action==='idle'&&typeof HeroMovement!=='undefined'?HeroMovement.get(hero)?.idle??clip.period:clip.period;
+    const phase = period ? ((time%period)+period)%period/period
       : Math.max(0,Math.min(1,progress||0));
     return Math.min(frameCount-1,Math.floor(phase*frameCount));
   }
@@ -174,12 +178,14 @@ const CombatAnimation = (() => {
     tints.set(key,tile);
     return tile;
   }
-  function draw(g,hero,view,action,time,progress,height,tint){
-    const clip = clips.get(action==='tap'?'attack':action) || clips.get('idle');
+  function draw(g,hero,view,action,time,progress,height,tint,blend=1){
+    if(blend<.22){action='idle';time=0}
+    const key=action==='tap'?'attack':action;
+    const clip=(size(hero)===heroSize?authored[key]:null)||clips.get(key)||clips.get('idle');
     const image = group(hero,view,clip.group,action==='fly').image;
     if(image){
       const {width:cellWidth,height:cellHeight,body,foot}=size(hero);
-      const frame = frameIndex(action,time,progress);
+      const frame = frameIndex(action,time,progress,hero);
       const sx = frame%columns*cellWidth;
       const sy = (clip.index*3+Math.floor(frame/columns))*cellHeight;
       const k=height/body;
