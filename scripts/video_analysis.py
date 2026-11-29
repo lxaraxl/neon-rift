@@ -86,7 +86,7 @@ def frames(source, video, origin, start, end, sample, size, timestamps):
     if sample:
         chain.append(f"select='isnan(prev_selected_t)+gte(t-prev_selected_t,{1/sample-1e-8:.10f})'")
     chain.extend((f'scale={w}:{h}', 'showinfo@sampled=checksum=0'))
-    command = ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'info', '-copyts']
+    command = ['ffmpeg', '-nostdin', '-nostats', '-hide_banner', '-loglevel', 'info', '-copyts']
     if start > 0:
         command += ['-ss', f'{start:.9f}']
     if end is not None:
@@ -102,7 +102,7 @@ def frames(source, video, origin, start, end, sample, size, timestamps):
         bases = dict.fromkeys(('source', 'sampled'), Fraction(video['time_base']))
         for raw in process.stderr:
             line = raw.decode(errors='replace')
-            logger = re.match(r'\[showinfo@(source|sampled) @ ', line)
+            logger = re.search(r'\[showinfo@(source|sampled) @ ', line)
             if not logger:
                 if line.strip():
                     tail.append(line.strip())
@@ -127,8 +127,10 @@ def frames(source, video, origin, start, end, sample, size, timestamps):
         frame_bytes = w * h * 3
         while data := process.stdout.read(frame_bytes):
             position = details.get()
-            if len(data) != frame_bytes or position is None:
-                raise RuntimeError('FFmpeg returned an incomplete frame or missing PTS.')
+            if len(data) != frame_bytes:
+                raise RuntimeError(f'FFmpeg returned {len(data)} of {frame_bytes} expected frame bytes.')
+            if position is None:
+                raise RuntimeError('FFmpeg returned a frame with missing PTS.\n' + '\n'.join(tail))
             pts, time_base, frame_type = position
             rgba = np.frombuffer(data, dtype=np.uint8).reshape(h, w, 3)
             yield rgba, pts, time_base, frame_type
@@ -219,10 +221,12 @@ def sheets(directory, records, portrait):
 def analyse(args, source, root):
     video, audio, origin, duration, dimensions = probe(source)
     start, end = args.start, args.end if args.end is not None else duration
-    if end is not None and start >= end:
-        raise ValueError('The start must be before the end.')
     if args.mode == 'inspect' and (args.end is None or end - start > 120):
         raise ValueError('Inspect requires an explicit range of at most 120 seconds.')
+    if end is not None and duration is not None:
+        end = min(end, duration)
+    if end is not None and start >= end:
+        raise ValueError('The start must be before the end of the selected video range.')
     ratio = min(1, args.size / max(dimensions))
     size = tuple(max(2, round(d * ratio / 2) * 2) for d in dimensions)
     model = None
