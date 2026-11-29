@@ -15,7 +15,7 @@ const CombatAnimation = (() => {
   const clips = new Map(Object.entries(groups).filter(([group])=>group!=='actions'&&group!=='companions').flatMap(([group,list]) =>
     list.map((action,index)=>[action,{group,index,period:periods[action]}])
   ));
-  const newerSheets = new Set(['cipher','grom','lyra','pixel','rain','raven','tesla','veira','zhar']);
+  const newerSheets = new Set(['cipher','grom','lyra','pixel','rain','raven','tesla','veira','aurielle','lunelle','chrono','zhar']);
   const frontLeft = new Set(['cipher','raven','silas','veira']);
   // Volta has a paired rear view with the cannon on the near side. The exact
   // profile is reserved for targets on the same ground row.

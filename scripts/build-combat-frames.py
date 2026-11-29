@@ -290,7 +290,7 @@ def attack_stance(hero, action, phase, view, direction):
     landing = impulse(phase, lift, release + .045, 1)
     crouch = load * preparation + catch * landing
     shift = -load * .31 * preparation + (step * .23 + catch * .32) * landing
-    profile = view in ('left', 'right')
+    profile = view in ('left', 'right') and hero!='vespera'
     depth = 0 if profile else -.53 if view.startswith('back') else .37
     toe = (direction * step * extension * (1 if profile else .62),
            clearance + step * extension * depth)
@@ -501,7 +501,7 @@ def safe_sprite_gain(rgba, dx, dy):
 
 
 def wing_motion(hero, action, q):
-    if hero!='veira':
+    if hero not in {'veira','aurielle','vespera'}:
         return None
     if action=='ult':
         fold=impulse(q,0,.41,.64)
@@ -640,7 +640,7 @@ def build_actions(job):
     neutral = render(rgba,weights,np.zeros((15,2),np.float32),pivots,masks,(0,0),0,direction)
     if hero=='silas':
         rgba,weapon,wrist=silas_blade(rgba,view)
-    profile = view in ('left', 'right')
+    profile = view in ('left', 'right') and hero!='vespera'
     if profile:
         upper, near, far, *points = side_legs(rgba, hero, direction)
     centers=(WIDTH*.5-BODY*.102,WIDTH*.5+BODY*.102)
@@ -764,7 +764,7 @@ def build_stride(job):
     path,hero,view,style,_=job
     direction=-1 if view=='left' or view.startswith('front') and hero in FRONT_LEFT or view.startswith('back') and hero in BACK_LEFT else 1
     rgba,weights,_,pivots,masks,_=setup(path,hero,view,direction)
-    profile=view in ('left','right')
+    profile=view in ('left','right') and hero!='vespera'
     if profile:
         upper, near, far, *points=side_legs(rgba,hero,direction)
     atlas=Image.new('RGBA',(COLS*WIDTH,6*HEIGHT))
@@ -819,6 +819,7 @@ def bake_turns(jobs):
 
 
 def main():
+    global SOURCES, OUTPUT, STRIDE_OUTPUT, ACTION_OUTPUT, SHOWCASE_OUTPUT
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--hero',action='append',help='Only build the named hero (repeatable)')
     parser.add_argument('--creatures-only',action='store_true')
@@ -830,17 +831,33 @@ def main():
     parser.add_argument('--stride',action='store_true',help='Build the articulated walking and running loops')
     parser.add_argument('--group',action='append',choices=GROUPS,help='Only rebake this clip group')
     parser.add_argument('--jobs',type=int,default=4)
+    parser.add_argument('--duo-components',type=Path,help='Build the sisters separately in a component directory')
+    parser.add_argument('--view',help='Only rebake one direction')
     args=parser.parse_args()
+    if args.duo_components:
+        SOURCES = args.duo_components / 'miniatures'
+        OUTPUT = args.duo_components / 'combat'
+        STRIDE_OUTPUT = args.duo_components / 'stride'
+        ACTION_OUTPUT = args.duo_components / 'actions'
+        SHOWCASE_OUTPUT = args.duo_components / 'showcase'
+        args.hero=['aurielle','vespera']
+    elif args.hero and 'aurielle' in args.hero:
+        parser.error('Use build-eclipse-frames.py to rebuild the sisters as a pair')
     hero_only=sum((args.showcase,args.stride,args.actions,args.companions))
     if hero_only>1 or hero_only and (args.creatures_only or args.turns_only or args.group):
         parser.error('Choose one hero-only build. Use --hero to filter it.')
     if args.heroes_only and args.creatures_only:parser.error('Choose heroes or creatures')
     game=(ROOT/'game.js').read_text()
     classes=dict(re.findall(r"\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:'([^']+)'",game))
+    classes.update(aurielle='tank',vespera='war')
     jobs=[]
     if not args.creatures_only:
         for path in sorted(SOURCES.glob('*.webp')):
             hero,view=path.stem.split('-',1)
+            if hero=='aurielle' and not args.duo_components:
+                continue
+            if args.view and view!=args.view:
+                continue
             if not args.hero or hero in args.hero:
                 jobs.append((path,hero,view,classes[hero],'hero'))
     if not args.hero and not args.heroes_only:
@@ -891,7 +908,7 @@ def main():
             for i,_ in enumerate(pool.map(build,((*job,tuple(args.group or GROUPS)) for job in jobs)),1):
                 if i==len(jobs) or i%6==0:
                     print(f'{i}/{len(jobs)} directions baked',flush=True)
-    if not args.group or 'rest' in args.group:
+    if not args.view and (not args.group or 'rest' in args.group):
         bake_turns(jobs)
 
 

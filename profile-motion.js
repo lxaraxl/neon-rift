@@ -3,6 +3,10 @@ const ProfileMotion = (() => {
   const TAU=Math.PI*2;
   // Cycle length, lift, lean, leading and trailing gestures, and effect.
   const rigs={
+    aurielle:[5.2,.009,.012, [-.039,-.031,-.14], [.049,-.049,.18], ['feathers',.79,.35,'#ecf8ff']],
+    lunelle:[6.4,.006,.010, [-.027,-.044,-.20], [.033,.017,.16], ['petals',.77,.29,'#e6b9ff']],
+    chrono:[3.9,.007,.013, [.047,-.036,.23], [-.040,-.016,-.20], ['clock',.73,.47,'#ffdf96']],
+
     astra:  [5.1,.022,.012, [-.033,-.037,-.15], [.035,-.018,.10], ['constellation',.20,.18,'#ffe4a0']],
     bastion:[3.5,.003,.010, [-.060,-.024,-.17], [.025,.005,.08], ['barrier',.74,.53,'#f5ce7f']],
     cipher: [4.2,.007,.018, [.047,-.028,.25], [.049,.014,.18], ['cards',.36,.27,'#df85ff']],
@@ -35,6 +39,10 @@ const ProfileMotion = (() => {
   };
   // Main gestures are timed separately from the head, breathing and fabric.
   const stances={
+    aurielle:[0,-.10,.34,.83,.98,.76,.51,.14,0],
+    lunelle:[0,.15,.47,.78,.98,.87,.64,.24,0],
+    chrono:[0,.34,.91,.16,.67,.92,.33,-.07,0],
+
     astra:  [0,.06,.28,.72,1,.91,.51,.12,0],
     bastion:[0,-.11,.36,.94,1,.94,.65,.19,0],
     cipher: [0,-.26,-.44,.65,.17,.93,.40,-.11,0],
@@ -384,7 +392,7 @@ const ProfileMotion = (() => {
       if(im!==lastImage)baked.fill(undefined);
       if(resized||im!==lastImage||!box){
         const scale=Math.min(W*.94/im.width,H*.92/im.height),w=im.width*scale,h=im.height*scale;
-        box={x:(W-w)/2,y:H-h-H*.04,w,h};
+        box={x:(W-w)/2,y:id==='aurielle'?(H-h)*.51:H-h-H*.04,w,h};
       }
       if(!resized&&lastFrame===i&&lastImage===im&&lastReduced===reduced)return;
       lastFrame=i;lastImage=im;lastReduced=reduced;

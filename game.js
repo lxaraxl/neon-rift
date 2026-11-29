@@ -1240,7 +1240,7 @@ front2:{idle:[0,0,6,7],walk:[1,0,6,10],run:[1,0,6,14],fly:[1,0,6,10],attack:[2,0
     return true;
   }
   // The new sprites are isolated from the original art so both views can fall back independently.
-  const MINI_IDS=new Set(['veira','astra','bastion','cipher','glitch','grom','kairos','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','silas','sol','tesla','volta','zhar']);
+  const MINI_IDS=new Set(['aurielle','lunelle','chrono','veira','astra','bastion','cipher','glitch','grom','kairos','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','silas','sol','tesla','volta','zhar']);
   const MINI={}, MINI_PENDING={}, MINI_URL={};
   function loadMiniImage(src){
     return new Promise(resolve=>{
@@ -1331,6 +1331,15 @@ const RAR={
 };
 // ult types: aoe, single, multi, heal, shield, buff, revive, row
 const HEROES=[
+ {id:'aurielle',name:'Ауриэль и Веспера',rar:'LIM',el:'light',cls:'war',title:'Сёстры затмения',
+  look:{skin:'#ffe5e8',hair:'#eeeaff',hs:0,out:'#e4d9c9',acc:'#8abaff',eye:'#8dcfff',extra:['wings']},weapon:'blade2',
+  ult:{n:'Союз рассвета и тьмы',t:'row',m:2.15,st:'fragile',ch:.55,shieldRatio:.15},lore:'Ауриэль укрывает отряд белыми крыльями, пока Веспера рассекает тьму. Сёстры сражаются как один боец.'},
+ {id:'lunelle',name:'Люнель Лунная',rar:'LIM',el:'light',cls:'sup',title:'Садовница лунных вод',
+  look:{skin:'#f9e2ed',hair:'#a587d6',hs:1,out:'#8d6ec0',acc:'#efd6ff',eye:'#c092f6',extra:['halo']},
+  ult:{n:'Сад лотосов',t:'heal',m:1.25},lore:'Выращивает цветы на лунном свете и лечит ими ожоги Разлома.'},
+ {id:'chrono',name:'Хрона Звёздная',rar:'LIM',el:'storm',cls:'mage',title:'Хранительница потерянных секунд',
+  look:{skin:'#ffe1e0',hair:'#f98ccb',hs:2,out:'#3c258b',acc:'#e8bd77',eye:'#ffcbdf',extra:['halo']},
+  ult:{n:'Три секунды до полуночи',t:'multi',m:1.05,hits:4,st:'stun',ch:.3},lore:'Часы Хроны отмеряют время до первой звезды. Кролик следит, чтобы она не сбилась.'},
  {id:'veira',name:'Вейра Терновая',rar:'LIM',el:'void',cls:'mage',title:'Хранительница алых крыльев',
   look:{skin:'#ffe5ea',hair:'#ece0f5',hs:1,out:'#751839',acc:'#e892bb',eye:'#b261bb',extra:['dwings']},
   ult:{n:'Терновое цветение',t:'aoe',m:2.45,st:'fragile',ch:.75},lore:'В руинах собора она выращивает розы из осколков Разлома. Каждый бутон хранит чужое обещание.'},
@@ -2003,7 +2012,7 @@ const Battle=(()=>{
     }
     u.energy=Math.min(100,u.energy+(u.cls==='sup'?38:32));
   }
-  const BIGART=['veira','silas','kairos','sol','astra','bastion','cipher','glitch','grom','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','tesla','volta','zhar'];
+  const BIGART=['aurielle','lunelle','chrono','veira','silas','kairos','sol','astra','bastion','cipher','glitch','grom','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','tesla','volta','zhar'];
   async function cutin(u){
     if(headless)return;SFX.ult();const d=u.hid?HMAP[u.hid]:null;const el=document.createElement('div');el.className='ucin '+u.side;const ec=ELEM[u.el].c;el.style.setProperty('--ec',ec);const dur=1.45/speed;el.style.setProperty('--sp',dur+'s');
     const img=u.hid&&BIGART.includes(u.hid)?'art/big/'+u.hid+'.webp':(u.hid?ART.url('h:'+u.hid,()=>ART.hero(d)):ART.url('m:'+u.mon+u.col,()=>ART.monster(u.mon,u.col)));
@@ -2230,6 +2239,14 @@ const Battle=(()=>{
       for(const t of skill.t==='row'&&row.length?row:foes){
         if(u.dead)break;
         hit(t);
+      }
+      if(skill.shieldRatio&&!u.dead){
+        for(const ally of alive(A)){
+          const amount=Math.round(u.maxhp*skill.shieldRatio);
+          grantShield(ally,amount);
+          float(ally.x,ally.y-unitH(ally),'Щит +'+fmt(amount),'#d4efff',.8);
+          ring(ally.x,ally.y-unitH(ally)*.48,'#d4efff',25);
+        }
       }
       return;
     }
@@ -3115,7 +3132,7 @@ function openHeroPreview(id,selection){
         }).join('')}</select></label>${HeroRank.badge(rank)}<strong>Ур. ${cap}</strong></div>
         <div class="hd2-stats">${profileStatLabels(stats)}</div>
         <p class="preview-skill"><b>${d.ult.n}</b> · ${ultDesc(d.ult)}</p>
-        ${S.heroes[id]?'<button class="btn gold use-hero">Открыть моего героя</button>':d.rar==='LIM'&&HeroEconomy.active()?'<button class="btn gold event-hero">К лимитированному призыву</button>':''}
+        ${S.heroes[id]?'<button class="btn gold use-hero">Открыть моего героя</button>':d.rar==='LIM'&&HeroEconomy.events.some(event=>event.hero===id&&HeroEconomy.isOpen(event))?'<button class="btn gold event-hero">К лимитированному призыву</button>':''}
       </footer>`;
     ProfileMotion.mount($('.portrait-body',o),id,()=>bigArt(id));
     const mini=$('.preview-mini canvas',o),context=mini.getContext('2d'),shown=id;
@@ -3137,7 +3154,7 @@ function openHeroPreview(id,selection){
     $('.preview-left',o).onclick=()=>{id=selection[(at-1+selection.length)%selection.length];render()};
     $('.preview-right',o).onclick=()=>{id=selection[(at+1)%selection.length];render()};
     const owned=$('.use-hero',o);if(owned)owned.onclick=()=>{close();openHero(id)};
-    const summon=$('.event-hero',o);if(summon)summon.onclick=()=>{close();openSummon('lim')};
+    const summon=$('.event-hero',o);if(summon)summon.onclick=()=>{S.limitedWish=id;save();close();openSummon('lim')};
   };
   o.addEventListener('keydown',event=>{if(event.key==='Escape')o.remove()});
   render();$('.prev-close',o).focus();
@@ -3158,7 +3175,7 @@ function heroCard(id){const d=HMAP[id],h=S.heroes[id];const c=lvlCost(h.lvl);con
 function equipBest(id){const h=S.heroes[id];h.gear=h.gear||{};let n=0;GEAR_SLOTS.forEach(s=>{let best=-1;for(let t=5;t>=0;t--)if(S.bag[s.k+t]>0){best=t;break}const cur=h.gear[s.k]??-1;if(best>cur){S.bag[s.k+best]--;if(cur>=0)S.bag[s.k+cur]=(S.bag[s.k+cur]||0)+1;h.gear[s.k]=best;n++}});
   h.imp=h.imp||[null,null];h.chip=h.chip||[null,null,null];const I=inv();const up=(arr,pre)=>{for(let i=0;i<arr.length;i++){let best=-1;for(let t=5;t>=0;t--)if((I[pre+t]||0)>0){best=t;break}const cur=arr[i]??-1;if(best>cur){I[pre+best]--;if(cur>=0)I[pre+cur]=(I[pre+cur]||0)+1;arr[i]=best;n++}}};up(h.imp,'imp');up(h.chip,'chip');return n}
 function ultDesc(u){const st={stun:'оглушение',burn:'горение/проклятие',fragile:'хрупкость'}[u.st];const ch=u.ch?` (${Math.round(u.ch*100)}% — ${st})`:'';
-  return({aoe:`Урон ${Math.round(u.m*100)}% АТК всем врагам${ch}.`,single:`Удар ${Math.round(u.m*100)}% АТК по самому слабому врагу${ch}.`,multi:`${u.hits} ударов по ${Math.round(u.m*100)}% АТК по случайным врагам${ch}.`,row:`Урон ${Math.round(u.m*100)}% АТК по заднему ряду${ch}.`,heal:`Лечит всех союзников на ${Math.round(u.m*100)}% АТК${u.cleanse?' и снимает дебаффы':''}.`,shield:`Щит всем союзникам: ${Math.round(u.m*22)}% макс. HP.`,buff:`Атака союзников +30% на 2 раунда, +${Math.round(u.m*100)} энергии.`,revive:`Воскрешает павшего союзника с ${Math.round(u.m*100)}% HP и лечит всех.`,strip:`Снимает щиты и баффы, урон ${Math.round(u.m*100)}% АТК.`})[u.t]}
+  return({aoe:`Урон ${Math.round(u.m*100)}% АТК всем врагам${ch}.`,single:`Удар ${Math.round(u.m*100)}% АТК по самому слабому врагу${ch}.`,multi:`${u.hits} ударов по ${Math.round(u.m*100)}% АТК по случайным врагам${ch}.`,row:`Урон ${Math.round(u.m*100)}% АТК по заднему ряду${ch}.${u.shieldRatio?' Щит союзникам: '+Math.round(u.shieldRatio*100)+'% макс. HP.':''}`,heal:`Лечит всех союзников на ${Math.round(u.m*100)}% АТК${u.cleanse?' и снимает дебаффы':''}.`,shield:`Щит всем союзникам: ${Math.round(u.m*22)}% макс. HP.`,buff:`Атака союзников +30% на 2 раунда, +${Math.round(u.m*100)} энергии.`,revive:`Воскрешает павшего союзника с ${Math.round(u.m*100)}% HP и лечит всех.`,strip:`Снимает щиты и баффы, урон ${Math.round(u.m*100)}% АТК.`})[u.t]}
 const TAPLINES={
  veira:['Тише… розы слышат.','В Разломе тоже бывает весна.','Видишь этот свет? Береги его.'],
  _:['Привет!','Готов к бою!','Чего тебе?'],
@@ -3428,7 +3445,7 @@ function signalPick(onDone){const el=S.sigEl||'light';const list=HEROES.filter(h
   const m=modal('Сигнал готов! Выбери SSR',`<div class="mut" style="text-align:center;margin-bottom:8px">Стихия: ${ELEM[el].i} ${ELEM[el].n}</div><div class="grid" style="grid-template-columns:repeat(3,1fr)">${list.map(h=>`<div class="hc ranked-card" data-s="${h.id}" data-r="SSR">${collectionMini(h.id)}${HeroRank.badge(HeroRank.summoned)}<span class="lv">${h.name}</span></div>`).join('')}</div>`,[{t:'Позже',c:'gray'}]);
   m.m.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const id=x.dataset.s;S.signal-=SIG_NEED;const hero=collectHero(HMAP[id]);save();m.close();pullAnim([heroPullCard(hero)],onDone)})}
 
-function pullHero(forceUR,banner='prem'){
+function pullHero(forceUR,banner='prem',featured=HeroEconomy.featured(S.limitedWish).hero){
   const limited=banner==='lim';
   const mark={legendary:limited?S.eventLegendPity:S.premLegendPity,mythic:S.pity,limited:S.eventPity};
   const rarity=HeroEconomy.roll(banner,Math.random(),mark,forceUR);
@@ -3437,7 +3454,7 @@ function pullHero(forceUR,banner='prem'){
   S.pity=next.mythic;S.eventPity=next.limited;
   if(limited)S.eventLegendPity=next.legendary;
   else S.premLegendPity=next.legendary;
-  if(rarity==='LIM')return collectHero(HMAP[HeroEconomy.event.hero]);
+  if(rarity==='LIM')return collectHero(HMAP[featured]);
   let pool=HEROES.filter(h=>h.rar===rarity);
   if(rarity!=='UR'&&S.sigEl&&Math.random()<.5){
     const focused=pool.filter(h=>h.el===S.sigEl);
@@ -3458,13 +3475,15 @@ function openSummon(initial='prem'){let bn=typeof initial==='string'&&BANNERS[in
       <div class="row" style="margin-top:8px"><span class="mut sp">Призвано: <b style="color:#fff">${S.totalPulls}</b> / ${CALENDAR_TOTAL}</span>${!S.firstTen?'<span class="chip" style="color:var(--gold)">Первый ×10 = гарант UR!</span>':''}</div></div>
       ${skipPullControl()}<div class="row"><button class="btn sp p1 ${S.daily.freeHero?'gold dot':''}">${S.daily.freeHero?'Бесплатно ×1':`×1 · ${S.tickets>=1?ICON.svg('ticket','ri')+'1':ICON.svg('gem','ri')+'300'}`}</button><button class="btn pink sp p10">×10 · ${S.tickets>=10?ICON.svg('ticket','ri')+'10':ICON.svg('gem','ri')+'2800'}</button></div>`}
     else if(bn==='lim'){
-      const featured=HMAP[HeroEconomy.event.hero],active=HeroEconomy.active(),left=HeroEconomy.limitedDays();
-      const until=new Intl.DateTimeFormat('ru',{timeZone:'UTC',dateStyle:'long'}).format(HeroEconomy.event.end);
+      const event=HeroEconomy.featured(S.limitedWish);
+      const featured=HMAP[event.hero],active=HeroEconomy.isOpen(event),left=Math.max(0,Math.ceil((event.end-Date.now())/86400000));
+      const until=new Intl.DateTimeFormat('ru',{timeZone:'UTC',dateStyle:'long'}).format(event.end-1);
       const pity=Math.max(1,HeroEconomy.limitedGuarantee-S.eventPity);
       body=`<div class="limited-banner"><img src="art/big/${featured.id}.webp" alt="">
-        <div class="limited-copy"><span class="limited-name">✦ Лимитированная</span><b>${B.sub}</b><strong>${featured.name}</strong>
+        <div class="limited-copy"><span class="limited-name">✦ Лимитированная</span><b>${event.title}</b><strong>${featured.name}</strong>
         <small>${active?`До ${until} · ${left} дн.`:'Событие завершено'}</small></div></div>
-        <section class="card limited-stats"><div class="row"><b class="sp">Гарант Вейры</b><strong>${pity} призывов</strong></div>
+        <section class="card limited-stats"><label class="row"><b class="sp">Герой призыва</b><select class="limited-choice">${HeroEconomy.events.filter(entry=>HeroEconomy.isOpen(entry)||entry===event).map(entry=>`<option value="${entry.hero}" ${entry===event?'selected':''}>${HMAP[entry.hero].name}</option>`).join('')}</select></label>
+        <div class="row"><b class="sp">Гарант выбранного героя</b><strong>${pity} призывов</strong></div>
         <div class="bar"><i style="width:${clamp(S.eventPity/HeroEconomy.limitedGuarantee,0,1)*100}%"></i></div>
         <p class="mut">${summonRates(bn)}. Легенда или выше через ${Math.max(1,HeroEconomy.legendaryGuarantee-S.eventLegendPity)} призывов.</p></section>
         ${skipPullControl()}<div class="row summon-buttons"><button class="btn gold sp p1" ${active?'':'disabled'}>×1 · ${S.tickets>=1?ICON.svg('ticket','ri')+'1':ICON.svg('gem','ri')+'300'}</button>
@@ -3482,18 +3501,21 @@ function openSummon(initial='prem'){let bn=typeof initial==='string'&&BANNERS[in
     o.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{S.sigEl=x.dataset.e==='any'?null:x.dataset.e;save();SFX.click();render()});
     const wb=$('.wish',o);if(wb)wb.onclick=()=>{const m=modal('Выберите желаемого UR',`<div class="grid" style="grid-template-columns:repeat(3,1fr)">${HEROES.filter(h=>h.rar==='UR').map(h=>`<div class="hc ranked-card" data-w="${h.id}" data-r="UR" ${S.wish===h.id?'data-picked="1"':''}>${collectionMini(h.id)}${HeroRank.badge(HeroRank.summoned)}<span class="lv">${h.name}</span></div>`).join('')}</div>`,[]);m.m.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{S.wish=x.dataset.w;save();m.close();render()})};
     const sg=$('.sig',o);if(sg)sg.onclick=()=>{if(!S.sigEl){toast('Сначала выбери стихию-фокус ниже');return}signalPick(()=>render())};
+    const featuredChoice=$('.limited-choice',o);
+    if(featuredChoice)featuredChoice.onchange=()=>{S.limitedWish=featuredChoice.value;save();render()};
     bindSkipPull(o);
     $('.p1',o).onclick=()=>doPull(1);$('.p10',o).onclick=()=>doPull(10);
   };
   const doPull=n=>{
     if($('.pull-ov'))return;
-    if(bn==='lim'&&!HeroEconomy.active()){toast('Событие завершено');render();return}
+    const featured=HeroEconomy.featured(S.limitedWish);
+    if(bn==='lim'&&!HeroEconomy.isOpen(featured)){toast('Событие завершено');render();return}
     if(bn==='norm'||bn==='fr'){const B=BANNERS[bn],c=n===1?B.cost1:B.cost10,k=bn==='norm'?'gold':'hearts';if((S[k]||0)<c){toast(bn==='norm'?'Не хватает золота':'Не хватает сердечек');return}S[k]-=c;
       const res=[];for(let i=0;i<n;i++)res.push(pullFromBanner(bn));quest('summon',n);addPxp(n*2);save();renderTop();pullAnim(res.map(heroPullCard),()=>render(),()=>doPull(n));return}
     if(bn==='prem'&&n===1&&S.daily.freeHero){S.daily.freeHero=false}
     else if(S.tickets>=n)S.tickets-=n;else{const c=n===1?300:2800;if(S.gems<c){toast('Не хватает алмазов');go('shop');o.remove();return}S.gems-=c}
     const res=[];const forceFirst=bn==='prem'&&n===10&&!S.firstTen;
-    for(let i=0;i<n;i++)res.push(pullHero(forceFirst&&i===9&&!res.some(r=>r.rar==='UR'),bn));
+    for(let i=0;i<n;i++)res.push(pullHero(forceFirst&&i===9&&!res.some(r=>r.rar==='UR'),bn,featured.hero));
     if(bn==='prem'&&n===10)S.firstTen=true;
     if(bn==='prem')S.signal=(S.signal||0)+n*10;
     quest('summon',n);addPxp(n*5);save();pullAnim(res.map(heroPullCard),()=>{render();if(S.signal>=SIG_NEED&&S.sigEl)toast('Сигнал заполнен — выбери SSR!')},()=>doPull(n));
@@ -4140,7 +4162,7 @@ const TUT=(()=>{
   return{start,hint,active:()=>!!root}})();
 
 // ===== FEATURES v2: stage rewards, feature preview, formation, element cycle =====
-const BIGLIST=['veira','astra','bastion','cipher','glitch','grom','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','tesla','volta','zhar'];
+const BIGLIST=['aurielle','lunelle','chrono','veira','astra','bastion','cipher','glitch','grom','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','tesla','volta','zhar'];
 const bigOrSmall=id=>BIGLIST.includes(id)?'art/big/'+id+'.webp':heroImg(id);
 const STAGE_RW=[[2,{gems:100}],[4,{tickets:5}],[6,{gold:50000,gems:150}],[8,{tickets:5,gems:100}],[10,{urShard:10,gems:200}],[13,{tickets:10}],[16,{gems:300,cores:5}],[20,{urShard:20,tickets:10}],[25,{gems:500}],[30,{urShard:30,tickets:15}],[35,{gems:600,cores:10}],[40,{urShard:40,tickets:20}],[50,{urShard:60,gems:1000}]];
 const MODE_LOCK={arena:6,rift:11,guild:16};
@@ -4240,7 +4262,7 @@ function openFormation(){let filt='all';
     o.querySelectorAll('.fu[data-id]').forEach(u=>u.onclick=()=>{const i=S.team.indexOf(u.dataset.id);if(i>=0){S.team[i]=null;save();render()}});
     o.querySelectorAll('.fh').forEach(h=>h.onclick=()=>{const id=h.dataset.id;const i=S.team.indexOf(id);if(i>=0)S.team[i]=null;else{const e=S.team.findIndex(x=>!x);if(e>=0)S.team[e]=id;else if(S.team.length<5)S.team.push(id);else{toast('Отряд полон: убери героя со сцены');return}}SFX.click();save();render()})};render()}
 async function boot(){
-  ART.override('h:veira',miniatureSource('veira'));ART.override('hb:veira',miniatureSource('veira','back'));
+  HEROES.filter(hero=>hero.rar==='LIM').forEach(({id})=>{ART.override('h:'+id,miniatureSource(id));ART.override('hb:'+id,miniatureSource(id,'back'))});
   Object.entries(ART_FILES.hero).forEach(([id,k])=>ART.override('h:'+id,'art/hero_'+id+'.webp',k));Object.entries(ART_FILES.back||{}).forEach(([id,k])=>ART.override('hb:'+id,'art/hero_'+id+'_back.webp',k));Object.entries(ART_FILES.enemy).forEach(([id,k])=>ART.enemyOverride(id,'art/enemy_'+id+'.webp',k));Object.entries(ART_FILES.sprite).forEach(([id,k])=>ART.override('s:'+id,'art/sprite_'+id+'.webp',k));
   const session=await NeonAccounts.restore();
   load();if(!S.giftAwk){S.giftAwk=1;S.awk=(S.awk||0)+40;save()}if(!S.giftItems){S.giftItems=1;const I=inv();I.imp0=(I.imp0||0)+2;I.chip0=(I.chip0||0)+3;I.rs0=(I.rs0||0)+10;I.rs1=(I.rs1||0)+10;save()}if(!S.giftSilas){S.giftSilas=1;if(!S.heroes.silas)S.heroes.silas={lvl:10,star:HeroRank.starter,shards:0,gear:{}};save()}renderShell();

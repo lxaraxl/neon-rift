@@ -242,3 +242,5 @@
   78%{opacity:.48}
   100%{transform:translate(-21px,-72px) rotate(175deg) scale(.8);opacity:0}
 }
+
+.limited-choice {max-width:58%;min-height:36px;padding:4px 8px;color:#fff2da;background:#2b153a;border:1px solid #b367a0;border-radius:8px;font:inherit}

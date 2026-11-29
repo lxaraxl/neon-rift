@@ -7,7 +7,13 @@ const HeroEconomy = (() => {
     fr:{SR:25,R:75},
   };
   const legendaryGuarantee=10,mythicGuarantee=60,limitedGuarantee=80;
-  const event={hero:'veira',start:Date.UTC(2026,10,29),end:Date.UTC(2026,11,29)};
+  const event={hero:'veira',title:'Собор алых крыльев',start:Date.UTC(2026,10,29),end:Date.UTC(2026,11,29)};
+  const events=[event,...['aurielle','lunelle','chrono'].map(hero=>({
+    hero,title:'Небесное затмение',start:Date.UTC(2026,10,29),end:Date.UTC(2027,0,11),
+  }))];
+  const isOpen=(entry,now=Date.now())=>now>=entry.start&&now<entry.end;
+  const featured=(choice,now=Date.now())=>events.find(entry=>entry.hero===choice&&isOpen(entry,now))
+    ||events.find(entry=>isOpen(entry,now))||event;
   const active=(now=Date.now())=>now>=event.start&&now<event.end;
   const limitedDays=(now=Date.now())=>Math.max(0,Math.ceil((event.end-now)/86400000));
 
@@ -35,6 +41,6 @@ const HeroEconomy = (() => {
     const late=1+Math.max(0,level-155)*.005;
     return {gold:Math.round(120*level**1.32*late),exp:Math.round(90*level**1.27*late)};
   }
-  return {rates,rarityOrder,event,active,limitedDays,roll,advance,levelCost,
+  return {rates,rarityOrder,event,events,isOpen,featured,active,limitedDays,roll,advance,levelCost,
     legendaryGuarantee,mythicGuarantee,limitedGuarantee};
 })();

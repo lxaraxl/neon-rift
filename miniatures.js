@@ -1,5 +1,6 @@
 const miniatureSource = (() => {
   const heroes = new Set([
+    'aurielle', 'lunelle', 'chrono',
     'astra', 'bastion', 'cipher', 'glitch', 'grom', 'kairos', 'lyra', 'mila',
     'murr', 'nyx', 'phoenix', 'pixel', 'pyro', 'rain', 'raven', 'scrap',
     'silas', 'sol', 'tesla', 'veira', 'volta', 'zhar',

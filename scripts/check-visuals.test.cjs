@@ -164,7 +164,7 @@ test('each portrait moves separate regions without folding or crushing the mesh'
   const {rig,motion}=vm.runInNewContext(
     read('portrait-rig.js')+'\n'+read('profile-motion.js')+'\n({rig:PortraitRig,motion:ProfileMotion})');
   assert.equal(motion.fps,60);
-  assert.equal(Object.keys(rig.profiles).length,22);
+  assert.equal(Object.keys(rig.profiles).length,25);
   const {uv,triangles}=rig;
   const area=(data,a,b,c)=>(data[b]-data[a])*(data[c+1]-data[a+1])-(data[b+1]-data[a+1])*(data[c]-data[a]);
   for(const id of Object.keys(rig.profiles)){
@@ -173,7 +173,7 @@ test('each portrait moves separate regions without folding or crushing the mesh'
     let moving=false;
     let first,latest;
     for(const pose of reel){
-      const positions=rig.deform(binding,pose,.659);
+      const positions=rig.deform(binding,pose,id==='aurielle'?1.47:.659);
       first??=positions.slice();latest=positions;
       moving ||= positions.some((v,i)=>Math.abs(v-uv[i]-(positions[i%2]-uv[i%2]))>.00001);
       for(let i=0;i<triangles.length;i+=3){
@@ -231,10 +231,10 @@ test('every playable hero has two authored cues and six action atlases',()=>{
   const read=file=>readFileSync(join(__dirname,'..',file),'utf8');
   const {data,motion}=vm.runInNewContext(read('hero-movement.js')+'\n({data:HERO_MOVEMENT_DATA,motion:HeroMovement})');
   const heroIds=[...read('game.js').matchAll(/\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:/g)].map(m=>m[1]);
-  assert.equal(heroIds.length,22);
-  assert.deepEqual(heroIds.toSorted(),Object.keys(data).sort());
-  assert.equal(new Set(Object.values(data).map(([,a])=>JSON.stringify(a[7]))).size,heroIds.length);
-  assert.equal(new Set(Object.values(data).map(([, ,a])=>JSON.stringify(a[7]))).size,heroIds.length);
+  assert.equal(heroIds.length,25);
+  assert.deepEqual(heroIds.toSorted(),Object.keys(data).filter(id=>id!=='vespera').sort());
+  assert.equal(new Set(heroIds.map(id=>data[id]).map(([,a])=>JSON.stringify(a[7]))).size,heroIds.length);
+  assert.equal(new Set(heroIds.map(id=>data[id]).map(([, ,a])=>JSON.stringify(a[7]))).size,heroIds.length);
   for(const id of heroIds){
     const {attack,ult}=motion.get(id);
     assert(attack.motif!==ult.motif);
