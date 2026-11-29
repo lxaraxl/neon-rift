@@ -244,3 +244,41 @@
 }
 
 .limited-choice {max-width:58%;min-height:36px;padding:4px 8px;color:#fff2da;background:#2b153a;border:1px solid #b367a0;border-radius:8px;font:inherit}
+
+.eclipse-scene-btn {position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:12px;max-width:62%;min-height:37px;background:#39214cef!important;color:#ffe2a9!important;border:1px solid #f5ce8bbd!important;box-shadow:0 3px 12px #160d2e}
+.hd2>.eclipse-scene-btn {bottom:calc(27% + env(safe-area-inset-bottom))}
+.portrait-full>.eclipse-scene-btn {position:absolute;top:auto;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3}
+
+.eclipse-hall .service-tabs {margin:9px 0}
+.eclipse-hall-banner {min-height:160px}
+.eclipse-progress h2 {display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.eclipse-progress h2 span {color:#f8d88d;font-size:14px}
+.eclipse-progress progress {width:100%;height:12px;accent-color:#efae6d}
+.eclipse-entry {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.eclipse-entry h2 {margin:0 0 4px;font-size:16px}
+.eclipse-entry-state,.eclipse-entry small {font-size:12px;color:#f8d9a8}
+.eclipse-exchange-note {color:#edcdea}
+.eclipse-dock {display:flex;gap:8px}
+.eclipse-dock .btn {flex:1;min-height:44px}
+.eclipse-progress-link {margin-top:7px}
+
+.preview-stage>.eclipse-scene-btn {top:auto;bottom:12px;font-size:inherit}
+.pull-recruit {display:flex;align-items:center;gap:8px;min-height:110px;margin:0 0 9px;padding:7px;border:1px solid #e5ab7b9c;border-radius:14px;background:radial-gradient(ellipse at 20% 65%,#9b5fa37d,transparent 65%),linear-gradient(115deg,#482647,#281842);text-align:left}
+.pull-recruit img {width:42%;height:122px;object-fit:contain;flex:none}
+.pull-recruit div {display:grid;gap:4px;min-width:0}
+.pull-recruit small {color:#ffdfa5}
+.pull-recruit strong {line-height:1.1}
+.pull-recruit .btn {justify-self:start;margin-top:3px}
+.sprite-bond {border-color:#a575aa85}
+.sprite-bond[data-bond-ready=true] {border-color:#86cda5}
+.sprite-bond-pair {display:flex;justify-content:center;gap:10px;margin:9px 0}
+.sprite-bond-pair .spc {display:grid;justify-items:center;min-width:74px;width:100px;min-height:100px;padding:4px 2px;gap:2px;text-align:center}
+.sprite-bond-pair img {width:56px;height:56px;object-fit:contain}
+.sprite-bond-pair b {font-size:11px}
+.sprite-bond p {margin:0;color:#ffe5a9}
+.sprite-bond small {color:#e7cdea}
+
+.summon-screen ~ .hd2 {z-index:46}
+.hd2>.eclipse-scene-btn {bottom:calc(29% + env(safe-area-inset-bottom))}
+.eclipse-scene-btn {padding:5px 12px;border-radius:12px;font:750 13px/1.25 system-ui,sans-serif;letter-spacing:.1px;cursor:pointer}
+.eclipse-scene-btn:focus-visible {outline:2px solid #ffdeb0;outline-offset:3px}

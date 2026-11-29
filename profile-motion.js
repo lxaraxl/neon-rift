@@ -366,6 +366,7 @@ const ProfileMotion = (() => {
 
   function mount(fx,id,getImage){
     const g=fx.getContext('2d');
+    const scene=id==='aurielle'?EclipseScene.attach(fx):null;
     const reel=reelFor(id),effect=rigs[id][5],binding=PortraitRig.bind(id);
     const start=performance.now();
     const baked=new Array(reel.length);
@@ -393,6 +394,11 @@ const ProfileMotion = (() => {
       if(resized||im!==lastImage||!box){
         const scale=Math.min(W*.94/im.width,H*.92/im.height),w=im.width*scale,h=im.height*scale;
         box={x:(W-w)/2,y:id==='aurielle'?(H-h)*.51:H-h-H*.04,w,h};
+      }
+      if(scene?.draw(g,box,now,reduced,im)){
+        if(mesh?.canvas.nextElementSibling===fx)mesh.canvas.remove();
+        lastFrame=-1;
+        return;
       }
       if(!resized&&lastFrame===i&&lastImage===im&&lastReduced===reduced)return;
       lastFrame=i;lastImage=im;lastReduced=reduced;

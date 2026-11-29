@@ -1563,7 +1563,18 @@ function ensureDaily(){
 
 // ---------- stats ----------
 const GEAR_VAL={atk:[8,20,40,75,130,220],hp:[80,200,400,750,1300,2200],def:[4,10,20,36,60,100],spd:[2,4,7,10,14,20]};
-function albumBonus(){let atk=0,hp=0;ALBUMS.forEach(a=>{if(a.ids.every(i=>S.sprites[i])){const st=Math.min(...a.ids.map(i=>S.sprites[i].star));atk+=a.b.atk+(st-1)*.01;hp+=a.b.hp+(st-1)*.01}});return{atk,hp}}
+function spriteBond(album){
+  const stars=album.ids.map(id=>S.sprites[id]?.star||0);
+  const rank=Math.min(...stars);
+  const bonus=rank?{atk:album.b.atk+(rank-1)*.01,hp:album.b.hp+(rank-1)*.01}:{atk:0,hp:0};
+  return{stars,rank,bonus};
+}
+function albumBonus(){
+  return ALBUMS.reduce((total,album)=>{
+    const {bonus}=spriteBond(album);
+    return {atk:total.atk+bonus.atk,hp:total.hp+bonus.hp};
+  },{atk:0,hp:0});
+}
 function heroStats(id,ov,rank){
   const d=HMAP[id],h=ov||S.heroes[id],c=CLS[d.cls],r=RAR[d.rar].m;
   const stars=HeroRank.steps(rank??h.star),lm=1+(h.lvl-1)*.09,sm=1+stars*.22;
@@ -3437,7 +3448,7 @@ function collectHero(d){
   return {id:d.id,rar:d.rar,isNew,star:HeroRank.summoned};
 }
 function heroPullCard(r){
-  return {img:miniatureSource(r.id,'front')||heroImg(r.id),name:HMAP[r.id].name,rar:r.rar,isNew:r.isNew,star:r.star};
+  return {id:r.id,img:miniatureSource(r.id,'front')||heroImg(r.id),name:HMAP[r.id].name,rar:r.rar,isNew:r.isNew,star:r.star};
 }
 function pullFromBanner(b){S.totalPulls++;const rar=HeroEconomy.roll(b,Math.random());let pool=HEROES.filter(h=>h.rar===rar);const el=S.sigEl;if(el&&Math.random()<.5){const p2=pool.filter(h=>h.el===el);if(p2.length)pool=p2}
   return collectHero(pick(pool))}
@@ -3485,7 +3496,7 @@ function openSummon(initial='prem'){let bn=typeof initial==='string'&&BANNERS[in
         <section class="card limited-stats"><label class="row"><b class="sp">Герой призыва</b><select class="limited-choice">${HeroEconomy.events.filter(entry=>HeroEconomy.isOpen(entry)||entry===event).map(entry=>`<option value="${entry.hero}" ${entry===event?'selected':''}>${HMAP[entry.hero].name}</option>`).join('')}</select></label>
         <div class="row"><b class="sp">Гарант выбранного героя</b><strong>${pity} призывов</strong></div>
         <div class="bar"><i style="width:${clamp(S.eventPity/HeroEconomy.limitedGuarantee,0,1)*100}%"></i></div>
-        <p class="mut">${summonRates(bn)}. Легенда или выше через ${Math.max(1,HeroEconomy.legendaryGuarantee-S.eventLegendPity)} призывов.</p></section>
+        <p class="mut">${summonRates(bn)}. Легенда или выше через ${Math.max(1,HeroEconomy.legendaryGuarantee-S.eventLegendPity)} призывов.</p>${featured.id!=='veira'&&active?'<button class="btn sm cyan eclipse-progress-link" type="button">Путь призыва и обмен</button>':''}</section>
         ${skipPullControl()}<div class="row summon-buttons"><button class="btn gold sp p1" ${active?'':'disabled'}>×1 · ${S.tickets>=1?ICON.svg('ticket','ri')+'1':ICON.svg('gem','ri')+'300'}</button>
         <button class="btn pink sp p10" ${active?'':'disabled'}>×10 · ${S.tickets>=10?ICON.svg('ticket','ri')+'10':ICON.svg('gem','ri')+'2800'}</button></div>`;
     }
@@ -3503,6 +3514,8 @@ function openSummon(initial='prem'){let bn=typeof initial==='string'&&BANNERS[in
     const sg=$('.sig',o);if(sg)sg.onclick=()=>{if(!S.sigEl){toast('Сначала выбери стихию-фокус ниже');return}signalPick(()=>render())};
     const featuredChoice=$('.limited-choice',o);
     if(featuredChoice)featuredChoice.onchange=()=>{S.limitedWish=featuredChoice.value;save();render()};
+    const eclipseLink=$('.eclipse-progress-link',o);
+    if(eclipseLink)eclipseLink.onclick=()=>{o.remove();EclipseEvent.open()};
     bindSkipPull(o);
     $('.p1',o).onclick=()=>doPull(1);$('.p10',o).onclick=()=>doPull(10);
   };
@@ -3516,6 +3529,7 @@ function openSummon(initial='prem'){let bn=typeof initial==='string'&&BANNERS[in
     else if(S.tickets>=n)S.tickets-=n;else{const c=n===1?300:2800;if(S.gems<c){toast('Не хватает алмазов');go('shop');o.remove();return}S.gems-=c}
     const res=[];const forceFirst=bn==='prem'&&n===10&&!S.firstTen;
     for(let i=0;i<n;i++)res.push(pullHero(forceFirst&&i===9&&!res.some(r=>r.rar==='UR'),bn,featured.hero));
+    if(bn==='lim')EclipseEvent.record(featured.hero,n);
     if(bn==='prem'&&n===10)S.firstTen=true;
     if(bn==='prem')S.signal=(S.signal||0)+n*10;
     quest('summon',n);addPxp(n*5);save();pullAnim(res.map(heroPullCard),()=>{render();if(S.signal>=SIG_NEED&&S.sigEl)toast('Сигнал заполнен — выбери SSR!')},()=>doPull(n));
@@ -3533,6 +3547,7 @@ function pullAnim(cards,onDone,again){
   const rare=['LIM','UR','SSR'].includes(best.rar);
   const color=RAR[best.rar].c;
   const immediate=S.skipPullMotion||settingsMotionOff();
+  const recruit=['LIM','UR'].flatMap(rank=>cards.filter(card=>card.star&&card.isNew&&card.rar===rank))[0];
   const o=el('<section class="pull-ov" role="dialog" aria-modal="true" aria-label="Результат призыва"></section>');
   const source=document.activeElement;
   $('#app').appendChild(o);
@@ -3548,6 +3563,7 @@ function pullAnim(cards,onDone,again){
     clear();delete o.dataset.scene;
     o.innerHTML=`<div class="pull-results">
       <h1 class="title-neon">${cards[0].star?'Герои призваны':'Спрайты призваны'}</h1>
+      ${recruit?`<article class="pull-recruit"><img src="${bigOrSmall(recruit.id)}" alt=""><div><small>Впервые в коллекции</small><strong>${recruit.name}</strong><button type="button" class="btn sm cyan recruit-open">Открыть героя</button></div></article>`:''}
       <div class="pull-cards ${cards.length===1?'one':''}">${cards.map(c=>`<div class="pc flip ${c.rar}${c.star?' rank-pull':''}">
         <div class="fr" style="background:${RAR[c.rar].g}">
         <img src="${c.img}" alt="">${c.isNew?'<span class="nw">Новый</span>':''}
@@ -3555,6 +3571,7 @@ function pullAnim(cards,onDone,again){
         ${c.star&&!c.isNew?'<small class="pull-shards">+10 осколков</small>':''}</div></div>`).join('')}</div></div>
       <footer class="pull-actions"><div class="row"><button class="btn gray ok">Готово</button>${again?`<button class="btn gold again">Ещё ×${cards.length}</button>`:''}</div></footer>`;
     $('.ok',o).onclick=()=>finish(done);
+    if(recruit)$('.recruit-open',o).onclick=()=>finish(()=>{done();openHero(recruit.id)});
     if(again)$('button.again',o).onclick=()=>finish(again);
     $('.ok',o).focus({preventScroll:true});
   }
@@ -3614,7 +3631,15 @@ function scrSprites(sc){
     }
     if(spTab==='album'){const ab=albumBonus();
       B.innerHTML=`<div class="card"><b>Бонус альбома всем героям</b><div class="row" style="margin-top:6px"><span class="chip">⚔ АТК +${(ab.atk*100).toFixed(0)}%</span><span class="chip">❤️ HP +${(ab.hp*100).toFixed(0)}%</span></div></div>`+
-      ALBUMS.map(al=>{const done=al.ids.every(i=>S.sprites[i]);return`<div class="card" style="${done?'border-color:var(--ok)':''}"><div class="row"><b class="sp">${al.n}</b>${done?'<span style="color:var(--ok)">✔ Активно</span>':'<span class="mut">Не собрано</span>'}</div><div class="row" style="justify-content:center;gap:20px;margin:8px 0">${al.ids.map(i=>`<div class="spc ${S.sprites[i]?'':'lock'}" style="--rc:${RAR[SMAP[i].rar].c};width:80px"><img src="${spImg(i)}"><small>${SMAP[i].name}</small></div>`).join('')}</div><div class="mut" style="text-align:center">АТК +${al.b.atk*100}% · HP +${al.b.hp*100}% (+1% за каждую звезду пары)</div></div>`}).join('');
+      ALBUMS.map(al=>{
+        const {stars,rank,bonus}=spriteBond(al);
+        const owned=stars.filter(Boolean).length;
+        return `<article class="card sprite-bond" data-bond-ready="${Boolean(rank)}"><div class="row"><b class="sp">${al.n}</b><span>${owned} / ${al.ids.length}</span></div>
+          <div class="sprite-bond-pair">${al.ids.map((id,index)=>`<div class="spc ${stars[index]?'':'lock'}" style="--rc:${RAR[SMAP[id].rar].c}">
+            <img src="${spImg(id)}" alt=""><b>${SMAP[id].name}</b><small>${stars[index]?'★ '+stars[index]:'Не призван'}</small></div>`).join('')}</div>
+          <p>${rank?`Активно · АТК +${Math.round(bonus.atk*100)}% · HP +${Math.round(bonus.hp*100)}%`:`За полный набор · АТК +${Math.round(al.b.atk*100)}% · HP +${Math.round(al.b.hp*100)}%`}</p>
+          <small>${!rank?'Собери всех спрайтов связи':rank>=MAX_SPRITE_STAR?'Максимальный бонус':'Подними каждого спрайта до '+(rank+1)+'★, чтобы получить ещё +1% к АТК и HP'}</small></article>`;
+      }).join('');
     }
     if(spTab==='core'){
       B.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:70px;filter:drop-shadow(0 0 20px var(--cyan));animation:float 3s infinite">💠</div><div class="title-neon" style="font-size:20px">Ядро синхронизации · ${S.core}</div>

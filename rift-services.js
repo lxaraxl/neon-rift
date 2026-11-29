@@ -331,7 +331,7 @@ function openRiftEvents(){
   const {body,close}=riftService('События','rift-events');
   const entries=[
     ...(HeroEconomy.active()?[{name:'Собор алых крыльев',text:`Лимитированный призыв · ${HeroEconomy.limitedDays()} дн.`,art:'art/big/veira.webp',run:()=>{S.limitedWish='veira';save();openSummon('lim')},feature:true}]:[]),
-    ...(HeroEconomy.events.some(entry=>entry.hero==='aurielle'&&HeroEconomy.isOpen(entry))?[{name:'Небесное затмение',text:'Сёстры затмения, Люнель и Хрона',art:'art/big/aurielle.webp',run:()=>{S.limitedWish='aurielle';save();openSummon('lim')},feature:true}]:[]),
+    ...(EclipseEvent.isOpen()||S.eclipse?.pulls?[{name:'Небесное затмение',text:'Сёстры затмения, Люнель и Хрона',art:'art/big/aurielle.webp',run:EclipseEvent.open,feature:true}]:[]),
     {name:'Награды за вход',text:S.login.pending?'Сегодня доступна награда':'Календарь входа',art:'art/bg_city.webp',run:openLogin},
     {name:'Календарь призыва',text:`${CALENDAR_TOTAL} билетов за прохождение календаря`,art:'art/bg_summon.webp',run:openSummonCalendar},
     {name:'Тайник Разлома',text:S.daily.cacheFree?'Открытия за ключи':'Бесплатное открытие готово',art:'art/bg_rift_battle.webp',run:openRiftCache},
