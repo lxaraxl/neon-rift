@@ -194,11 +194,15 @@ def speech(source, audio, origin, start, end, model, language, directory):
                 for segment in segments if segment.start < end - start and segment.text.strip()]
 
 
-def sheets(directory, records, portrait):
+def sheets(directory, records, dimensions):
     outputs = []
+    width, height = dimensions
+    if height > width:
+        columns, tile_w, tile_h = 4, 170, min(320, round(160 * height / width) + 29)
+    else:
+        columns, tile_w, tile_h = 3, 300, 200
     for n, offset in enumerate(range(0, len(records), 12), 1):
         group = records[offset:offset+12]
-        columns, tile_w, tile_h = (4, 170, 300) if portrait else (3, 300, 200)
         sheet = np.full((tile_h * math.ceil(len(group) / columns), tile_w * columns, 3),
                         (26, 21, 31), np.uint8)
         for i, record in enumerate(group):
@@ -211,7 +215,10 @@ def sheets(directory, records, portrait):
             cw = x + (tile_w - thumb.shape[1]) // 2
             sheet[y+4:y+4+thumb.shape[0], cw:cw+thumb.shape[1]] = thumb
             label = f'{clock(record["time_s"])}  {record["reason"]}  #{record["number"]}'
-            cv2.putText(sheet, label, (x+7,y+tile_h-9), cv2.FONT_HERSHEY_SIMPLEX, .43, (238,232,250), 1)
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            (label_width, _), _ = cv2.getTextSize(label, font, .43, 1)
+            scale = .43 * min(1, (tile_w-14) / label_width)
+            cv2.putText(sheet, label, (x+7,y+tile_h-9), font, scale, (238,232,250), 1)
         filename = f'contact-{n:03}.jpg'
         cv2.imwrite(str(directory / filename), sheet, [cv2.IMWRITE_JPEG_QUALITY, 90])
         outputs.append(filename)
@@ -259,7 +266,7 @@ def analyse(args, source, root):
             folder = root / f'chunk-{chunk_index+1:04}'
             folder.mkdir(exist_ok=True)
             spoken = speech(source, audio, origin, base, bound, model, args.language, folder)
-            pages = sheets(folder, records, portrait=size[1] > size[0])
+            pages = sheets(folder, records, dimensions=size)
             (folder / 'events.json').write_text(
                 json.dumps(sorted([*records, *spoken], key=lambda v:v['time_s']), ensure_ascii=False, indent=2),
                 encoding='utf-8',
