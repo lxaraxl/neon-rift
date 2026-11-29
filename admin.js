@@ -107,7 +107,7 @@ if (allowGameWindow()) {
         const node=button(player.nickname,()=>selectPlayer(player,node));
         node.className='player-result';
         node.setAttribute('aria-pressed','false');
-        node.append(element('span',player.id));
+        node.append(element('span',player.player_number==null?player.id:`Игровой ID #${player.player_number}`));
         return node;
       }));
     }catch(error){message(results,error.message)}
@@ -124,7 +124,8 @@ if (allowGameWindow()) {
     const note=$('#grant-note').value.trim();
     if(note.length<3){text('#grant-status','Укажите причину выдачи.');return}
     const requestId=crypto.randomUUID();
-    confirm('Отправить награду?',`${player.nickname}\n${player.id}\n\n${describe(reward)}\n${note}`,async ()=>{
+    const displayId=player.player_number==null?player.id:`Игровой ID #${player.player_number}`;
+    confirm('Отправить награду?',`${player.nickname}\n${displayId}\n\n${describe(reward)}\n${note}`,async ()=>{
       await accounts.admin.grant(requestId,player.id,reward,note);
       $('#grant-form').reset();
       text('#grant-status',`Награда отправлена в почту игрока ${player.nickname}.`);

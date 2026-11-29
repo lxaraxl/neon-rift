@@ -139,7 +139,10 @@ const NeonAccounts = (() => {
               progress?remote.from('neon_progress').select('data,revision').eq('id',id).maybeSingle():null,
             ]);
             if(profile.error)throw profile.error;
-            if(profile.data)Object.assign(active,profile.data);
+            if(profile.data){
+              Object.assign(active,profile.data);
+              await loadPlayerNumber();
+            }
             if(save&&!save.error){
               revision=save.data?.revision??0;
               restoreSave=save.data?JSON.stringify(save.data.data):null;
@@ -180,12 +183,18 @@ const NeonAccounts = (() => {
     if(error)throw new Error('Не удалось открыть вход. Попробуйте ещё раз.');
   }
 
+  async function loadPlayerNumber(){
+    const {data}=await client.rpc('neon_my_player_number');
+    if(typeof data==='string'&&/^[0-9]+$/.test(data))active.playerNumber=data;
+  }
+
   async function setNickname(name){
     if(!active||active.kind!=='cloud'||active.nickname)throw new Error('Ник уже выбран.');
     if(!validNick(name))throw new Error('Введите ник длиной от 3 до 20 символов.');
     const {error}=await client.from('neon_profiles').insert({id:active.id,nickname:name});
     if(error)throw new Error(error.code==='23505'?'Этот ник уже занят.':'Не удалось сохранить ник.');
     active.nickname=name;
+    await loadPlayerNumber();
   }
 
   async function customize(avatar,accent){
@@ -264,7 +273,7 @@ const NeonAccounts = (() => {
   const rewardErrors={
     ADMIN_REQUIRED:'У аккаунта нет прав администратора.',
     PROFILE_REQUIRED:'Войдите через облачный аккаунт и выберите ник в игре.',
-    INVALID_SEARCH:'Введите от 2 до 36 символов.',
+    INVALID_SEARCH:'Введите игровой ID или минимум два символа ника.',
     INVALID_REWARD:'Проверьте вид и количество ресурсов.',
     INVALID_NOTE:'Укажите причину выдачи от 3 до 180 символов.',
     PLAYER_NOT_FOUND:'Профиль игрока больше недоступен.',

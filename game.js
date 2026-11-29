@@ -2826,6 +2826,7 @@ function openPlayerProfile(){
   function render(){
     view.innerHTML=`<section class="identity-card player-card" role="dialog" aria-modal="true" aria-labelledby="player-title" style="--profile-accent:${PROFILE_TONES[accent][1]}">
       <header><img class="profile-avatar" src="${heroImg(avatar)}" alt=""><div><h1 id="player-title">${safeText(S.name)}</h1><small>${identity?.kind==='device'?safeText(identity.login+'@neonrift.invalid'):identity?'Облачный аккаунт':'Гость'} · Уровень ${S.plvl}</small></div></header>
+      ${identity?.playerNumber!=null?`<div class="player-number"><label>Игровой ID <input class="player-number-value" value="${safeText(identity.playerNumber)}" readonly></label><button type="button" class="btn gray sm copy-player-number" aria-live="polite">Скопировать</button></div>`:''}
       <h2>Аватар</h2><div class="profile-avatars" role="group" aria-label="Аватар">${Object.keys(S.heroes).map(id=>`<button type="button" data-avatar="${id}" aria-label="${HMAP[id].name}" aria-pressed="${avatar===id}"><img src="${heroImg(id)}" alt=""></button>`).join('')}</div>
       <h2>Титул</h2><select class="profile-title-pick" aria-label="Титул"><option value="">Без титула</option>${riftTitles().filter(t=>t.ready).map(t=>`<option value="${t.id}" ${title===t.id?'selected':''}>${t.name}</option>`).join('')}</select>
       <h2>Цвет профиля</h2><div class="profile-tones" role="group" aria-label="Цвет профиля">${Object.entries(PROFILE_TONES).map(([key,[label,color]])=>`<button type="button" data-accent="${key}" aria-pressed="${accent===key}" style="--choice:${color}">${label}</button>`).join('')}</div>
@@ -2838,6 +2839,12 @@ function openPlayerProfile(){
     $('.profile-title-pick',view).onchange=event=>title=event.currentTarget.value;
     $('.settings-profile',view).onclick=()=>{view.remove();openRiftSettings()};
     $('.chat-profile',view).onclick=()=>{view.remove();openRiftChat()};
+    const copyNumber=$('.copy-player-number',view);
+    if(copyNumber)copyNumber.onclick=async ()=>{
+      const field=$('.player-number-value',view);
+      try{await navigator.clipboard.writeText(field.value);copyNumber.textContent='Скопировано'}
+      catch{field.focus();field.select()}
+    };
     $('.close-profile',view).onclick=()=>view.remove();
     $('.keep-profile',view).onclick=async event=>{
       const button=event.currentTarget;

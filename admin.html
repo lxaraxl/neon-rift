@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="admin.css?v=1">
   <script defer src="frame-guard.js"></script>
   <script defer src="account-config.js?v=neon-cloud"></script>
-  <script defer src="accounts.js?v=reward-admin"></script>
-  <script defer src="admin.js?v=1"></script>
+  <script defer src="accounts.js?v=player-id"></script>
+  <script defer src="admin.js?v=player-id"></script>
 </head>
 <body>
   <header class="top">
@@ -41,8 +41,8 @@
           <section class="card">
             <h2>Найти игрока</h2>
             <form id="player-search" class="search-form">
-              <label for="needle">Ник или ID</label>
-              <div class="row"><input id="needle" name="nickname" minlength="2" maxlength="36" placeholder="Имя игрока" required><button class="btn primary" type="submit">Найти</button></div>
+              <label for="needle">Ник или игровой ID</label>
+              <div class="row"><input id="needle" name="nickname" maxlength="36" placeholder="Например, #0" required><button class="btn primary" type="submit">Найти</button></div>
             </form>
             <div id="players-result" class="results" aria-live="polite"></div>
           </section>
