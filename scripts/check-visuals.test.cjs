@@ -248,3 +248,20 @@ test('every playable hero has two authored cues and six action atlases',()=>{
     }
   }
 });
+
+test('painted icons use existing assets and fallback gradients stay scoped',()=>{
+  const source=readFileSync(join(__dirname,'..','game.js'),'utf8').split('const ART =',1)[0];
+  const icons=vm.runInNewContext(source+'\nICON');
+  const parse=markup=>Array.from(markup.matchAll(/ id="([^"]+)"/g),match=>match[1]);
+  const first=icons.svg('armor'),second=icons.svg('armor');
+  const before=parse(first),after=parse(second);
+  assert(before.length>0);
+  assert(after.every(id=>!before.includes(id)));
+  assert(Array.from(first.matchAll(/url\(#([^)]*)\)/g),match=>match[1]).every(id=>before.includes(id)));
+  for(const name of ['fire','bolt','vortex','light','shield','thorns','riftKey','portal','rifts','check']){
+    const path=icons.svg(name).match(/src="([^"]+)"/)?.[1];
+    assert.match(path,/art\/icons\/crest\//);
+    const image=readFileSync(join(__dirname,'..',path));
+    assert.equal(image.toString('ascii',8,12),'WEBP');
+  }
+});

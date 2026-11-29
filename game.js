@@ -68,8 +68,21 @@ const ICON=(()=>{
     sun:`<circle cx="12" cy="12" r="5" fill="url(#ig)" ${O}/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" ${O} stroke="#e8961a" stroke-width="2"/>`,
   };
   const IMGI={coin:'art/icons/res_credits.png',gem:'art/icons/res_gems.png',book:'art/icons/res_exp.png',ticket:'art/icons/res_ticket.png',crystal:'art/icons/res_core.png',shard:'art/icons/res_ur_shard.png',heart:'art/icons/res_friend.png',awaken:'art/icons/res_awaken.png',medal:'art/icons/res_token_guild.png',trophy:'art/icons/res_token_arena.png',crown:'art/icons/res_vip.png',dust:'art/icons/res_rift_dust.png',courier:'art/icons/res_token_courier.png',courierB:'art/icons/side_courier.png',forgeB:'art/icons/side_forge.png',mail:'art/icons/side_mail.png',friends:'art/icons/side_friends.png',cal:'art/icons/side_cal.png',market:'art/icons/side_market.png',gearBox:'art/icons/gear_box.png',giftBox:'art/icons/gift_box.png',heroChoice:'art/icons/hero_choice.png',signal:'art/icons/res_signal.png',energy:'art/icons/res_energy.png',forge:'art/icons/res_forge.png',creditsBig:'art/icons/res_credits_big.png',gemsPack:'art/icons/res_gems_pack.png',gemsChest:'art/icons/res_gems_chest.png',ticketPremium:'art/icons/res_ticket_premium.png',heroShard:'art/icons/res_hero_shard.png',mythCore:'art/icons/res_myth_core.png',city:'art/icons/nav_city.png',battle:'art/icons/nav_battle.png',camp:'art/icons/nav_camp.png',heroes:'art/icons/nav_heroes.png',sprites:'art/icons/nav_sprites.png',shop:'art/icons/nav_shop.png',quests:'art/icons/side_quests.png',assistant:'art/icons/side_assistant.png',login:'art/icons/side_login.png',pass:'art/icons/side_pass.png',portal:'art/icons/side_new.png',sound:'art/icons/side_sound.png'};
-  const svg=(n,cls='')=>IMGI[n]?`<img class="ico ${cls}" src="${IMGI[n]}" alt="" style="object-fit:contain;transform:scale(1.18)">`:`<svg class="ico ${cls}" viewBox="0 0 24 24">${defs}${P[n]||''}</svg>`;
-  return{svg,P};
+  IMGI.navBattle=IMGI.battle;
+  const painted={fire:'element-fire',bolt:'element-storm',vortex:'element-void',light:'element-light',sun:'element-light',
+    wind:'buff-spd',thorns:'buff-thorns',target:'buff-crit',drop:'buff-leech',heal:'buff-heal',disk:'buff-revive',
+    portal:'rift-portal',hole:'rift-portal',riftKey:'rift-key',
+    sword:'sword',shield:'shield',life:'life',star:'star',lock:'lock',bag:'bag',settings:'settings',sound:'sound',
+    battle:'battle',helmet:'helmet',rifts:'codex',refresh:'refresh',demon:'boss',compass:'compass',check:'check',skip:'skip'};
+  for(const [name,asset] of Object.entries(painted))IMGI[name]=`art/icons/crest/${asset}.webp`;
+  let serial=0;
+  const svg=(n,cls='')=>{
+    if(IMGI[n])return `<img class="ico ${cls}" src="${IMGI[n]}" alt="" draggable="false">`;
+    const salt='icon-'+(++serial)+'-';
+    const body=(defs+(P[n]||P.riftSpark)).replace(/((?:id="|url\(#))([a-z][a-z0-9]*)/g,'$1'+salt+'$2');
+    return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
+  };
+  return{svg};
 })();
 // ===== ART v2: vector anime-chibi characters (SVG) =====
 const ART = (() => {
@@ -1304,7 +1317,9 @@ const PERF=(()=>{const GC={},SC={};
   return{glow,soft,star,fast}})();
 const STICON=(()=>{const C={stun:['#ffe066','#a06a00'],burn:['#ff8a3d','#8a1a00'],fragile:['#ff6aa8','#7a0a3a'],up:['#ffb347','#7a3a00'],down:['#9aa0ff','#20206a'],shield:['#8fd6ff','#0a3a6a']};
   const P={stun:new Path2D('M0 -6L1.6 -1.6 6 0 1.6 1.6 0 6 -1.6 1.6 -6 0 -1.6 -1.6Z'),burn:new Path2D('M0 -6C2 -3 4 -1 4 2A4 4 0 0 1 -4 2C-4 0 -2 -1 -2 -3C-1 -2 0 -1 0 0C0 -2 0 -4 0 -6Z'),fragile:new Path2D('M0 5L-5 0A3 3 0 0 1 0 -4A3 3 0 0 1 5 0Z M0 -4L-1 -1 1 0 -1 3'),up:new Path2D('M0 -6L5 0H2V5H-2V0H-5Z'),down:new Path2D('M0 6L5 0H2V-5H-2V0H-5Z'),shield:new Path2D('M0 -6L5 -4V0C5 3 3 5 0 6C-3 5 -5 3 -5 0V-4Z')};
-  const IM={};const MAP={stun:'stun',burn:'burn',fragile:'fragile',up:'atkup',down:'weak',shield:'shield'};for(const k in MAP){const i=new Image();i.src='art/icons/st_'+MAP[k]+'.png';IM[k]=i}
+  const IM={};
+  const MAP={stun:'st_stun.png',burn:'crest/element-fire.webp',fragile:'st_fragile.png',up:'st_atkup.png',down:'st_weak.png',shield:'crest/shield.webp'};
+  for(const [status,asset] of Object.entries(MAP)){const image=new Image();image.src='art/icons/'+asset;IM[status]=image}
   return(g,k,x,y,r,t)=>{const im=IM[k];if(im&&im.complete&&im.naturalWidth){const s=r*2.5*(1+.06*Math.sin(t/200));g.drawImage(im,x-s/2,y-s/2,s,s);return}const c=C[k];g.save();g.translate(x,y);const pl=1+.08*Math.sin(t/200);g.scale(pl,pl);g.fillStyle=c[1];g.beginPath();g.arc(0,0,r+1.5*(r/6.5),0,7);g.fill();const gr=g.createRadialGradient(0,-r*.4,0,0,0,r);gr.addColorStop(0,'#fff');gr.addColorStop(.5,c[0]);gr.addColorStop(1,c[1]);g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.scale(r/8,r/8);if(k==='stun')g.rotate(t/300);g.fillStyle='#fff';g.strokeStyle=c[1];g.lineWidth=1.2;g.fill(P[k]);g.stroke(P[k]);g.restore()}})();
 const ELEM={
   fire:{n:'Пламя',c:'#ff6a3d',i:'🔥',beats:'storm'},
@@ -1312,7 +1327,8 @@ const ELEM={
   void:{n:'Бездна',c:'#b45cff',i:'🌀',beats:'light'},
   light:{n:'Свет',c:'#ffd84a',i:'✦',beats:'fire'},
 };
-for(const k in ELEM)ELEM[k].i=`<img class="eli" src="art/icons/elem_${k}.png" alt="${ELEM[k].n}">`;
+const elementIcon=(key,label='')=>`<img class="eli" src="art/icons/crest/element-${key}.webp" alt="${label}" draggable="false">`;
+for(const k in ELEM)ELEM[k].i=elementIcon(k,ELEM[k].n);
 const CLS={
   war:{n:'Воин',i:'⚔️',hp:1000,atk:110,def:40,spd:100,front:1,dt:'phys',rm:0.7},
   tank:{n:'Танк',i:'🛡️',hp:1550,atk:70,def:72,spd:85,front:2,dt:'phys',rm:1.0},
@@ -1432,17 +1448,18 @@ const ALBUMS=[
 ];
 
 const RIFT_BUFFS=[
- {id:'atk',n:'Перегрузка',d:'+20% атаки команде',i:'⚔️',r:'SR'},
- {id:'hp',n:'Броня Нано',d:'+25% макс. HP команде',i:'❤️',r:'SR'},
- {id:'heal',n:'Ремкомплект',d:'Сразу лечит 40% HP',i:'✚',r:'R'},
- {id:'crit',n:'Глаз Хакера',d:'+20% шанс крита',i:'🎯',r:'SR'},
- {id:'energy',n:'Разгон',d:'Начало боя с 50 энергии',i:'⚡',r:'SSR'},
- {id:'leech',n:'Вампир-код',d:'Вампиризм 15%',i:'🩸',r:'SSR'},
- {id:'sprite2',n:'Дубль Спрайта',d:'Спрайт действует дважды',i:'✨',r:'UR'},
- {id:'revive',n:'Бэкап',d:'Воскрешает павших с 50% HP',i:'💾',r:'SSR'},
- {id:'spd',n:'Овердрайв',d:'+15 скорости команде',i:'💨',r:'R'},
- {id:'thorns',n:'Шипы',d:'Отражает 20% урона',i:'🌵',r:'SR'},
+ {id:'atk',n:'Перегрузка',d:'+20% атаки команде'},
+ {id:'hp',n:'Броня Нано',d:'+25% макс. HP команде'},
+ {id:'heal',n:'Ремкомплект',d:'Сразу лечит 40% HP'},
+ {id:'crit',n:'Глаз Хакера',d:'+20% шанс крита'},
+ {id:'energy',n:'Разгон',d:'Начало боя с 50 энергии'},
+ {id:'leech',n:'Вампир-код',d:'Вампиризм 15%'},
+ {id:'sprite2',n:'Дубль Спрайта',d:'Спрайт действует дважды'},
+ {id:'revive',n:'Бэкап',d:'Воскрешает павших с 50% HP'},
+ {id:'spd',n:'Овердрайв',d:'+15 скорости команде'},
+ {id:'thorns',n:'Шипы',d:'Отражает 20% урона'},
 ];
+const riftBuffIcon=id=>`<img class="rift-buff-icon" src="art/icons/crest/buff-${id}.webp" alt="" draggable="false">`;
 
 const GEAR_SLOTS=[{k:'w',n:'Оружие',i:'🗡️',st:'atk'},{k:'a',n:'Броня',i:'🥋',st:'hp'},{k:'h',n:'Шлем',i:'⛑️',st:'def'},{k:'b',n:'Ботинки',i:'👢',st:'spd'}];
 const GEAR_TIERS=[{n:'Серое',c:'#8fa3b8'},{n:'Зелёное',c:'#5ad85a'},{n:'Синее',c:'#4aa8ff'},{n:'Фиолетовое',c:'#c06bff'},{n:'Оранжевое',c:'#ffa23a'},{n:'Красное',c:'#ff3d5a'}];
@@ -1602,7 +1619,7 @@ function grant(it,mult=1){const lines=[];for(const k in it){
   const v=Math.round(it[k]*mult);if(!v)continue;
   if(INVK.test(k)){inv()[k]=(inv()[k]||0)+v;lines.push({k,v});continue}
   S[k]=(S[k]||0)+v;lines.push({k,v})}save();return lines}
-const RES={riftKeys:{n:'Ключи тайника',i:ICON.svg('gift','ri')},gold:{n:'Золото',i:'🪙'},gems:{n:'Алмазы',i:'💎'},exp:{n:'Опыт',i:'📘'},tickets:{n:'Билеты призыва',i:'🎫'},cores:{n:'Ядра спрайтов',i:'🔷'},guildCoins:{n:'Жетоны гильдии',i:'🏅'},urShard:{n:'UR-осколки',i:'🌟'},gear:{n:'Снаряжение',i:'🎒'},pxp:{n:'Опыт аккаунта',i:'⭐'},hearts:{n:'Сердечки дружбы',i:'❤'},awk:{n:'Ядра пробуждения',i:'✦'}};
+const RES={riftKeys:{n:'Ключи тайника',i:ICON.svg('riftKey','ri')},gold:{n:'Золото',i:'🪙'},gems:{n:'Алмазы',i:'💎'},exp:{n:'Опыт',i:'📘'},tickets:{n:'Билеты призыва',i:'🎫'},cores:{n:'Ядра спрайтов',i:'🔷'},guildCoins:{n:'Жетоны гильдии',i:'🏅'},urShard:{n:'UR-осколки',i:'🌟'},gear:{n:'Снаряжение',i:'🎒'},pxp:{n:'Опыт аккаунта',i:'⭐'},hearts:{n:'Сердечки дружбы',i:'❤'},awk:{n:'Ядра пробуждения',i:'✦'}};
 {const M={awk:'awaken',hearts:'heart',gold:'coin',gems:'gem',exp:'book',tickets:'ticket',cores:'crystal',guildCoins:'medal',urShard:'shard',gear:'bag',pxp:'star'};for(const k in M)RES[k].i=ICON.svg(M[k],'ri')}
 // ---------- items: implants / chips / rift shards ----------
 const ITIER=['Серый','Зелёный','Синий','Фиолетовый','Золотой','Красный'];
@@ -2722,13 +2739,20 @@ let curTab='city',sceneRAF=null;
 function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild}
 function toast(m){const c=$('#toast');if(!c)return;const d=document.createElement('div');d.textContent=m;c.appendChild(d);setTimeout(()=>d.remove(),2500)}
 function modal(title,body,btns=[{t:'OK',c:'gold'}],opt={}){
-  const m=el(`<div class="modal"><div class="mbox">${title?`<div class="mt">${title}</div>`:''}<div class="mb"></div><div class="mbtns"></div></div></div>`);
+  const m=el(`<div class="modal ${opt.className||''}"><div class="mbox" role="dialog" aria-modal="true">${title?`<div class="mt">${title}</div>`:''}<div class="mb"></div><div class="mbtns"></div></div></div>`);
+  $('.mbox',m).setAttribute('aria-label',$('.mt',m)?.textContent||'Окно игры');
   const mb=$('.mb',m);if(typeof body==='string')mb.innerHTML=body;else mb.appendChild(body);
-  const close=()=>{m.remove();opt.onClose&&opt.onClose()};
+  const opener=document.activeElement;
+  const close=()=>{m.remove();opt.onClose&&opt.onClose();if(opt.keyboard&&opener?.isConnected)opener.focus({preventScroll:true})};
   btns.forEach(b=>{const x=el(`<button class="btn ${b.c||''}">${b.t}</button>`);x.onclick=()=>{SFX.click();if(b.fn&&b.fn(close)===false)return;close()};$('.mbtns',m).appendChild(x)});
   if(!btns.length)$('.mbtns',m).remove();
   if(opt.dismiss!==false)m.addEventListener('click',e=>{if(e.target===m)close()});
-  $('#app').appendChild(m);return{m,close};
+  $('#app').appendChild(m);
+  if(opt.keyboard){
+    m.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();event.preventDefault();close()}});
+    $('button',m)?.focus({preventScroll:true});
+  }
+  return{m,close};
 }
 function rwHtml(lines,cls='rws'){return`<div class="${cls}">${lines.map((r,i)=>`<div class="rw" style="animation-delay:${i*60}ms"><span>${(RES[r.k]||{i:ICON.svg('gift','ri')}).i}</span><b>${r.v>0?'+':''}${fmt(r.v)}</b><small>${(RES[r.k]||{n:r.k}).n}</small></div>`).join('')}</div>`}
 function claimDock(count,cls=''){
@@ -2860,7 +2884,7 @@ function openPlayerProfile(){
       <h2>Цвет профиля</h2><div class="profile-tones" role="group" aria-label="Цвет профиля">${Object.entries(PROFILE_TONES).map(([key,[label,color]])=>`<button type="button" data-accent="${key}" aria-pressed="${accent===key}" style="--choice:${color}">${label}</button>`).join('')}</div>
       <p class="identity-error" role="alert"></p><button class="btn gold keep-profile">Сохранить оформление</button>
       <a class="btn sm cyan profile-admin" href="admin.html" ${adminAccess?'':'hidden'}>Админ-панель</a>
-      <div class="profile-footer"><button class="btn gray sm close-profile">Закрыть</button><button class="btn gray sm settings-profile">Настройки</button><button class="btn gray sm chat-profile">Чат</button>${identity?'<button class="btn gray sm logout">Выйти</button>':'<button class="btn cyan sm login">Войти или создать аккаунт</button>'}</div>
+      <div class="profile-footer"><button class="btn gray sm close-profile">Закрыть</button><button class="btn gray sm settings-profile">${ICON.svg('settings','ri')} Настройки</button><button class="btn gray sm chat-profile">Чат</button>${identity?'<button class="btn gray sm logout">Выйти</button>':'<button class="btn cyan sm login">Войти или создать аккаунт</button>'}</div>
     </section>`;
     view.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{avatar=b.dataset.avatar;render()});
     view.querySelectorAll('[data-accent]').forEach(b=>b.onclick=()=>{accent=b.dataset.accent;render()});
@@ -2906,7 +2930,7 @@ function openPlayerProfile(){
 function renderShell(){
   $('#app').innerHTML=`<div id="screen"></div><div id="top"></div><nav id="nav"></nav><div id="toast"></div>`;
   const tabs=[['city','Город'],['battle','Битвы'],['camp','Лагерь'],['heroes','Герои'],['sprites','Спрайты'],['shop','Лавка']];
-  $('#nav').innerHTML=tabs.map(([k,n])=>`<button data-k="${k}"><i>${ICON.svg(k)}</i><span>${n}</span></button>`).join('');
+  $('#nav').innerHTML=tabs.map(([k,n])=>`<button data-k="${k}"><i>${ICON.svg(k==='battle'?'navBattle':k)}</i><span>${n}</span></button>`).join('');
   $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{SFX.click();go(b.dataset.k)});
 }
 function renderTop(){
@@ -3300,7 +3324,7 @@ function heroRankPanel(id,previous){
     ${transition?`<div class="rank-promotion" role="status"><span>${HeroRank.badge(previous)}</span><span aria-hidden="true">›</span><b>${display}</b></div>`:upgrade?'':`<div class="rank-next">${display}</div>`}${details}</section>`;
 }
 const profileStats=[
-  ['Атака','atk','sword'],['Здоровье','hp','heart'],['Защита','def','shield'],['Скорость','spd','bolt'],
+  ['Атака','atk','sword'],['Здоровье','hp','life'],['Защита','def','shield'],['Скорость','spd','wind'],
 ];
 function profileStatLabels(stats){
   return profileStats.map(([name,key,icon])=>`<span title="${name}" aria-label="${name} ${stats[key]}">${ICON.svg(icon)}<b>${fmt(stats[key])}</b></span>`).join('');
@@ -3822,12 +3846,12 @@ function openRift(){
   const render=()=>{const R=S.rift;const team=S.team.filter(Boolean);
     o.innerHTML=`<header class="reward-top row"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">Рекорд: ${S.riftBest}</span></header>
     <div class="reward-body">
-    <div class="rift-intro"><div class="rift-emblem" aria-hidden="true"><i></i><span></span><b></b></div>
+    <div class="rift-intro"><img class="rift-emblem-art" src="art/icons/crest/rift-portal.webp" alt="">
       <h1>Неоновый Разлом</h1><p>10 этажей · 3 усиления на выбор после победы<br>Здоровье отряда между боями не восстанавливается</p>
     </div>
     <div class="card" style="margin-top:10px"><div class="row" style="flex-wrap:wrap;gap:4px">${[...Array(10)].map((_,i)=>`<span class="chip" style="${i+1<R.floor?'opacity:.4':''}${i+1===R.floor?';background:var(--pink)':''}">${i+1===5||i+1===10?'👹':''}${i+1}</span>`).join('')}</div></div>
     <div class="card"><b>Отряд</b>${team.map(id=>{const f=R.hp[id]??1;return`<div class="row" style="margin-top:6px"><img src="${heroImg(id)}" style="width:30px"><div class="sp bar"><i style="width:${f*100}%;background:${f>0?'var(--ok)':'#555'}"></i></div><span class="mut">${Math.round(f*100)}%</span></div>`}).join('')}</div>
-    <div class="card"><b>Баффы</b><div class="chips" style="justify-content:flex-start">${Object.keys(R.buffs).length?Object.entries(R.buffs).map(([k,n])=>{const b=RIFT_BUFFS.find(x=>x.id===k);return`<span class="chip">${b.i} ${b.n}${n>1?' ×'+n:''}</span>`}).join(''):'<span class="mut">Пока нет</span>'}</div></div>
+    <div class="card"><b>Усиления</b><div class="chips rift-active-buffs">${Object.entries(R.buffs).flatMap(([k,n])=>{const b=RIFT_BUFFS.find(x=>x.id===k);return b?[`<span class="chip">${riftBuffIcon(k)} ${b.n}${n>1?' ×'+n:''}</span>`]:[]}).join('')||'<span class="mut">Пока нет</span>'}</div></div>
     </div><footer class="claim-dock">${R.done?`<div class="rift-done"><b style="color:var(--gold)">Разлом закрыт на сегодня!</b><div class="mut">${R.dead?'Отряд пал на этаже '+R.floor:'Все 10 этажей пройдены!'} Новый Разлом — завтра.</div><button class="btn sm pink reset" style="margin-top:6px">Перезапуск · 💎200</button></div>`:`<button class="btn pink go" style="width:100%;padding:14px">${R.pending?'Выбрать усиление':R.floor===1?'Войти в Разлом':'Этаж '+R.floor+' →'}</button>`}</footer>`;
     $('.back',o).onclick=()=>{o.remove();refresh()};
     const rs=$('.reset',o);if(rs)rs.onclick=()=>{if(S.gems<200){toast('Не хватает алмазов');return}S.gems-=200;S.rift=newRift();save();render()};
@@ -3856,7 +3880,11 @@ function chooseBuff(R,after){
   if(!R.pending||$('.rift-choice'))return;
   const opts=R.pending.map(id=>RIFT_BUFFS.find(b=>b.id===id)).filter(Boolean);
   if(!opts.length){delete R.pending;save();after();return}
-  const m=modal('Усиление для следующего этажа',`<div class="buffs rift-choice">${opts.map(b=>`<button type="button" class="buff" data-b="${b.id}" style="--bc:${RAR[b.r].c}"><span class="ic">${b.i}</span><span><b>${b.n}</b><small>${b.d}</small></span></button>`).join('')}</div>`,[],{dismiss:false});
+  const m=modal('Выбери усиление',`<p class="rift-choice-intro">Этаж ${R.floor} · Выбери один из трёх вариантов</p>
+    <div class="buffs rift-choice">${opts.map(b=>`<button type="button" class="buff" data-b="${b.id}">
+      <span class="rift-buff-tile">${riftBuffIcon(b.id)}</span><span class="rift-buff-label"><b>${b.n}</b><small>${b.d}</small></span>
+      <span class="rift-buff-arrow" aria-hidden="true">›</span></button>`).join('')}</div>`,[],{dismiss:false,className:'rift-choice-modal'});
+  $('.buff',m.m).focus({preventScroll:true});
   m.m.querySelectorAll('[data-b]').forEach(button=>button.onclick=()=>{
     const id=button.dataset.b;
     if(!R.pending?.includes(id))return;
@@ -4263,24 +4291,49 @@ function openFeatures(){S.seenFeat=S.stage;save();
   $('.back',o).onclick=()=>{o.remove();refresh()};
   o.querySelectorAll('.fgo').forEach(b=>b.onclick=()=>{const f=FEATURES[+b.dataset.i];if(f.need&&S.stage<=f.need){toast(`Пройди этап ${stageName(f.need)}`);return}o.remove();f.go()})}
 function openElemCycle(){
-  const pos={fire:[150,40],storm:[260,130],void:[150,220],light:[40,130]};const order=['fire','storm','void','light'];
-  const arrows=order.map((e,i)=>{const a=pos[e],b=pos[order[(i+1)%4]];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const ox=(150-mx)*-.35,oy=(130-my)*-.35;return`<path d="M${a[0]+(b[0]-a[0])*.22} ${a[1]+(b[1]-a[1])*.22} Q${mx+ox} ${my+oy} ${a[0]+(b[0]-a[0])*.78} ${a[1]+(b[1]-a[1])*.78}" fill="none" stroke="${ELEM[e].c}" stroke-width="5" stroke-linecap="round" marker-end="url(#ar${i})"/><defs><marker id="ar${i}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5 0 10z" fill="${ELEM[e].c}"/></marker></defs>`}).join('');
-  const nodes=order.map(e=>{const[x,y]=pos[e];return`<circle cx="${x}" cy="${y}" r="30" fill="${ELEM[e].c}" stroke="#4a1e06" stroke-width="3"/><circle cx="${x}" cy="${y-6}" r="16" fill="#fff" opacity=".25"/><text x="${x}" y="${y+50}" text-anchor="middle" font-family="Philosopher,serif" font-weight="700" font-size="17" fill="#5a1e06">${ELEM[e].n}</text>`}).join('');
-  modal('Цикл стихий',`<svg viewBox="0 0 300 290" style="width:100%;max-width:320px;display:block;margin:0 auto">${arrows}${nodes}<text x="150" y="136" text-anchor="middle" font-family="Philosopher,serif" font-weight="700" font-size="16" fill="#c8217a">+30% урона</text></svg>
-    <div class="ecy">Стрелка показывает, кого стихия бьёт сильнее: <b>+30% урона</b> по этой стихии.</div>
-    <div class="ecy t"><div><b>3</b> героя одной стихии</div><span>АТК +10%</span><div><b>4</b> героя</div><span>АТК +20%</span><div><b>5</b> героев</div><span>АТК +30%</span></div>`)}
+  const order=Object.keys(ELEM);
+  const pos=[[150,45],[253,130],[150,215],[47,130]];
+  if($('.element-cycle-modal'))return;
+  const arrows=order.map((key,i)=>{
+    const [x,y]=pos[i],[u,v]=pos[(i+1)%order.length];
+    const color=ELEM[key].c;
+    return `<path d="M ${x+(u-x)*.30} ${y+(v-y)*.30} Q ${(x+u)/2+(x+u-300)*.32} ${(y+v)/2+(y+v-260)*.32} ${u-(u-x)*.32} ${v-(v-y)*.32}" stroke="${color}" marker-end="url(#element-arrow-${i})"/>`;
+  }).join('');
+  modal('Цикл стихий',`<div class="element-cycle">
+    <svg viewBox="0 0 300 270" aria-hidden="true" focusable="false" fill="none" stroke-width="3" stroke-linecap="round">
+      <defs>${order.map((e,i)=>`<marker id="element-arrow-${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="${ELEM[e].c}"/></marker>`).join('')}</defs>
+      <circle cx="150" cy="130" r="83" stroke="#ad78eb44" stroke-dasharray="2 6"/>${arrows}
+    </svg>
+    ${order.map((e,i)=>`<div class="element-node" style="--x:${pos[i][0]/3}%;--y:${pos[i][1]/2.7}%;--element:${ELEM[e].c}">${elementIcon(e)}<b>${ELEM[e].n}</b></div>`).join('')}
+    <div class="element-advantage"><strong>+30%</strong><small>урона</small></div></div>
+    <p class="element-caption">Стрелка ведёт к стихии, по которой наносится больше урона.</p>
+    <div class="element-bonds" aria-label="Бонус атаки отряда">${[3,4,5].map((n,i)=>`<div><span>${n} ${n===5?'героев':'героя'} одной стихии</span><strong>АТК +${(i+1)*10}%</strong></div>`).join('')}</div>`,
+    [{t:'Понятно',c:'gold'}],{className:'element-cycle-modal',keyboard:true});
+}
 function openFormation(){let filt='all';
   const o=el(`<div class="gacha fx2 form" style="background:url(art/bg_formation.webp) center top/cover"></div>`);$('#app').appendChild(o);
   const render=()=>{const team=S.team.filter(Boolean);const sorted=team.slice().sort((a,b)=>CLS[HMAP[b].cls].front-CLS[HMAP[a].cls].front);const nf=team.length<=2?team.length:Math.min(2,Math.ceil(team.length/2.5));const front=sorted.slice(0,nf),back=sorted.slice(nf);
     const syn={};team.forEach(id=>{const e=HMAP[id].el;syn[e]=(syn[e]||0)+1});const mx=Math.max(0,...Object.values(syn));const bonus=mx>=5?30:mx>=4?20:mx>=3?10:0;
-    const unit=(id,cls)=>`<div class="fu ${cls}" data-id="${id}"><img src="${miniatureSource(id)||heroImg(id)}" alt=""><span class="fl" style="background:${ELEM[HMAP[id].el].c}">${S.heroes[id].lvl}</span></div>`;
+    const unit=(id,cls)=>`<button type="button" class="fu ${cls}" data-id="${id}" aria-label="Убрать: ${HMAP[id].name}">
+      <img class="formation-model" src="${miniatureSource(id)||heroImg(id)}" alt=""><span class="fl" style="--element:${ELEM[HMAP[id].el].c}">${S.heroes[id].lvl}</span></button>`;
     const owned=Object.keys(S.heroes).filter(id=>filt==='all'||HMAP[id].el===filt).sort((a,b)=>powerOf(heroStats(b))-powerOf(heroStats(a)));
-    o.innerHTML=`<div class="row" style="padding:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span><button class="btn sm cyan cyc">Цикл стихий</button></div>
-    <div class="fbonus">Бонус стихий: <b>${bonus?'АТК +'+bonus+'%':'нет'}</b> ${Object.entries(syn).map(([e,n])=>`<i style="background:${ELEM[e].c}">${n}</i>`).join('')}<div class="fpow">Сила отряда ${ICON.svg('sword','ri')} ${fmt(teamPower())}</div></div>
-    <div class="fstage"><div class="fring"></div><div class="frow back">${back.map(id=>unit(id,'b')).join('')}${Array(Math.max(0,3-back.length)).fill('<div class="fu empty">+</div>').join('')}</div><div class="frow front">${front.map(id=>unit(id,'f')).join('')}${Array(Math.max(0,2-front.length)).fill('<div class="fu empty">+</div>').join('')}</div><div class="flab"><span>Тыл</span><span>Фронт</span></div></div>
-    <div class="fpanel"><div class="fchips">${['all','fire','storm','void','light'].map(e=>`<button class="fch ${filt===e?'on':''}" data-e="${e}" style="${e!=='all'?'--c:'+ELEM[e].c:''}">${e==='all'?'Все':ELEM[e].n}</button>`).join('')}</div>
-      <div class="fgrid">${owned.map(id=>`<div class="fh ranked-formation ${S.team.includes(id)?'in':''}" data-id="${id}"><img src="${miniatureSource(id)||heroImg(id)}" alt=""><span class="fl" style="background:${ELEM[HMAP[id].el].c}">${S.heroes[id].lvl}</span>${HeroRank.badge(S.heroes[id].star)}${S.team.includes(id)?`<span class="fin">${ICON.svg('check','ri')}</span>`:''}</div>`).join('')}</div>
+    const scroll=$('.fgrid',o)?.scrollTop||0;
+    o.innerHTML=`<div class="row formation-top"><button class="btn sm gray back">← Назад</button><span class="sp"></span><button class="btn sm cyan cyc">${ICON.svg('compass','ri')} Цикл стихий</button></div>
+    <div class="fbonus"><div><b>Сила отряда</b><strong>${ICON.svg('sword','ri')} ${fmt(teamPower())}</strong></div>
+      <div class="formation-synergy"><span>${bonus?'Бонус АТК +'+bonus+'%':'Бонус от 3 героев одной стихии'}</span>
+        <div>${Object.entries(syn).map(([e,n])=>`<span class="element-count" aria-label="${ELEM[e].n}: ${n}">${ELEM[e].i}<b>${n}</b></span>`).join('')}</div></div></div>
+    <div class="fstage"><div class="fring"></div><div class="frow back" aria-label="Тыл"><small class="formation-row-label">Тыл</small>${back.map(id=>unit(id,'b')).join('')}${Array(Math.max(0,3-back.length)).fill('<span class="fu empty" aria-label="Свободное место"><b>+</b></span>').join('')}</div><div class="frow front" aria-label="Фронт"><small class="formation-row-label">Фронт</small>${front.map(id=>unit(id,'f')).join('')}${Array(Math.max(0,2-front.length)).fill('<span class="fu empty" aria-label="Свободное место"><b>+</b></span>').join('')}</div></div>
+    <div class="fpanel"><div class="fchips">${['all','fire','storm','void','light'].map(e=>`<button class="fch ${filt===e?'on':''}" data-e="${e}" aria-pressed="${filt===e}" style="${e!=='all'?'--c:'+ELEM[e].c:''}">${e==='all'?'Все':elementIcon(e)+ELEM[e].n}</button>`).join('')}</div>
+      <div class="fgrid" aria-label="Герои для отряда">${owned.map(id=>{
+        const hero=HMAP[id],selected=S.team.includes(id);
+        return `<button type="button" class="fh ranked-formation ${selected?'in':''}" data-id="${id}" aria-pressed="${selected}"
+          aria-label="${hero.name}, уровень ${S.heroes[id].lvl}" style="--element:${ELEM[hero.el].c}">
+          <span class="formation-card-art"><img src="${miniatureSource(id)||heroImg(id)}" alt="" loading="lazy"></span>
+          <span class="fl">${S.heroes[id].lvl}</span>${selected?`<span class="fin">${ICON.svg('check','ri')}</span>`:''}
+          <span class="formation-card-caption"><b>${hero.name}</b>${HeroRank.badge(S.heroes[id].star)}</span></button>`;
+      }).join('')||'<p class="formation-empty">Героев этой стихии пока нет</p>'}</div>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn cyan sp qk">Быстрый строй</button><button class="btn gold sp ok2">Готово</button></div></div>`;
+    $('.fgrid',o).scrollTop=scroll;
     $('.back',o).onclick=$('.ok2',o).onclick=()=>{o.remove();refresh()};$('.cyc',o).onclick=openElemCycle;
     $('.qk',o).onclick=()=>{const best=Object.keys(S.heroes).sort((a,b)=>powerOf(heroStats(b))-powerOf(heroStats(a))).slice(0,5);S.team=[0,1,2,3,4].map(i=>best[i]||null);save();toast('Строй сохранён');render()};
     o.querySelectorAll('.fch').forEach(b=>b.onclick=()=>{filt=b.dataset.e;render()});
@@ -4328,7 +4381,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(allowGameWindow())boot()});
 (()=>{const M={'🪙':'coin','💎':'gem','📘':'book','🎫':'ticket','🔷':'crystal','💠':'crystal','🏅':'medal','🌟':'shard','🎒':'bag','⭐':'star','🎁':'gift','🏆':'trophy','👑':'crown','🔒':'lock','✅':'check','🏁':'star','🆓':'free','🔥':'fire','⚡':'bolt','🌀':'vortex','✦':'light','⚔':'battle','🛡':'shield','🔮':'orb','🎯':'target','✚':'heal','❤':'heart','🩸':'drop','✨':'assistant','💾':'disk','💨':'wind','🌵':'thorns','🗡':'sword','🥋':'armor','⛑':'helmet','👢':'boot','💫':'stun','💔':'broken','⏫':'up','⏬':'down','⏭':'skip','💳':'card','🏰':'city','🏟':'arena','🔄':'refresh','🐱':'cat','👤':'user','👹':'demon','🕳':'hole','✔':'check','☀':'sun','♥':'heart','💬':'quests'};
   const re=new RegExp('('+Object.keys(M).join('|')+')️?','g');
   function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const list=[];let n;while(n=w.nextNode()){re.lastIndex=0;if(re.test(n.nodeValue))list.push(n)}
-    for(const t of list){const p=t.parentNode;if(!p||p.closest&&p.closest('svg'))continue;const sp=document.createElement('span');sp.className='emo';
+    for(const t of list){const p=t.parentNode;if(!p||p.closest&&p.closest('svg,textarea,input,select,[contenteditable],.chat-body,.chat-line,.chat-message,.emo'))continue;const sp=document.createElement('span');sp.className='emo';
       sp.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,(m,e)=>ICON.svg(M[e],'ri'));p.replaceChild(sp,t)}}
   const start=()=>{const a=document.getElementById('app')||document.body;fix(a);new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes){if(nd.nodeType===1)fix(nd);else if(nd.nodeType===3&&nd.parentNode)fix(nd.parentNode)}}).observe(document.body,{childList:true,subtree:true,characterData:false})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
