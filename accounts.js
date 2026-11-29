@@ -170,6 +170,24 @@ const NeonAccounts = (() => {
     Object.assign(active,{avatar,accent});
   }
 
+  async function readClan(){
+    const {data,error}=await client.from('neon_clans').select('name,crest').maybeSingle();
+    if(error)throw new Error('Не удалось загрузить клан.');
+    return data;
+  }
+
+  async function createClan(name,crest){
+    const clans=client.from('neon_clans');
+    const {data,error}=await clans.insert({name,crest}).select('name,crest').single();
+    if(!error)return data;
+    if(error.code==='23505'){
+      const own=await readClan();
+      if(own)return own;
+      throw new Error('Название уже занято.');
+    }
+    throw new Error('Не удалось создать клан.');
+  }
+
   async function signOut(){
     if(active?.kind==='cloud'){
       clearTimeout(timer);
@@ -214,6 +232,6 @@ const NeonAccounts = (() => {
   }
   window.addEventListener('online',()=>{if(queued)sync()});
   return {accents, configured,nickname,validNick,normalizeLogin,deviceSignUp,deviceSignIn,oauth,
-    restore,setNickname,customize,signOut,gameKey,syncLater,
+    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,
     get active(){return active},get restoreSave(){return restoreSave}};
 })();

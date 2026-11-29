@@ -10,6 +10,7 @@ const BattleLayout = (() => {
     forest:[[.36,.29,.71],[.46,.18,.82],[.62,.15,.85],[.76,.27,.73]],
     ch_metro:[[.33,.19,.81],[.43,.10,.87],[.69,.075,.91],[.82,.10,.90],[.89,.22,.78]],
     ch_market:docks,ch_docks:docks,ch_roof:docks,ch_lab:docks,
+    arena:[[.39,.23,.77],[.5,.14,.86],[.7,.11,.89],[.835,.14,.86]],
   };
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const mix=(a,b,t)=>a+(b-a)*t;

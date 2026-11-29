@@ -1,31 +1,29 @@
 const ProfileMotion = (() => {
   const FPS=60;
   const TAU=Math.PI*2;
-  // Per portrait: cycle length in seconds, lift, lean, head center, two moving
-  // regions [center X, center Y, radius, travel X, travel Y, rotation],
-  // and the accent [kind, center X, center Y, color].
+  // Cycle length, lift, lean, leading and trailing gestures, and effect.
   const rigs={
-    astra:  [5.1,.022,.012,.52,.20, [.20,.19,.24,-.033,-.037,-.15], [.25,.57,.34,.035,-.018,.10], ['constellation',.20,.18,'#ffe4a0']],
-    bastion:[3.5,.003,.010,.45,.13, [.74,.57,.28,-.060,-.024,-.17], [.26,.72,.21,.025,.005,.08], ['barrier',.74,.53,'#f5ce7f']],
-    cipher: [4.2,.007,.018,.49,.13, [.36,.26,.18,.047,-.028,.25], [.75,.47,.23,.049,.014,.18], ['cards',.36,.27,'#df85ff']],
-    glitch: [4.8,.025,.010,.47,.16, [.79,.24,.23,.024,-.043,.14], [.21,.48,.28,-.043,.020,-.19], ['fracture',.80,.23,'#b5a3ff']],
-    grom:   [3.9,.003,.018,.47,.11, [.29,.49,.25,-.072,-.016,-.22], [.69,.32,.27,.031,.016,.13], ['shockwave',.24,.56,'#69d9ff']],
-    kairos: [5.8,.012,.009,.53,.14, [.32,.26,.23,-.032,-.028,-.17], [.77,.31,.24,.045,-.027,.18], ['clock',.32,.20,'#d18efc']],
-    lyra:   [4.5,.009,.020,.52,.13, [.77,.25,.18,.037,-.032,.22], [.23,.42,.30,-.036,.015,-.16], ['song',.76,.24,'#ffe2a1']],
-    mila:   [3.3,.008,.026,.47,.15, [.76,.35,.24,.055,-.035,.21], [.24,.41,.26,-.027,-.020,-.16], ['equalizer',.77,.35,'#ff8ace']],
-    murr:   [3.7,.004,.022,.53,.14, [.31,.25,.23,.053,-.020,.28], [.27,.73,.23,-.052,-.012,-.22], ['sight',.81,.18,'#ffdf72']],
-    nyx:    [5.5,.014,.014,.48,.15, [.33,.60,.28,-.039,-.021,-.20], [.74,.72,.28,.066,-.024,.21], ['shade',.25,.60,'#d3a2ff']],
-    phoenix:[5.3,.030,.011,.52,.18, [.21,.36,.34,-.073,-.048,-.21], [.80,.36,.32,.073,-.049,.22], ['feathers',.51,.34,'#ffc173']],
-    pixel:  [3.6,.007,.017,.49,.14, [.66,.25,.20,.027,-.047,.22], [.28,.55,.29,-.044,-.023,-.21], ['scan',.68,.23,'#81f9ff']],
-    pyro:   [4.7,.021,.013,.54,.18, [.33,.40,.22,-.052,-.026,-.20], [.70,.19,.26,.050,-.032,.20], ['flame',.30,.40,'#ffab65']],
-    rain:   [5.2,.010,.012,.57,.13, [.33,.25,.24,-.032,-.041,-.20], [.74,.56,.30,.046,-.021,.20], ['orb',.29,.16,'#8ebdff']],
-    raven:  [5.7,.012,.012,.48,.15, [.25,.26,.23,-.045,-.032,-.21], [.75,.48,.32,.052,-.021,.22], ['ravens',.21,.24,'#e29bff']],
-    scrap:  [4.4,.004,.016,.50,.15, [.30,.25,.22,.012,-.049,-.22], [.72,.36,.29,.042,-.012,.19], ['weld',.30,.23,'#ffd09a']],
-    silas:  [4.1,.004,.020,.45,.13, [.71,.29,.24,.063,-.033,.20], [.21,.64,.26,-.044,-.042,-.23], ['blade',.23,.66,'#9aeaff']],
-    sol:    [5.4,.008,.013,.49,.16, [.29,.27,.24,-.040,-.045,-.16], [.78,.31,.22,.049,-.035,.21], ['sun',.23,.20,'#ffe19a']],
-    tesla:  [4.3,.005,.015,.49,.12, [.30,.22,.21,-.028,-.041,-.20], [.70,.21,.23,.033,-.034,.18], ['gears',.22,.55,'#9cecff']],
-    volta:  [3.8,.007,.018,.46,.15, [.74,.22,.23,.038,-.041,.21], [.24,.41,.27,-.036,-.020,-.19], ['rail',.80,.20,'#8dfbff']],
-    zhar:   [3.4,.004,.024,.50,.14, [.33,.29,.21,-.062,-.020,-.24], [.64,.31,.21,.048,-.032,.19], ['fists',.34,.30,'#ffae70']],
+    astra:  [5.1,.022,.012, [-.033,-.037,-.15], [.035,-.018,.10], ['constellation',.20,.18,'#ffe4a0']],
+    bastion:[3.5,.003,.010, [-.060,-.024,-.17], [.025,.005,.08], ['barrier',.74,.53,'#f5ce7f']],
+    cipher: [4.2,.007,.018, [.047,-.028,.25], [.049,.014,.18], ['cards',.36,.27,'#df85ff']],
+    glitch: [4.8,.025,.010, [.024,-.043,.14], [-.043,.020,-.19], ['fracture',.80,.23,'#b5a3ff']],
+    grom:   [3.9,.003,.018, [-.072,-.016,-.22], [.031,.016,.13], ['shockwave',.24,.56,'#69d9ff']],
+    kairos: [5.8,.012,.009, [-.032,-.028,-.17], [.045,-.027,.18], ['clock',.32,.20,'#d18efc']],
+    lyra:   [4.5,.009,.020, [.037,-.032,.22], [-.036,.015,-.16], ['song',.76,.24,'#ffe2a1']],
+    mila:   [3.3,.008,.026, [.055,-.035,.21], [-.027,-.020,-.16], ['equalizer',.77,.35,'#ff8ace']],
+    murr:   [3.7,.004,.022, [.053,-.020,.28], [-.052,-.012,-.22], ['sight',.81,.18,'#ffdf72']],
+    nyx:    [5.5,.014,.014, [-.039,-.021,-.20], [.066,-.024,.21], ['shade',.25,.60,'#d3a2ff']],
+    phoenix:[5.3,.030,.011, [-.073,-.048,-.21], [.073,-.049,.22], ['feathers',.51,.34,'#ffc173']],
+    pixel:  [3.6,.007,.017, [.027,-.047,.22], [-.044,-.023,-.21], ['scan',.68,.23,'#81f9ff']],
+    pyro:   [4.7,.021,.013, [-.052,-.026,-.20], [.050,-.032,.20], ['flame',.30,.40,'#ffab65']],
+    rain:   [5.2,.010,.012, [-.032,-.041,-.20], [.046,-.021,.20], ['orb',.29,.16,'#8ebdff']],
+    raven:  [5.7,.012,.012, [-.045,-.032,-.21], [.052,-.021,.22], ['ravens',.21,.24,'#e29bff']],
+    scrap:  [4.4,.004,.016, [.012,-.049,-.22], [.042,-.012,.19], ['weld',.30,.23,'#ffd09a']],
+    silas:  [4.1,.004,.020, [.063,-.033,.20], [-.044,-.042,-.23], ['blade',.23,.66,'#9aeaff']],
+    sol:    [5.4,.008,.013, [-.040,-.045,-.16], [.049,-.035,.21], ['sun',.23,.20,'#ffe19a']],
+    tesla:  [4.3,.005,.015, [-.028,-.041,-.20], [.033,-.034,.18], ['gears',.22,.55,'#9cecff']],
+    volta:  [3.8,.007,.018, [.038,-.041,.21], [-.036,-.020,-.19], ['rail',.80,.20,'#8dfbff']],
+    zhar:   [3.4,.004,.024, [-.062,-.020,-.24], [.048,-.032,.19], ['fists',.34,.30,'#ffae70']],
   };
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -62,24 +60,21 @@ const ProfileMotion = (() => {
   const poses=new Map();
   function reelFor(id){
     if(poses.has(id))return poses.get(id);
-    const [seconds,lift,lean,hx,hy,first,second]=rigs[id];
+    const [seconds,lift,lean,first,second]=rigs[id];
     const count=Math.round(seconds*FPS);
-    const joints=new Float32Array([hx,hy,.16,...first.slice(0,3),...second.slice(0,3)]);
     const reel=Array.from({length:count},(_,i)=>{
       const phase=i/count, angle=phase*TAU;
       const breath=Math.sin(angle*2-.4);
       const move=key(stances[id],phase);
       const follow=key(stances[id],(phase+.92)%1);
       const gaze=key(stances[id],(phase+.045)%1);
-      const fabric=.014*Math.sin(angle-.83)+second[3]*.37*follow;
+      const pulse=key(stances[id],(phase+.854)%1);
       return {
-        phase,move,
-        drift:new Float32Array([lean*(.40*Math.sin(angle)+.60*move), lift*Math.cos(angle)-.002*breath,breath,fabric]),
-        joints,
+        phase,move,follow,pulse,breath,gaze,
+        drift:[lean*(.40*Math.sin(angle)+.60*move),lift*Math.cos(angle)-.002*breath],
         turns:new Float32Array([
-          lean*(.83*gaze+.18*breath),-.006*breath-.010*gaze,-lean*4*gaze,
-          first[3]*move*1.26,first[4]*move*1.22,first[5]*move*1.24,
-          second[3]*follow*1.18,second[4]*follow*1.12,second[5]*follow*1.13,
+          first[0]*move*1.26,first[1]*move*1.22,first[2]*move*1.24,
+          second[0]*follow*1.18,second[1]*follow*1.12,second[2]*follow*1.13,
         ]),
       };
     });
@@ -96,30 +91,12 @@ const ProfileMotion = (() => {
     if(!gl)return null;
     const vertex=`
       attribute vec2 uv;
+      attribute vec2 position;
       varying vec2 tex;
       uniform vec4 rect;
-      uniform vec4 drift;
-      uniform vec3 joint[3];
-      uniform vec3 turn[3];
       void main(){
-        vec2 p=uv;
-        for(int i=0;i<3;i++){
-          vec2 d=uv-joint[i].xy;
-          float weight=exp(-dot(d,d)/(joint[i].z*joint[i].z));
-          float angle=turn[i].z;
-          vec2 spin=vec2(cos(angle)*d.x-sin(angle)*d.y,sin(angle)*d.x+cos(angle)*d.y)-d;
-          p+=weight*(turn[i].xy+spin);
-        }
-        float anchor=1.0-smoothstep(0.58,0.96,uv.y);
-        float ribs=(uv.y-0.39)*5.0;
-        float chest=exp(-ribs*ribs);
-        float outer=smoothstep(.10,.49,abs(uv.x-.50));
-        float hem=smoothstep(.38,.66,uv.y)*(1.0-smoothstep(.78,.98,uv.y));
-        p+=vec2(drift.x*anchor+(uv.x-0.5)*chest*drift.z*0.018,
-                -drift.y-chest*drift.z*0.004);
-        p+=vec2(drift.w*outer*hem,-abs(drift.w)*outer*hem*.45);
         tex=uv;
-        vec2 xy=rect.xy+rect.zw*p;
+        vec2 xy=rect.xy+rect.zw*position;
         gl_Position=vec4(xy.x*2.0-1.0,1.0-xy.y*2.0,0.0,1.0);
       }`;
     const fragment=`
@@ -143,20 +120,19 @@ const ProfileMotion = (() => {
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
     gl.useProgram(program);
 
-    const cols=24,rows=28,points=[],triangles=[];
-    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++)points.push(i/cols,j/rows);
-    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-      const a=j*(cols+1)+i,b=a+cols+1;
-      triangles.push(a,a+1,b,a+1,b+1,b);
-    }
-    const vertices=gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER,vertices);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points),gl.STATIC_DRAW);
+    const coordinates=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,coordinates);
+    gl.bufferData(gl.ARRAY_BUFFER,PortraitRig.uv,gl.STATIC_DRAW);
     const uv=gl.getAttribLocation(program,'uv');
     gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,0,0);
+    const positions=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,positions);
+    gl.bufferData(gl.ARRAY_BUFFER,PortraitRig.uv.byteLength,gl.DYNAMIC_DRAW);
+    const position=gl.getAttribLocation(program,'position');
+    gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
     const faces=gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,faces);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(triangles),gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,PortraitRig.triangles,gl.STATIC_DRAW);
 
     const image=gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D,image);
@@ -167,17 +143,14 @@ const ProfileMotion = (() => {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     gl.uniform1i(gl.getUniformLocation(program,'art'),0);
     const rect=gl.getUniformLocation(program,'rect');
-    const drift=gl.getUniformLocation(program,'drift');
-    const joint=gl.getUniformLocation(program,'joint[0]');
-    const turn=gl.getUniformLocation(program,'turn[0]');
-    let lastImage, lastPose, lastRect;
+    let lastImage,lastRect;
     canvas.addEventListener('webglcontextlost',event=>{
       event.preventDefault();
       canvas.remove();
       mesh=null;
     });
     canvas.addEventListener('webglcontextrestored',()=>{if(mesh===null)mesh=undefined});
-    return {canvas,draw(im,box,pose,W,H){
+    return {canvas,draw(im,box,points,W,H){
       if(gl.isContextLost())return false;
       if(im!==lastImage){
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
@@ -191,37 +164,16 @@ const ProfileMotion = (() => {
         gl.uniform4f(rect,box.x/W,box.y/H,box.w/W,box.h/H);
         lastRect=box;
       }
-      if(pose.joints!==lastPose?.joints)gl.uniform3fv(joint,pose.joints);
-      gl.uniform4fv(drift,pose.drift);gl.uniform3fv(turn,pose.turns);
-      lastPose=pose;
+      gl.bindBuffer(gl.ARRAY_BUFFER,positions);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,points);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawElements(gl.TRIANGLES,triangles.length,gl.UNSIGNED_SHORT,0);
+      gl.drawElements(gl.TRIANGLES,PortraitRig.triangles.length,gl.UNSIGNED_SHORT,0);
       return true;
     }};
   }
 
-  function fallback(g,im,b,pose){
-    const strips=16,sh=im.height/strips;
-    const {x,y,w,h}=b;
-    const offset=v=>{
-      let dx=pose.drift[0]*Math.max(0,1-v/.86),dy=-pose.drift[1];
-      for(let i=0;i<9;i+=3){
-        const z=pose.joints[i+2];
-        const influence=Math.exp(-((v-pose.joints[i+1])**2)/(z*z))*.48;
-        dx+=influence*pose.turns[i];
-        dy+=influence*pose.turns[i+1];
-      }
-      return [dx*w,dy*h];
-    };
-    let top=offset(0);
-    for(let i=0;i<strips;i++){
-      const bottom=offset((i+1)/strips),dh=h/strips+bottom[1]-top[1];
-      g.setTransform(1,0,(bottom[0]-top[0])/dh,1,x+top[0],y+i*h/strips+top[1]);
-      const overlap=i===strips-1?0:.85;
-      g.drawImage(im,0,i*sh,im.width,sh+overlap,0,0,w,dh*(1+overlap/sh));
-      top=bottom;
-    }
-    g.setTransform(1,0,0,1,0,0);
+  function fallback(g,im,box,pose){
+    g.drawImage(im,box.x+box.w*pose.drift[0]*.4,box.y-box.h*pose.drift[1]*.47,box.w,box.h);
   }
 
   function star(g,x,y,size){
@@ -240,8 +192,8 @@ const ProfileMotion = (() => {
   function accent(g,b,pose,[kind,u,v,color]){
     const {phase,move,turns}=pose;
     const a=phase*TAU,pulse=clamp(Math.abs(move),0,1);
-    const x=b.x+b.w*(u+turns[3]*.66);
-    const y=b.y+b.h*(v+turns[4]*.66-pose.drift[1]);
+    const x=b.x+b.w*(u+turns[0]*.66);
+    const y=b.y+b.h*(v+turns[1]*.66-pose.drift[1]);
     const size=Math.min(b.w,b.h)*.16;
     g.save();g.translate(x,y);g.scale(size,size);
     g.globalCompositeOperation='screen';
@@ -401,7 +353,7 @@ const ProfileMotion = (() => {
 
   function mount(fx,id,getImage){
     const g=fx.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const reel=reelFor(id),effect=rigs[id][6];
+    const reel=reelFor(id),effect=rigs[id][5],binding=PortraitRig.bind(id);
     const start=performance.now();
     let lastFrame=-1,lastImage,lastReduced,box;
     let width=fx.clientWidth,height=fx.clientHeight;
@@ -439,11 +391,11 @@ const ProfileMotion = (() => {
         try{mesh=createMesh()}catch{mesh=null}
       }
       if(mesh&&mesh.canvas.nextElementSibling!==fx)fx.before(mesh.canvas);
-      if(!mesh?.draw(im,box,pose,W,H))fallback(g,im,box,pose);
+      if(!mesh||!mesh.draw(im,box,PortraitRig.deform(binding,pose,box.w/box.h),W,H))fallback(g,im,box,pose);
       accent(g,box,pose,effect);
     }
     requestAnimationFrame(loop);
   }
 
-  return {fps:FPS,mount};
+  return {fps:FPS,mount,reelFor};
 })();

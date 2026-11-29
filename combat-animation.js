@@ -14,8 +14,8 @@ const CombatAnimation = (() => {
     list.map((action,index)=>[action,{group,index,period:periods[action]}])
   ));
   const newerSheets = new Set(['cipher','grom','lyra','pixel','rain','raven','tesla','zhar']);
-  const frontLeft = new Set(['cipher']);
-  const backLeft = new Set(['bastion','cipher','grom','kairos','lyra','mila','nyx','pixel','raven','scrap','tesla','zhar']);
+  const frontLeft = new Set(['cipher','raven']);
+  const backLeft = new Set(['bastion','cipher','grom','kairos','lyra','mila','nyx','pixel','scrap','tesla','zhar']);
   const atlas = Object.fromEntries(Object.keys(groups).map(name=>[name,new Map()]));
   const atlasBudget = {rest:15e6,motion:14.5e6,clash:17e6,power:10e6};
   const stills=new Map(),turns=new Map(),tints=new Map();
@@ -117,10 +117,11 @@ const CombatAnimation = (() => {
     const weight=dims.width*dims.height*frameCount*(stride?2:groups[name].length);
     const revised=name==='motion'||hero==='bastion';
     const source=stride?`art/stride/${hero}-${view}.webp`:`art/combat/${hero}-${view}-${name}.webp?v=${revised?'stride2':'hd1'}`;
-    return load(atlas[name],source,atlasBudget[name],weight);
+    const tagged=hero==='raven'?source.replace(/\?.*$/,'')+'?v=raven3':source;
+    return load(atlas[name],tagged,atlasBudget[name],weight);
   }
   function warmTurn(hero){
-    return load(turns,`art/combat/${hero}-turn.webp`,48);
+    return load(turns,`art/combat/${hero}-turn.webp${hero==='raven'?'?v=raven3':''}`,48);
   }
   function release(){
     for(const cache of Object.values(atlas)){

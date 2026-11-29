@@ -28,8 +28,8 @@ GROUPS = {
     'power': ('ult', 'stun', 'victory', 'die'),
 }
 # Signs are screen directions in the artwork, before mirroring.
-FRONT_LEFT = {'cipher'}
-BACK_LEFT = {'bastion', 'cipher', 'grom', 'kairos', 'lyra', 'mila', 'nyx', 'pixel', 'raven', 'scrap', 'tesla', 'zhar'}
+FRONT_LEFT = {'cipher', 'raven'}
+BACK_LEFT = {'bastion', 'cipher', 'grom', 'kairos', 'lyra', 'mila', 'nyx', 'pixel', 'scrap', 'tesla', 'zhar'}
 # Most hats, halos and weapon tips extend above the anatomical top of the head.
 HEAD = {'astra':.31, 'glitch':.31, 'pyro':.36, 'sol':.29, 'mila':.32, 'kairos':.27,
         'raven':.27, 'rain':.31, 'phoenix':.30, 'volta':.29, 'lyra':.27, 'murr':.28}

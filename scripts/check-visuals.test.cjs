@@ -124,3 +124,28 @@ test('the requested angle stays visible while its action sheet loads',async()=>{
   assert.match(painted.at(-1).source,/bastion-right-clash\.webp/);
   atlasRequests[0].onload();
 });
+
+test('each portrait moves separate regions without folding or crushing the mesh',()=>{
+  const read=file=>readFileSync(join(__dirname,'..',file),'utf8');
+  const {rig,motion}=vm.runInNewContext(
+    read('portrait-rig.js')+'\n'+read('profile-motion.js')+'\n({rig:PortraitRig,motion:ProfileMotion})');
+  assert.equal(motion.fps,60);
+  assert.equal(Object.keys(rig.profiles).length,21);
+  const {uv,triangles}=rig;
+  const area=(data,a,b,c)=>(data[b]-data[a])*(data[c+1]-data[a+1])-(data[b+1]-data[a+1])*(data[c]-data[a]);
+  for(const id of Object.keys(rig.profiles)){
+    const binding=rig.bind(id);
+    const reel=motion.reelFor(id);
+    let moving=false;
+    for(const pose of reel){
+      const positions=rig.deform(binding,pose,.659);
+      moving ||= positions.some((v,i)=>Math.abs(v-uv[i]-(positions[i%2]-uv[i%2]))>.00001);
+      for(let i=0;i<triangles.length;i+=3){
+        const a=triangles[i]*2,b=triangles[i+1]*2,c=triangles[i+2]*2;
+        const ratio=area(positions,a,b,c)/area(uv,a,b,c);
+        assert(ratio>=.789&&ratio<=1.231,id+' triangle area '+ratio);
+      }
+    }
+    assert(moving,id+' has distinct poses');
+  }
+});

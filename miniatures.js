@@ -4,5 +4,5 @@ const miniatureSource = (() => {
     'murr', 'nyx', 'phoenix', 'pixel', 'pyro', 'rain', 'raven', 'scrap',
     'silas', 'sol', 'tesla', 'volta', 'zhar',
   ]);
-  return (hero, view = 'front') => heroes.has(hero) ? `art/miniatures/${hero}-${view}.webp` : null;
+  return (hero, view = 'front') => heroes.has(hero) ? `art/miniatures/${hero}-${view}.webp${hero==='raven'?'?v=raven3':''}` : null;
 })();

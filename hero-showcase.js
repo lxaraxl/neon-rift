@@ -13,7 +13,7 @@ const HeroShowcase = (() => {
       const image=new Image();
       image.decoding='async';
       image.fetchPriority='low';
-      image.src=`art/showcase/${id}.webp`;
+      image.src=`art/showcase/${id}.webp${id==='raven'?'?v=raven3':''}`;
       images.set(id,image);
     }
     return images.get(id);
