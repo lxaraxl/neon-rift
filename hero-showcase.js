@@ -34,7 +34,6 @@ const HeroShowcase = (() => {
     views.get(container)?.();
     const cards=[...container.querySelectorAll('.ranked-card[data-id]')];
     const visible=new Map();
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let raf=0,lastTick=-Infinity;
     const observer=new IntersectionObserver(entries=>{
       for(const {isIntersecting,target} of entries){
@@ -52,7 +51,7 @@ const HeroShowcase = (() => {
       if(t-lastTick<1000/24||covered()||document.hidden)return;
       lastTick=t;
       for(const [card,state] of visible){
-        if(motion.matches){
+        if(settingsMotionOff()){
           state.canvas.hidden=true;
           card.classList.remove('showcase-active');
           state.previous=-1;

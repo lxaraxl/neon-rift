@@ -30,7 +30,7 @@ const HeroEffects = (() => {
     g.lineCap='round';g.lineJoin='round';
     if(charge){
       g.translate(side*.16,-.20);
-      if(motif==='meteor'||motif==='sunray'||motif==='orbit')poly(g,4,.13+p*.14,Math.PI*p);
+      if(['meteor','sunray','orbit','thorn','bloom'].includes(motif))poly(g,4,.13+p*.14,Math.PI*p);
       else if(motif==='ground'||motif==='rivets'||motif==='aegis')poly(g,6,.14+p*.13,Math.PI/6);
       else{
         arc(g,0,0,.15+p*.12,.11+p*.085,0,TAU*(.20+p*.80));
@@ -40,6 +40,18 @@ const HeroEffects = (() => {
     }
 
     switch(motif){
+      case 'thorn':
+        g.rotate(angle);
+        line(g,[[-r*.58,.17],[-r*.18,-.03],[r*.02,.18],[r*.36,-.29],[r*.57,-.34]]);
+        poly(g,4,.19+p*.22,Math.PI/4+p*.32);
+        break;
+      case 'bloom':
+        for(let i=0;i<5;i++){
+          g.rotate(TAU/5);
+          g.beginPath();g.ellipse(r*.52,0,r*.34,r*.17,0,0,TAU);g.stroke();
+        }
+        poly(g,5,r*.26,p*.6);
+        break;
       case 'blade':
       case 'slice':
       case 'shadow':

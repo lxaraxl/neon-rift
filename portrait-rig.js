@@ -32,6 +32,7 @@ const PortraitRig = (() => {
     silas:  [[.48,.111],[.51,.300],[.79,.248],[.30,.452],[.41,.064],[.74,.240],[.66,.558],[.55,.655]],
     sol:    [[.47,.122],[.50,.318],[.31,.342],[.78,.263],[.39,.068],[.57,.084],[.77,.627],[.56,.675]],
     tesla:  [[.48,.111],[.50,.303],[.69,.370],[.33,.205],[.17,.339],[.57,.134],[.67,.684],[.54,.637]],
+    veira:  [[.49,.076],[.53,.237],[.23,.167],[.77,.458],[.28,.469],[.83,.336],[.23,.640],[.61,.617]],
     volta:  [[.51,.169],[.52,.330],[.70,.223],[.31,.263],[.17,.273],[.77,.337],[.66,.519],[.43,.635]],
     zhar:   [[.51,.126],[.52,.331],[.33,.248],[.68,.263],[.43,.079],[.61,.089],[.73,.603],[.54,.677]],
   };
@@ -57,6 +58,7 @@ const PortraitRig = (() => {
     silas:[[.26,.63,.08,.22,3]],
     sol:[[.24,.23,.16,.17,2],[.28,.43,.058,.18,2]],
     tesla:[[.72,.17,.18,.083,2],[.57,.43,.11,.084,1]],
+    veira:[[.265,.105,.064,.106,2]],
     volta:[[.73,.21,.20,.088,2]],
     zhar:[[.34,.26,.10,.092,2],[.68,.28,.10,.09,3]],
   };
@@ -65,7 +67,7 @@ const PortraitRig = (() => {
     grom:[-.092,.01,.71],kairos:[.06,.06,.78],lyra:[.044,.095,1.02],mila:[-.049,.083,1.17],
     murr:[.067,.024,.64],nyx:[-.068,.067,1.02],phoenix:[.086,-.035,1.17],pixel:[-.042,.083,.91],
     pyro:[-.079,.04,1.01],rain:[.086,.036,.91],raven:[.047,.04,.83],scrap:[-.061,.052,.71],
-    silas:[-.101,.053,1.08],sol:[.080,.064,.99],tesla:[-.040,.091,.89],volta:[-.086,.071,.97],zhar:[.072,.055,1.15],
+    silas:[-.101,.053,1.08],sol:[.080,.064,.99],tesla:[-.040,.091,.89],veira:[-.078,.074,1.13],volta:[-.086,.071,.97],zhar:[.072,.055,1.15],
   };
   const profiles={
     astra:'веер волос и ленты, кисть с посохом, корпус на звезде, согнутое колено',
@@ -87,6 +89,7 @@ const PortraitRig = (() => {
     silas:'чёлка, шарф, раскрытая ладонь, кисть меча, край плаща и колено',
     sol:'чёлка, рука с жезлом, открытая ладонь, палантин и опорное колено',
     tesla:'хвост волос, обе кисти у инструмента, ремни и колено',
+    veira:'раздельный взмах крыльев, ладонь с кристаллом, ленты, волосы и подол',
     volta:'две пряди и хвост, кисти у рельсотрона, полу плаща и согнутое колено',
     zhar:'чёлка, две руки в стойке, фалды куртки, перенос опоры между коленями',
   };
@@ -97,6 +100,7 @@ const PortraitRig = (() => {
 
   function bind(id){
     const points=landmarks[id];
+    const wings=id==='veira';
     const [face,chest,lead,support,,,,knee]=points;
     const [offset,kneeOffset,temper]=asymmetry[id];
     const mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -104,6 +108,10 @@ const PortraitRig = (() => {
     hips[0]+=offset*.21;
     const joints=[...points,hips,mid(chest,lead,.48),mid(chest,support,.43),[knee[0]+offset,knee[1]+kneeOffset]];
     const widths=[...radii,[.168,.162],[.13,.11],[.13,.11],[.112,.145]];
+    if(wings){
+      joints.push([.22,.36],[.79,.38]);
+      widths.push([.24,.36],[.25,.36]);
+    }
     const weights=joints.map(()=>new Float32Array(uv.length/2));
     const pin=new Float32Array(uv.length/2);
     for(let vertex=0;vertex<pin.length;vertex++){
@@ -130,14 +138,14 @@ const PortraitRig = (() => {
       for(let i=0;i<joints.length;i++)weights[i][vertex]=normal?weights[i][vertex]/normal*(1-lock):0;
       weights[anchor][vertex]+=lock;
     }
-    return {joints,weights,pin,temper,positions:new Float32Array(uv.length),delta:new Float32Array(uv.length)};
+    return {joints,weights,pin,temper,wings,positions:new Float32Array(uv.length),delta:new Float32Array(uv.length)};
   }
 
-  function controls(pose,temper){
+  function controls(pose,temper,wings){
     const {move,pulse,follow,breath,gaze,weight}=pose;
     const a=pose.phase*Math.PI*2;
     const [leadX,leadY,leadAngle,supportX,supportY,supportAngle]=pose.turns;
-    return [
+    const parts=[
       [.006*gaze,-.004*breath-.004*gaze,-.033*gaze],
       [.012*move+.009*weight,-.013*breath,.043*weight],
       [.72*leadX,.66*leadY,.46*leadAngle],
@@ -151,11 +159,16 @@ const PortraitRig = (() => {
       [supportX*.41,supportY*.36-.006*breath,supportAngle*.26],
       [-.011*weight,.007*follow,-.044*move],
     ];
+    if(wings){
+      const left=Math.sin(a*2-.12),right=Math.sin(a*2-.62);
+      parts.push([-.010*left,.017*left,.108*left], [.012*right,.019*right,-.104*right]);
+    }
+    return parts;
   }
 
   function deform(binding,pose,aspect){
-    const {joints,weights,pin,positions,delta,temper}=binding;
-    const transforms=controls(pose,temper).map(([x,y,a])=>[x,y,Math.cos(a)-1,Math.sin(a)]);
+    const {joints,weights,pin,positions,delta,temper,wings}=binding;
+    const transforms=controls(pose,temper,wings).map(([x,y,a])=>[x,y,Math.cos(a)-1,Math.sin(a)]);
     const driftX=pose.drift[0]*.40,driftY=-pose.drift[1]*.47;
     for(let v=0;v<pin.length;v++){
       const i=v*2,u=uv[i],y=uv[i+1];

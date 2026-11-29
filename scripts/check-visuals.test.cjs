@@ -19,9 +19,43 @@ test('hero ranks keep their tiers, spend personal shards first and stop at 15',(
   assert.match(rank.badge(10),/class="hero-rank red".*★★★★★/);
   assert.match(rank.badge(11),/class="hero-rank neon".*>11<\/strong>/);
   assert.equal(rank.upgrade({star:5,shards:6},13).ready,false);
-  assert.equal(rank.upgrade({star:5,shards:6},14).wildcard,14);
-  assert.equal(rank.upgrade({star:5,shards:22},14).personal,20);
+  assert.equal(rank.upgrade({star:6,shards:6},14).wildcard,14);
+  assert.equal(rank.upgrade({star:5,shards:0},1000).ready,false);
+  assert.equal(rank.upgrade({star:5,shards:10}).ready,true);
+  assert.equal(rank.upgrade({star:6,shards:10},10).ready,true);
+  assert.equal(rank.levelCap(5),100);
+  assert.equal(rank.levelCap(6),155);
+  assert.equal(rank.levelCap(15),300);
+  const price=()=>({gold:120,exp:90});
+  const blocked=rank.planLevels({star:5,lvl:100},1e8,1e8,10,price);
+  assert.equal(blocked.steps,0);
+  const approach=rank.planLevels({star:5,lvl:97},1e8,1e8,300,price);
+  assert.equal(approach.steps,3);
+  assert.equal(approach.gold,360);
+  assert.equal(rank.planLevels({star:6,lvl:100},1e8,1e8,300,price).steps,55);
+  assert.equal(rank.planLevels({star:5,lvl:201},1e8,1e8,300,price).steps,0);
+  assert.equal(rank.upgrade({star:6,shards:22},14).personal,20);
   assert.equal(rank.upgrade({star:15,shards:9999},9999),null);
+});
+
+test('summon odds and pity stay isolated between premium and limited banners',()=>{
+  const economy=load('hero-economy.js','HeroEconomy');
+  for(const odds of Object.values(economy.rates))
+    assert.equal(Object.values(odds).reduce((total,value)=>total+value,0),100);
+  assert.equal(economy.roll('prem',.019),'UR');
+  assert.equal(economy.roll('prem',.021),'SSR');
+  assert.equal(economy.roll('prem',.155),'SSR');
+  assert.equal(economy.roll('prem',.16),'SR');
+  assert.equal(economy.roll('norm',.03),'SSR');
+  assert.equal(economy.roll('prem',.99,{legendary:9}),'SSR');
+  assert.equal(economy.roll('prem',.99,{mythic:59,legendary:9,limited:79}),'UR');
+  assert.equal(economy.roll('lim',.99,{limited:79,mythic:59,legendary:9}),'LIM');
+  assert.equal(economy.roll('lim',.002),'LIM');
+  assert.equal(economy.advance('prem','UR',{limited:77,mythic:59}).limited,77);
+  assert.equal(economy.advance('lim','LIM',{mythic:53,limited:79}).mythic,53);
+  assert.equal(economy.active(economy.event.start-1),false);
+  assert.equal(economy.active(economy.event.start),true);
+  assert.equal(economy.active(economy.event.end),false);
 });
 
 test('the core platform holds both formations and their lunge points',()=>{
@@ -130,7 +164,7 @@ test('each portrait moves separate regions without folding or crushing the mesh'
   const {rig,motion}=vm.runInNewContext(
     read('portrait-rig.js')+'\n'+read('profile-motion.js')+'\n({rig:PortraitRig,motion:ProfileMotion})');
   assert.equal(motion.fps,60);
-  assert.equal(Object.keys(rig.profiles).length,21);
+  assert.equal(Object.keys(rig.profiles).length,22);
   const {uv,triangles}=rig;
   const area=(data,a,b,c)=>(data[b]-data[a])*(data[c+1]-data[a+1])-(data[b+1]-data[a+1])*(data[c]-data[a]);
   for(const id of Object.keys(rig.profiles)){
@@ -197,10 +231,10 @@ test('every playable hero has two authored cues and six action atlases',()=>{
   const read=file=>readFileSync(join(__dirname,'..',file),'utf8');
   const {data,motion}=vm.runInNewContext(read('hero-movement.js')+'\n({data:HERO_MOVEMENT_DATA,motion:HeroMovement})');
   const heroIds=[...read('index.html').matchAll(/\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:/g)].map(m=>m[1]);
-  assert.equal(heroIds.length,21);
+  assert.equal(heroIds.length,22);
   assert.deepEqual(heroIds.toSorted(),Object.keys(data).sort());
-  assert.equal(new Set(Object.values(data).map(([,a])=>JSON.stringify(a[7]))).size,21);
-  assert.equal(new Set(Object.values(data).map(([, ,a])=>JSON.stringify(a[7]))).size,21);
+  assert.equal(new Set(Object.values(data).map(([,a])=>JSON.stringify(a[7]))).size,heroIds.length);
+  assert.equal(new Set(Object.values(data).map(([, ,a])=>JSON.stringify(a[7]))).size,heroIds.length);
   for(const id of heroIds){
     const {attack,ult}=motion.get(id);
     assert(attack.motif!==ult.motif);

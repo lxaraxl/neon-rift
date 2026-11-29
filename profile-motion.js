@@ -22,6 +22,7 @@ const ProfileMotion = (() => {
     silas:  [4.1,.004,.020, [.063,-.033,.20], [-.044,-.042,-.23], ['blade',.23,.66,'#9aeaff']],
     sol:    [5.4,.008,.013, [-.040,-.045,-.16], [.049,-.035,.21], ['sun',.23,.20,'#ffe19a']],
     tesla:  [4.3,.005,.015, [-.028,-.041,-.20], [.033,-.034,.18], ['gears',.22,.55,'#9cecff']],
+    veira:  [5.6,.009,.015, [.042,-.057,.21], [-.035,-.018,-.20], ['petals',.26,.12,'#ffbadf']],
     volta:  [3.8,.007,.018, [.038,-.041,.21], [-.036,-.020,-.19], ['rail',.80,.20,'#8dfbff']],
     zhar:   [3.4,.004,.024, [-.062,-.020,-.24], [.048,-.032,.19], ['fists',.34,.30,'#ffae70']],
   };
@@ -53,6 +54,7 @@ const ProfileMotion = (() => {
     silas:  [0,-.12,-.39,-.24,.98,.85,.30,-.15,0],
     sol:    [0,.26,.53,.67,.98,.93,.67,.25,0],
     tesla:  [0,-.23,.60,.89,.34,.71,.31,-.09,0],
+    veira:  [0,-.10,.24,.72,1,.75,.37,.09,0],
     volta:  [0,-.21,-.37,.26,.91,.72,.23,-.08,0],
     zhar:   [0,.19,.94,-.45,.74,.18,-.39,.04,0],
   };
@@ -282,12 +284,13 @@ const ProfileMotion = (() => {
           g.stroke();
         }
         break;
+      case 'petals':
       case 'feathers':
         for(let i=0;i<8;i++){
           const q=(phase+i*.125)%1,side=i%2?1:-1;
           const sx=side*(.20+q*1.38),sy=.97*q-.65;
           g.globalAlpha=Math.sin(q*Math.PI)*(.35+.5*pulse);
-          g.beginPath();g.ellipse(sx,sy,.06,.19,side*(.4+q),0,TAU);g.fill();
+          g.beginPath();g.ellipse(sx,sy,kind==='petals'?.095:.06,kind==='petals'?.062:.19,side*(.4+q),0,TAU);g.fill();
         }
         break;
       case 'scan':
@@ -354,7 +357,7 @@ const ProfileMotion = (() => {
   }
 
   function mount(fx,id,getImage){
-    const g=fx.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const g=fx.getContext('2d');
     const reel=reelFor(id),effect=rigs[id][5],binding=PortraitRig.bind(id);
     const start=performance.now();
     const baked=new Array(reel.length);
@@ -367,12 +370,13 @@ const ProfileMotion = (() => {
     function loop(now){
       if(!fx.isConnected){resize.disconnect();return}
       requestAnimationFrame(loop);
+      if(!fx.closest('.portrait-full')&&document.querySelector('.portrait-full'))return;
       const im=getImage();
       if(!im.width||!im.height)return;
       const dpr=Math.min(2,devicePixelRatio||1);
       const W=Math.round(width*dpr),H=Math.round(height*dpr);
       if(!W||!H)return;
-      const reduced=motion.matches;
+      const reduced=settingsMotionOff();
       const elapsed=Math.max(0,now-start);
       const i=reduced?0:Math.floor(elapsed*FPS/1000)%reel.length;
       const resized=fx.width!==W||fx.height!==H;

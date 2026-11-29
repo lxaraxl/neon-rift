@@ -34,11 +34,12 @@ GROUPS = {
     'power': ('ult', 'stun', 'victory', 'die'),
 }
 # Signs are screen directions in the artwork, before mirroring.
-FRONT_LEFT = {'cipher', 'raven'}
+FRONT_LEFT = {'cipher', 'raven', 'veira'}
 BACK_LEFT = {'bastion', 'cipher', 'grom', 'kairos', 'lyra', 'mila', 'nyx', 'pixel', 'scrap', 'tesla', 'zhar'}
 # Most hats, halos and weapon tips extend above the anatomical top of the head.
 HEAD = {'astra':.31, 'glitch':.31, 'pyro':.36, 'sol':.29, 'mila':.32, 'kairos':.27,
-        'raven':.27, 'rain':.31, 'phoenix':.30, 'volta':.29, 'lyra':.27, 'murr':.28}
+        'raven':.27, 'rain':.31, 'phoenix':.30, 'volta':.29, 'lyra':.27, 'murr':.28,
+        'veira':.22}
 HIPS = {'astra':.72, 'glitch':.69, 'kairos':.68, 'raven':.68, 'pyro':.72,
         'silas':.65, 'scrap':.66, 'mila':.64, 'pixel':.66, 'nyx':.69}
 Y, X = np.mgrid[:HEIGHT, :WIDTH].astype(np.float32)
@@ -499,7 +500,22 @@ def safe_sprite_gain(rgba, dx, dy):
     return min(1,.51/max(.01,length))
 
 
-def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, safe=False, soles=None, prop=None):
+def wing_motion(hero, action, q):
+    if hero!='veira':
+        return None
+    if action=='ult':
+        fold=impulse(q,0,.41,.64)
+        spread=impulse(q,.41,.65,1)
+        echo=impulse(q,.57,.81,1)
+        return .32*fold-.54*spread+.17*echo, -.36*fold+.54*spread-.23*echo
+    if action in ('attack','block','hit'):
+        left=impulse(q,.05,.43,.94)
+        right=impulse(q,.09,.54,.99)
+        return .19*left,-.21*right
+    return .16*(math.sin(q*math.tau)-0),-.18*(math.sin(q*math.tau-.55)+math.sin(.55))
+
+
+def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, safe=False, soles=None, prop=None, wings=None):
     dx=np.einsum('i,ijk->jk',offsets[:,0],weights,optimize=False)
     dy=np.einsum('i,ijk->jk',offsets[:,1],weights,optimize=False)
     for (px,py),mask,angle in zip(pivots,masks,rotations):
@@ -509,6 +525,16 @@ def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, sa
         ax,ay=X-px,Y-py
         dx += (c*ax-s*ay)*mask
         dy += (s*ax+c*ay)*mask
+    if wings:
+        for side,angle in zip((-1,1),wings):
+            x=WIDTH*.5+side*BODY*.085
+            y=FOOT-BODY*.62
+            ax,ay=X-x,Y-y
+            outer=np.clip((side*ax-BODY*.015)/(BODY*.16),0,1)
+            mask=outer*np.exp(-((ay+BODY*.015)/(BODY*.20))**4)
+            c,s=math.cos(angle)-1,math.sin(angle)
+            dx += (c*ax-s*ay)*mask
+            dy += (s*ax+c*ay)*mask
     if safe:
         gain=safe_sprite_gain(rgba,dx,dy)
         dx*=gain;dy*=gain
@@ -561,7 +587,7 @@ def build(job):
                 q=i/(FRAMES-1 if action in ('attack','ult','die') else FRAMES)
                 offsets,rotations=pose(action,q,style,direction,shape,hero)
                 locomotion=action in ('walk','run')
-                frame=render(rgba,gait_weights if locomotion else weights,offsets,pivots,masks,rotations,ease(q) if action=='die' else 0,direction,shape=='hero' and action in ('idle','attack','ult'))
+                frame=render(rgba,gait_weights if locomotion else weights,offsets,pivots,masks,rotations,ease(q) if action=='die' else 0,direction,shape=='hero' and action in ('idle','attack','ult'),wings=wing_motion(hero,action,q))
                 if locomotion and far_leg:
                     rear=7 if direction>0 else 13
                     dx,dy=offsets[rear]
@@ -643,7 +669,7 @@ def build_actions(job):
                 if blend<1:
                     frame=Image.blend(neutral,frame,blend)
             else:
-                frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True,soles,prop)
+                frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True,soles,prop,wing_motion(hero,action,phase))
             atlas.paste(frame,(i%COLS*WIDTH,(row*3+i//COLS)*HEIGHT))
     atlas.save(ACTION_OUTPUT/f'{hero}-{view}.webp',quality=83,method=3,alpha_quality=85)
 
@@ -659,7 +685,7 @@ def build_showcase(job):
     atlas=Image.new('RGBA',(6*w,4*h))
     for i in range(FRAMES):
         offsets,rotations=pose('idle',i/FRAMES,style,direction,shape,hero)
-        frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True)
+        frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True,wings=wing_motion(hero,'idle',i/FRAMES))
         atlas.paste(frame.resize((w,h),Image.Resampling.LANCZOS),(i%6*w,i//6*h))
     atlas.save(SHOWCASE_OUTPUT/f'{hero}.webp',quality=81,method=4,alpha_quality=86)
 
@@ -765,7 +791,7 @@ def build_stride(job):
                 for j in (7,13):offsets[j]=[0,0]
                 frame=Image.new('RGBA',(WIDTH,HEIGHT))
                 posed_leg(frame,far,points,*contact[1],body_shift,direction,True)
-                frame.alpha_composite(render(upper,weights,offsets,pivots,masks,turns,0,direction))
+                frame.alpha_composite(render(upper,weights,offsets,pivots,masks,turns,0,direction,wings=wing_motion(hero,action,q)))
                 posed_leg(frame,near,points,*contact[0],body_shift,direction)
             else:
                 # In the diagonal views the source has two visible boots.
@@ -774,7 +800,7 @@ def build_stride(job):
                     depth=-1 if view.startswith('back') else 1
                     offsets[base+3]=[step*BODY*direction*.34, (lift*.47+depth*step*.14)*BODY]
                     offsets[base+4]=[step*BODY*direction*.52,(lift+depth*step*.22)*BODY]
-                frame=render(rgba,weights,offsets,pivots,masks,turns,0,direction)
+                frame=render(rgba,weights,offsets,pivots,masks,turns,0,direction,wings=wing_motion(hero,action,q))
             atlas.paste(frame,(i%COLS*WIDTH,(row*3+i//COLS)*HEIGHT))
     atlas.save(STRIDE_OUTPUT/f'{hero}-{view}.webp',quality=83,method=3,alpha_quality=88)
 

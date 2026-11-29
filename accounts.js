@@ -204,6 +204,22 @@ const NeonAccounts = (() => {
     throw new Error('Не удалось создать клан.');
   }
 
+  async function chatRequest(action,channel,body){
+    if(active?.kind!=='cloud'||!client)throw new Error('Для чата войдите в облачный аккаунт.');
+    const params=action==='send'?{channel,text_body:body}:{channel};
+    const {data,error}=await client.rpc('neon_chat_'+action,params);
+    if(error){
+      const messages={CHAT_AUTH_REQUIRED:'Завершите настройку облачного профиля.',
+        CHAT_CLAN_REQUIRED:'Вступите в клан, чтобы читать его чат.',
+        CHAT_LENGTH:'Сообщение должно содержать от 1 до 280 символов.',
+        CHAT_RATE_LIMIT:'Подождите несколько секунд перед следующим сообщением.'};
+      throw new Error(messages[error.message]||'Чат временно недоступен.');
+    }
+    return data;
+  }
+  const readChat=channel=>chatRequest('list',channel);
+  const sendChat=(channel,body)=>chatRequest('send',channel,body);
+
   async function signOut(){
     if(active?.kind==='cloud'){
       clearTimeout(timer);
@@ -248,6 +264,6 @@ const NeonAccounts = (() => {
   }
   window.addEventListener('online',()=>{if(queued)sync()});
   return {accents, configured,nickname,validNick,normalizeLogin,deviceSignUp,deviceSignIn,oauth,
-    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,joinClan,beginClan,finishClan,
+    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,joinClan,beginClan,finishClan,readChat,sendChat,
     get active(){return active},get restoreSave(){return restoreSave}};
 })();
