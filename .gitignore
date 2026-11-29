@@ -1,0 +1,6 @@
+/video_input/*
+!/video_input/.gitkeep
+/.video_analysis/
+/.venv-video/
+__pycache__/
+*.py[cod]
