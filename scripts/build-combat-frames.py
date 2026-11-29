@@ -14,11 +14,14 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 MOTIONS = json.loads((ROOT / 'hero-movement.js').read_text().split('const HERO_MOVEMENT_DATA = ',1)[1].split(';',1)[0])
+STANCES = json.loads((ROOT / 'hero-movement.js').read_text().split('const HERO_STANCES = ',1)[1].split(';',1)[0])
+COMPANIONS = json.loads((ROOT / 'companion-motion.js').read_text().split('const COMPANION_MOTION_DATA = ',1)[1].split(';',1)[0])
 SOURCES = ROOT / 'art/miniatures'
 OUTPUT = ROOT / 'art/combat'
 STRIDE_OUTPUT = ROOT / 'art/stride'
 SHOWCASE_OUTPUT = ROOT / 'art/showcase'
 ACTION_OUTPUT = ROOT / 'art/actions'
+COMPANION_OUTPUT = ROOT / 'art/companions'
 SHOWCASE_SIZE = (112, 119)
 HERO_SIZE = (192, 204, 150, 175)
 CREATURE_SIZE = (144, 153, 111, 131)
@@ -268,6 +271,45 @@ def hero_controls(direction,x,y,head,hx,hy,rot,ox,oy,other_rot,trail,press):
     return np.array(offsets,dtype=np.float32)*BODY,rotation
 
 
+def attack_stance(hero, action, phase, view, direction):
+    load, catch, normal_step, skill_step = STANCES[hero]
+    release = MOTIONS[hero][1 if action == 'attack' else 2][1]
+    step = normal_step if action == 'attack' else skill_step
+    plant = release - .05
+    lift = plant * .31
+    push = min(.82, release + .20)
+    if phase < plant:
+        swing = min(1, max(0, (phase - lift) / (plant - lift)))
+        extension = ease(swing)
+    else:
+        swing = min(1, max(0, (phase - push) / (.97 - push)))
+        extension = 1 - ease(swing)
+    clearance = -math.sin(swing * math.pi) * step * .37
+    preparation = impulse(phase, 0, release * .38, release)
+    landing = impulse(phase, lift, release + .045, 1)
+    crouch = load * preparation + catch * landing
+    shift = -load * .31 * preparation + (step * .23 + catch * .32) * landing
+    profile = view in ('left', 'right')
+    depth = 0 if profile else -.53 if view.startswith('back') else .37
+    toe = (direction * step * extension * (1 if profile else .62),
+           clearance + step * extension * depth)
+    return shift, crouch, toe
+
+
+def weight_transfer(offsets, direction, shift, crouch, toe):
+    offsets[:3, 0] += BODY * shift * direction * np.array([.34, .62, 1])
+    offsets[:3, 1] += BODY * crouch * np.array([.52, .69, 1])
+    front = 1 if direction > 0 else 0
+    for j in (0, 1):
+        arm = 3 + 6*j
+        foot = np.asarray(toe if j == front else (0, 0))
+        offsets[arm:arm+3] += BODY * np.array([shift * .55 * direction, crouch * .66])
+        offsets[arm+3] += BODY * (np.array([shift * direction + direction * crouch * .58,
+                                          crouch * .47]) + foot * .56)
+        offsets[arm+4] = BODY * foot
+        offsets[arm+5] += BODY * np.array([shift * .63 * direction, crouch * .70])
+
+
 def pose(action,q,style,direction,shape,hero=None):
     if hero in MOTIONS and action in ('idle','attack','ult'):
         return hero_pose(action,q,direction,hero)
@@ -457,7 +499,7 @@ def safe_sprite_gain(rgba, dx, dy):
     return min(1,.51/max(.01,length))
 
 
-def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, safe=False):
+def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, safe=False, soles=None, prop=None):
     dx=np.einsum('i,ijk->jk',offsets[:,0],weights,optimize=False)
     dy=np.einsum('i,ijk->jk',offsets[:,1],weights,optimize=False)
     for (px,py),mask,angle in zip(pivots,masks,rotations):
@@ -470,6 +512,12 @@ def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, sa
     if safe:
         gain=safe_sprite_gain(rgba,dx,dy)
         dx*=gain;dy*=gain
+    if soles is not None:
+        # Lower boot pixels follow one ankle as a unit through contact.
+        left, right = soles
+        strength = np.clip((Y - (FOOT - .086 * BODY)) / (.059 * BODY), 0, 1)
+        dx = dx * (1 - strength*(left+right)) + strength * (left * offsets[7, 0] + right * offsets[13, 0])
+        dy = dy * (1 - strength*(left+right)) + strength * (left * offsets[7, 1] + right * offsets[13, 1])
     tx,ty=X+dx,Y+dy
     if fall:
         # The stagger turns into a grounded diagonal collapse.
@@ -482,7 +530,20 @@ def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, sa
     RASTERIZE(rgba,tx,ty,image,WIDTH,HEIGHT)
     image[:,:,:3]*=255/np.maximum(image[:,:,3:4],1)
     image[[0,-1],:]=0;image[:,[0,-1]]=0
-    return Image.fromarray(np.clip(np.rint(image),0,255).astype(np.uint8))
+    result = Image.fromarray(np.clip(np.rint(image),0,255).astype(np.uint8))
+    if prop:
+        weapon, joint, opacity = prop
+        sx,sy=joint
+        ix,iy=round(sx),round(sy)
+        angle=rotations[1 if direction>0 else 0]*.88
+        c,s=math.cos(angle),math.sin(angle)
+        nx,ny=sx+dx[iy,ix],sy+dy[iy,ix]
+        blade=weapon.transform((WIDTH,HEIGHT),Image.Transform.AFFINE,
+                              (c,s,sx-c*nx-s*ny,-s,c,sy+s*nx-c*ny),Image.Resampling.BICUBIC)
+        if opacity<1:
+            blade.putalpha(blade.getchannel('A').point(lambda alpha:round(alpha*opacity)))
+        result.alpha_composite(blade)
+    return result
 
 
 def build(job):
@@ -514,15 +575,75 @@ def build(job):
         atlas.save(OUTPUT/f'{hero}-{view}-{group}.webp',quality=82,method=3,alpha_quality=78)
 
 
+def silas_blade(rgba,view):
+    bounds=(.278,.692,.012,.986),(.261,.691,.009,.986),(.685,.687,.990,.987),(.745,.690,.987,.989),(.541,.703,.987,.984)
+    spec=dict(zip(('front','front-alt','back','back-alt','right'),bounds))
+    ys,xs=np.nonzero(rgba[:,:,3]>18)
+    left,top=xs.min(),ys.min()
+    width,height=xs.max()+1-left,ys.max()+1-top
+    if view=='left':
+        right_path=SOURCES/'silas-right.webp'
+        right,*_=setup(right_path,'silas','right',1)
+        _,blade,(px,py)=silas_blade(right,'right')
+        sx,sy=left+.47*width,top+.71*height
+        mirrored=blade.transform((WIDTH,HEIGHT),Image.Transform.AFFINE,
+                                 (-1,0,px+sx,0,1,py-sy),Image.Resampling.BICUBIC)
+        return rgba,mirrored,(sx,sy)
+    hx,hy,tx,ty=spec[view]
+    sx,sy=left+hx*width,top+hy*height
+    vx,vy=(tx-hx)*width,(ty-hy)*height
+    length=math.hypot(vx,vy)
+    ux,uy=vx/length,vy/length
+    along=(X-sx)*ux+(Y-sy)*uy
+    across=np.abs((Y-sy)*ux-(X-sx)*uy)
+    spread=BODY*np.interp(along/length,[0,.17,.37,.69,1],[.028,.052,.075,.059,.013]).astype(np.float32)
+    mask=np.clip((spread-across+1.5)/2.5,0,1)
+    mask*=np.clip((along-BODY*.01)/(BODY*.021),0,1)
+    mask=mask.astype(np.float32)
+    source=rgba.copy()
+    source[:,:,:3]*=255/np.maximum(source[:,:,3:4],1)
+    return rgba*(1-mask[:,:,None]),layer_with_mask(source,mask),(sx,sy)
+
+
 def build_actions(job):
     path,hero,view,style,shape=job
-    direction=-1 if view=='left' or view.startswith('front') and hero in FRONT_LEFT or view.startswith('back') and hero in BACK_LEFT else 1
+    front_left=hero in FRONT_LEFT or hero=='silas'
+    back_left=hero in BACK_LEFT or hero=='volta' and view=='back-alt'
+    direction=-1 if view=='left' or view.startswith('front') and front_left or view.startswith('back') and back_left else 1
     rgba,weights,_,pivots,masks,_=setup(path,hero,view,direction)
+    neutral = render(rgba,weights,np.zeros((15,2),np.float32),pivots,masks,(0,0),0,direction)
+    if hero=='silas':
+        rgba,weapon,wrist=silas_blade(rgba,view)
+    profile = view in ('left', 'right')
+    if profile:
+        upper, near, far, *points = side_legs(rgba, hero, direction)
+    centers=(WIDTH*.5-BODY*.102,WIDTH*.5+BODY*.102)
+    soles=tuple(np.clip((BODY*.108-np.abs(X-center))/(BODY*.038),0,1) for center in centers)
     atlas=Image.new('RGBA',(COLS*WIDTH,6*HEIGHT))
     for row,action in enumerate(('attack','ult')):
         for i in range(FRAMES):
-            offsets,rotations=pose(action,i/(FRAMES-1),style,direction,shape,hero)
-            frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True)
+            phase = i / (FRAMES - 1)
+            offsets,rotations=pose(action,phase,style,direction,shape,hero)
+            shift,crouch,toe=attack_stance(hero,action,phase,view,direction)
+            weight_transfer(offsets,direction,shift,crouch,toe)
+            prop=None
+            if hero=='silas':
+                opacity=min(ease(phase/.18),ease((1-phase)/.18)) if view=='left' else 1
+                prop=weapon,wrist,opacity
+            if profile and STANCES[hero][2+row]:
+                # Use two knees and separate ankle paths when the artwork
+                # overlaps the feet in profile. The far ankle stays pinned.
+                offsets[7]=offsets[13]=(0, 0)
+                body_shift=(crouch+.013)*BODY
+                frame=Image.new('RGBA',(WIDTH,HEIGHT))
+                posed_leg(frame,far,points,-.031,0,body_shift,direction,True)
+                frame.alpha_composite(render(upper,weights,offsets,pivots,masks,rotations,0,direction,True,prop=prop))
+                posed_leg(frame,near,points,toe[0]*direction,toe[1],body_shift,direction)
+                blend=min(ease(phase/.09),ease((1-phase)/.09))
+                if blend<1:
+                    frame=Image.blend(neutral,frame,blend)
+            else:
+                frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True,soles,prop)
             atlas.paste(frame,(i%COLS*WIDTH,(row*3+i//COLS)*HEIGHT))
     atlas.save(ACTION_OUTPUT/f'{hero}-{view}.webp',quality=83,method=3,alpha_quality=85)
 
@@ -541,6 +662,76 @@ def build_showcase(job):
         frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True)
         atlas.paste(frame.resize((w,h),Image.Resampling.LANCZOS),(i%6*w,i//6*h))
     atlas.save(SHOWCASE_OUTPUT/f'{hero}.webp',quality=81,method=4,alpha_quality=86)
+
+
+def build_companion(pet):
+    global WIDTH, HEIGHT, BODY, FOOT, Y, X
+    WIDTH, HEIGHT, BODY, FOOT = CREATURE_SIZE
+    Y, X = np.mgrid[:HEIGHT, :WIDTH].astype(np.float32)
+    art = Image.open(ROOT/'art'/f'sprite_{pet}.webp').convert('RGBA')
+    art = art.crop(art.getchannel('A').getbbox())
+    art.thumbnail((128, BODY), Image.Resampling.LANCZOS)
+    x, y = (WIDTH-art.width)//2, FOOT-art.height
+    canvas = Image.new('RGBA', (WIDTH, HEIGHT))
+    canvas.paste(art, (x,y))
+    rgba = np.asarray(canvas,dtype=np.float32)
+    rgba[:,:,:3] *= rgba[:,:,3:4] / 255
+    data = COMPANIONS[pet]
+    release = data['cast'][1]
+    airborne = data['hover'][0] > 0
+    ground = np.clip((FOOT - Y) / (BODY * .16), 0, 1)
+    paw_position = {'shadowfox':(.39,.93), 'scorp':(.77,.89), 'golem':(.32,.95)}.get(pet)
+    if paw_position:
+        px,py=paw_position
+        paw=np.exp(-((X-x-px*art.width)/(.105*art.width))**2-
+                   ((Y-y-py*art.height)/(.10*art.height))**2)
+    phase_grids = []
+    for cx,cy,jx,jy,rx,ry,angle,beats,delay,wind,fire in data['parts']:
+        ax=np.asarray(X-(x+jx*art.width),dtype=np.float32)
+        ay=np.asarray(Y-(y+jy*art.height),dtype=np.float32)
+        radius=((X-x-cx*art.width)/(rx*art.width))**2+((Y-y-cy*art.height)/(ry*art.height))**2
+        mask = np.exp(-radius*.88)
+        if not airborne:
+            mask *= ground
+        phase_grids.append((ax*mask,ay*mask,angle,beats,delay,wind,fire))
+    atlas=Image.new('RGBA',(COLS*WIDTH,6*HEIGHT))
+    for row in (0,1):
+        for i in range(FRAMES):
+            q=i/(FRAMES-row)
+            wave = math.sin(q*math.tau)
+            ready = impulse(q,0,release*.69,release) if row else 0
+            action = impulse(q,release*.65,release,1) if row else 0
+            after = impulse(q,release,min(.87,release+.18),1) if row else 0
+            lean = (.014*wave if not row else -.025*ready+.046*action-.012*after)
+            spread = ((.045 if pet=='slimeking' else .014) * wave if not row
+                      else -(.10 if pet=='slimeking' else .024)*ready+.032*action)
+            belly = (FOOT-Y)/BODY
+            dx=(X-WIDTH*.5)*spread+belly*BODY*lean
+            dy=(.020*wave if not row else .075*ready-.042*action+.018*after)*BODY*belly
+            for ax,ay,angle,beats,delay,wind,fire in phase_grids:
+                if row:
+                    lag=delay*.12
+                    trailing=impulse(q,release+lag,min(.94,release+.21+lag),1)
+                    turn=wind*ready+fire*action-.31*fire*trailing
+                else:
+                    turn=angle*(math.sin((q*beats-delay)*math.tau)-math.sin(-delay*math.tau))
+                c,s=math.cos(turn)-1,math.sin(turn)
+                dx+=c*ax-s*ay
+                dy+=s*ax+c*ay
+            if not airborne:
+                dx*=ground;dy*=ground
+            if paw_position:
+                lift=impulse(q,.14,.31,.49) if not row else impulse(q,.12,release*.72,release)
+                dy-=BODY*.038*paw*lift
+                dx+=(px-.5)*BODY*.077*paw*lift
+            gain=safe_sprite_gain(rgba,dx,dy)
+            frame=np.zeros_like(rgba)
+            RASTERIZE(rgba,X+gain*dx,Y+gain*dy,frame,WIDTH,HEIGHT)
+            frame[:,:,:3]*=255/np.maximum(frame[:,:,3:4],1)
+            frame[[0,-1],:]=0;frame[:,[0,-1]]=0
+            atlas.paste(Image.fromarray(np.clip(np.rint(frame),0,255).astype(np.uint8)),
+                        (i%COLS*WIDTH,(row*3+i//COLS)*HEIGHT))
+    atlas.save(COMPANION_OUTPUT/f'{pet}.webp',quality=86,method=4,alpha_quality=92)
 
 
 def build_stride(job):
@@ -609,11 +800,12 @@ def main():
     parser.add_argument('--turns-only',action='store_true',help='Build the compact turn previews from rest frames')
     parser.add_argument('--showcase',action='store_true',help='Build the 24-frame collection and profile miniature loops')
     parser.add_argument('--actions',action='store_true',help='Bake the individual attacks and skills for heroes')
+    parser.add_argument('--companions',action='store_true',help='Bake unique companion idle and skill clips')
     parser.add_argument('--stride',action='store_true',help='Build the articulated walking and running loops')
     parser.add_argument('--group',action='append',choices=GROUPS,help='Only rebake this clip group')
     parser.add_argument('--jobs',type=int,default=4)
     args=parser.parse_args()
-    hero_only=sum((args.showcase,args.stride,args.actions))
+    hero_only=sum((args.showcase,args.stride,args.actions,args.companions))
     if hero_only>1 or hero_only and (args.creatures_only or args.turns_only or args.group):
         parser.error('Choose one hero-only build. Use --hero to filter it.')
     if args.heroes_only and args.creatures_only:parser.error('Choose heroes or creatures')
@@ -646,12 +838,18 @@ def main():
     if args.stride:
         jobs=[job for job in jobs if job[4]=='hero']
         STRIDE_OUTPUT.mkdir(exist_ok=True)
+    if args.companions:
+        COMPANION_OUTPUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         library=Path(tmp)/'rasterizer.so'
         subprocess.run(['c++','-O3','-std=c++17','-shared','-fPIC',
                         str(Path(__file__).with_name('skin-rasterizer.cpp')),
                         '-o',str(library)],check=True)
         with ProcessPoolExecutor(args.jobs,initializer=load_rasterizer,initargs=(library,)) as pool:
+            if args.companions:
+                list(pool.map(build_companion,COMPANIONS))
+                print(f'{len(COMPANIONS)} companion clips baked')
+                return
             if args.actions:
                 for i,_ in enumerate(pool.map(build_actions,jobs),1):
                     if i==len(jobs) or i%12==0: print(f'{i}/{len(jobs)} hero actions baked',flush=True)

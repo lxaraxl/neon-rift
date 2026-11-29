@@ -898,7 +898,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .clan-boss-controls .btn{flex:1;min-height:43px}.clan-boss-controls .btn:disabled{opacity:.5}.clan-boss-controls p{color:#e8d2f8}
 .clan-chain-complete{display:grid;justify-items:center;gap:6px;padding:20px}.clan-chain-complete>.ico,.clan-chain-complete>span{width:52px;height:52px}
 .clan-invitation input{flex:1;min-width:0;padding:6px;border:1px solid #824f93;border-radius:6px;background:#fff4dc;color:#3c2255}
-</style></head><body><div id="app"></div><script src="miniatures.js?v=raven3"></script><script src="battle-layout.js?v=arena2"></script><script src="hero-movement.js?v=1"></script><script src="hero-effects.js?v=1"></script><script src="combat-animation.js?v=motion2"></script><script src="account-config.js"></script><script src="accounts.js?v=clan-bosses"></script><script src="clan-bosses.js?v=1"></script><script src="hero-rank.js?v=1"></script><script src="hero-showcase.js?v=motion1"></script><script src="portrait-rig.js?v=volume2"></script><script src="profile-motion.js?v=volume2"></script><script src="title-chase.js?v=avenue"></script><script src="camp-patrol.js?v=motion2"></script><script>
+</style></head><body><div id="app"></div><script src="miniatures.js?v=raven3"></script><script src="battle-layout.js?v=arena2"></script><script src="hero-movement.js?v=stance"></script><script src="hero-effects.js?v=1"></script><script src="companion-motion.js?v=1"></script><script src="combat-animation.js?v=stance-pets"></script><script src="account-config.js"></script><script src="accounts.js?v=clan-bosses"></script><script src="clan-bosses.js?v=1"></script><script src="hero-rank.js?v=1"></script><script src="hero-showcase.js?v=motion1"></script><script src="portrait-rig.js?v=volume2"></script><script src="profile-motion.js?v=volume2"></script><script src="title-chase.js?v=avenue"></script><script src="camp-patrol.js?v=motion2"></script><script>
 // ===== ICONS: hand-made game icons (SVG), no emoji =====
 const ICON=(()=>{
   const G=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -2299,7 +2299,7 @@ const HMAP=Object.fromEntries(HEROES.map(h=>[h.id,h]));
 
 // Sprites (companions)
 const SPRITES=[
- {id:'whale',name:'Неоновый Кит',rar:'UR',shape:'whale',c1:'#2a6aff',c2:'#9ff3ff',role:'Лечение',sk:{t:'heal',m:.9},desc:'Восстанавливает HP всем союзникам.',bonus:'Ядро ≥ врага: +щит 10%'},
+ {id:'whale',name:'Неоновый Кит',rar:'UR',shape:'whale',c1:'#2a6aff',c2:'#9ff3ff',role:'Лечение',sk:{t:'heal',m:.9},desc:'Восстанавливает HP всем союзникам.',bonus:'Ядро ≥ врага: лечение +30%'},
  {id:'catdrone',name:'Кото-Дрон',rar:'SSR',shape:'cat',c1:'#f4f0ff',c2:'#ff4a8a',eye:'#3ad1ff',role:'Оглушение',sk:{t:'multi',m:.55,hits:5,st:'stun',ch:.2},desc:'5 лазерных ударов по случайным врагам, шанс оглушить.',bonus:'Ядро ≥ врага: +1 удар'},
  {id:'shadowfox',name:'Тень-Лис',rar:'SSR',shape:'fox',c1:'#3a2a5a',c2:'#ff4a8a',role:'Проклятие',sk:{t:'aoe',m:.7,st:'burn',ch:.9},desc:'Проклятие на всех врагов: урон каждый ход.',bonus:'Ядро ≥ врага: проклятие сильнее'},
  {id:'mercury',name:'Ртутный Дракон',rar:'UR',shape:'dragon',c1:'#c0c8e0',c2:'#ff3d6a',role:'Хрупкость',sk:{t:'aoe',m:1.1,st:'fragile',ch:.7},desc:'Ртутное дыхание по всем врагам, делает их хрупкими.',bonus:'Ядро ≥ врага: +30% урона'},
@@ -2690,7 +2690,7 @@ const Battle=(()=>{
       if(!sp)continue;
       sp.height=Math.min(W,H*.6)*.104*(ART_FILES.sprite[sp.d.id]||1);
       const {x,y}=ground.companion(side,sp.height,occupied);
-      sp.x=x;sp.y=y;
+      sp.x=x;sp.y=y;sp.side=side;
       occupied.push({x,y,height:sp.height,halfWidth:sp.height*.59});
     }
   }
@@ -2826,8 +2826,8 @@ const Battle=(()=>{
     if(v)float(groundX(t),groundY(t)-unitH(t)*.8,(r.crit?'Крит ':'')+(r.dt==='tru'?'Чистый ':'')+'-'+fmt(v),r.crit?'#ff3b3b':(label||(r.dt==='mag'?'#c9a2ff':r.dt==='tru'?'#fff6a0':'#ffd0a0')),r.crit?1.45:r.dt==='tru'?1.25:1.05);totalDmg+=src.side==='a'?v:0;
     if(r.adv===1)float(groundX(t),groundY(t)-unitH(t)*1.15,'▲','#7aff9a',.7);
     const critical=Boolean(v&&r.crit);
-    burst(groundX(t),groundY(t)-unitH(t)*.5,v?(ELEM[src.el]?.c||'#fff'):'#a6e1ff',critical?18:8);
-    if(!headless){critical?SFX.crit():SFX.hit();if(critical){shake=9*DPR;nova(groundX(t),groundY(t)-unitH(t)*.5,'#ffe27a',80,380);sparkle(groundX(t),groundY(t)-unitH(t)*.5,'#fff1a8',6,1,20)}}
+    if(!src.companion)burst(groundX(t),groundY(t)-unitH(t)*.5,v?(ELEM[src.el]?.c||'#fff'):'#a6e1ff',critical?18:8);
+    if(!headless){critical?SFX.crit():SFX.hit();if(critical&&!src.companion){shake=9*DPR;nova(groundX(t),groundY(t)-unitH(t)*.5,'#ffe27a',80,380);sparkle(groundX(t),groundY(t)-unitH(t)*.5,'#fff1a8',6,1,20)}}
     if(src.side==='a'&&buffsA&&buffsA.leech){heal(src,r.v*.15*buffsA.leech,true)}
     if(t.side==='a'&&buffsA&&buffsA.thorns&&!src.dead&&src!==t){src.hp-=Math.round(r.v*.2);if(src.hp<=0)kill(src)}
     if(t.hp<=0)kill(t);
@@ -2928,15 +2928,95 @@ const Battle=(()=>{
       case 'strip':{const ts=alive(E);ts.forEach(t=>{t.s.shield=0;t.s.atkUp=0;damage(u,t,calc(u,t,ult.m));if(ult.weak)applyStatus(t,'weak',1,u)});await wait(350);break}
     }
   }
+  function companionImpact(motion,target,rate){
+    if(headless||fxMode===2)return;
+    const at=heroPoint(target);
+    fx.push({k:'companionImpact',...at,h:unitH(target),accent:motion.accent,
+      color:motion.color,t0:now(),dur:430/rate});
+  }
   async function spriteAct(side){
-    const sp=sprites[side];if(!sp)return;const team=alive(side);if(!team.length||!alive(foe(side)).length)return;
-    const other=sprites[foe(side)];const coreWin=!other||sp.core>=other.core;
-    const avgAtk=units.filter(u=>u.side===side).reduce((a,u)=>a+u.st.atk,0)/Math.max(1,units.filter(u=>u.side===side).length);
-    const fake={side,el:sp.el||'light',st:{atk:avgAtk*(.55+sp.star*.12),crit:.1,def:0},dmg:0,s:{},maxhp:avgAtk*8,x:sp.x,y:sp.y,height:sp.height,cls:'mage',hid:null};
-    const sk=Object.assign({},sp.d.sk);
-    if(coreWin){if(sk.t==='multi')sk.extra=1;if(sk.t==='heal')sk.m*=1.3;if(sk.t==='aoe')sk.m*=1.3;if(sk.t==='shield')sk.m*=1.3;if(sk.t==='strip')sk.weak=1;if(sk.t==='row')sk.ch=(sk.ch||0)+.2;if(sk.t==='buff')sk.m+=.2}
-    if(!headless){sp.pulse=now();const el=document.createElement('div');el.className='sp-cast '+side;el.innerHTML=`<b>${sp.d.name}</b><small>${sp.d.role}${coreWin?' · Ядро ▲':''}</small>`;ov.appendChild(el);setTimeout(()=>el.remove(),1000/speed)}
-    await wait(450);await ultimate(fake,sk,true);sp.dmg=(sp.dmg||0)+fake.dmg;
+    const sp=sprites[side], enemy=foe(side);
+    if(!sp||!alive(side).length||!alive(enemy).length)return;
+    const other=sprites[enemy],coreWin=!other||sp.core>=other.core;
+    const roster=units.filter(u=>u.side===side);
+    const avgAtk=roster.reduce((total,u)=>total+u.st.atk,0)/roster.length;
+    const source={side,el:sp.el||'light',st:{atk:avgAtk*(.55+sp.star*.12),crit:.1,def:0},
+      dmg:0,s:{},maxhp:avgAtk*8,cls:'mage',companion:true};
+    const sk={...sp.d.sk};
+    if(coreWin){
+      if(['heal','aoe','shield'].includes(sk.t))sk.m*=1.3;
+      if(sk.t==='multi')sk.extra=1;
+      if(sk.t==='strip')sk.weak=1;
+      if(sk.t==='row')sk.ch=(sk.ch||0)+.2;
+      if(sk.t==='buff')sk.m+=.2;
+    }
+    const motion=CompanionMotion.get(sp.d.id);
+    const cue={start:now(),rate:speed};
+    const hits=sk.t==='multi'?sk.hits+(sk.extra||0):1;
+    const repeat=190, flight=128;
+    const release=motion.duration*motion.release;
+    const extra=(hits-1)*repeat;
+    const duration=motion.duration+extra;
+    const support=['heal','shield','buff'].includes(sk.t);
+    let banner;
+    if(!headless){
+      sp.cast={...cue,duration,release,extra,repeat};
+      sp.aimTarget=support?lowest(side):nearestOpponent(sp);
+      banner=document.createElement('div');
+      banner.className='sp-cast '+side;
+      banner.innerHTML=`<b>${sp.d.name}</b><small>${sp.d.role}${coreWin?' · Ядро ▲':''}</small>`;
+      ov.appendChild(banner);
+    }
+    try{
+      if(sk.t==='multi'){
+        for(let i=0;i<hits;i++){
+          await waitCue(cue,release+i*repeat);
+          const candidates=alive(enemy);
+          if(!candidates.length)break;
+          const target=pick(candidates);
+          sp.aimTarget=target;
+          if(!headless){
+            const angle=battleDirection(sp,target).angle;
+            fx.push({k:'proj',x0:sp.x+Math.cos(angle)*sp.height*.18,
+              y0:sp.y-sp.height*(.56+CompanionMotion.height(motion,0,motion.release)),
+              target,t0:now(),dur:flight/cue.rate,color:motion.color,kind:'rail'});
+          }
+          await waitCue(cue,release+i*repeat+flight);
+          damage(source,target,calc(source,target,sk.m));
+          applyStatus(target,sk.st,sk.ch||0,source);
+          companionImpact(motion,target,cue.rate);
+        }
+      }else{
+        await waitCue(cue,release);
+        let targets=alive(support?side:enemy);
+        if(sk.t==='row'&&targets.some(t=>t.row==='b'))targets=targets.filter(t=>t.row==='b');
+        if(sk.t==='heal'&&!headless)SFX.heal();
+        for(const target of targets){
+          if(sk.t==='heal'){
+            heal(target,source.st.atk*sk.m);
+            if(sk.cleanse)Object.assign(target.s,{burn:null,stun:0,fragile:0,weak:0});
+          }else if(sk.t==='shield'){
+            const value=Math.round(source.maxhp*.22*sk.m);
+            grantShield(target,value);
+            float(groundX(target),groundY(target)-unitH(target),'Щит +'+fmt(value),'#9fd8ff',.8);
+          }else if(sk.t==='buff'){
+            target.s.atkUp=2;
+            target.energy=Math.min(100,target.energy+Math.round(sk.m*100));
+            float(groundX(target),groundY(target)-unitH(target),'АТК ▲','#ff9a3a',.8);
+          }else{
+            if(sk.t==='strip'){target.s.shield=0;target.s.atkUp=0}
+            damage(source,target,calc(source,target,sk.m));
+            applyStatus(target,sk.weak?'weak':sk.st,sk.weak?1:sk.ch||0,source);
+          }
+          companionImpact(motion,target,cue.rate);
+        }
+      }
+      await waitCue(cue,duration);
+    }finally{
+      banner?.remove();
+      sp.cast=null;sp.aimTarget=null;sp.idleStart=now();
+      sp.dmg=(sp.dmg||0)+source.dmg;
+    }
   }
   async function clanStrike(u){
     const targets=alive(foe(u.side)).sort((a,b)=>
@@ -2976,7 +3056,7 @@ const Battle=(()=>{
     const d=battleDirection(u,target);
     const distance=Math.hypot(d.dx,d.dy)||1;
     const travel=motion.approach&&target!==u?
-      Math.max(0,distance-(uw(u)+uw(target))*.46):0;
+      Math.max(0,distance-(uw(u)+uw(target))*.46-unitH(u)*motion.step*.78):0;
     const to=floorPoint(u.x+d.dx/distance*travel,u.y+d.dy/distance*travel,u);
     const moved=Math.hypot(to.x-u.x,to.y-u.y);
     const approach=moved>unitH(u)*.12?clamp(moved/unitH(u)*(165+motion.approach*240)/HeroMovement.get(u.hid).gait,150,485):0;
@@ -3202,27 +3282,32 @@ const Battle=(()=>{
       if(bgCanvas.amb)LOC.ambient(bgCanvas.amb,locSt,W,H,t,g);
       else SCENE.drawAmbient(g,SCENE.ambient(amb,W,H,[bgCanvas.pal.n1,bgCanvas.pal.n2],17),W,H,t);
     }
-    // companions
-    ['a','e'].forEach(side=>{
-      const sp=sprites[side];
-      if(!sp)return;
-      const img=ART.get('s:'+sp.d.id,()=>ART.sprite(sp.d));
-      const sw=sp.height;
-      const anchor=sp.y;
-      const {dx,angle}=battleDirection({x:sp.x,y:sp.y,side});
-      const progress=(t-(sp.pulse??-Infinity))/(820/speed);
-      const action=progress<1?'ult':'idle';
-      g.save();g.translate(sp.x,anchor);
-      g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(0,0,sw*.32,sw*.07,0,0,7);g.fill();
-      g.globalAlpha=1;g.save();
+    for(const sp of Object.values(sprites)){
+      if(!sp)continue;
+      const motion=CompanionMotion.get(sp.d.id);
+      const sw=sp.height,cast=sp.cast;
+      const age=t-(sp.idleStart??0);
+      const clock=cast?Math.max(0,(t-cast.start)*cast.rate):0;
+      let phase=null;
+      if(cast){
+        const repeat=clock-cast.release;
+        const hold=repeat>0&&repeat<cast.extra;
+        phase=hold?motion.release+.10*Math.sin((repeat%cast.repeat)/cast.repeat*Math.PI)**2
+          :clamp((clock-(repeat>0?cast.extra:0))/motion.duration,0,1);
+      }
+      const height=CompanionMotion.height(motion,age,phase);
+      const {dx}=battleDirection(sp,sp.aimTarget||nearestOpponent(sp));
+      g.save();g.translate(sp.x,sp.y);
+      g.globalAlpha=.37-height*.75;g.fillStyle='#08031a';
+      g.beginPath();g.ellipse(0,0,sw*(.32-height*.36),sw*(.073-height*.12),0,0,7);g.fill();
+      g.globalAlpha=1;g.translate(0,-height*sw);
       if(dx<0)g.scale(-1,1);
-      if(!CombatAnimation.draw(g,'companion-'+sp.d.id,'front',action,t,progress,sw)){
+      if(!CombatAnimation.draw(g,'companion-'+sp.d.id,'front',cast?'ult':'idle',age,phase??0,sw)){
+        const img=ART.get('s:'+sp.d.id,()=>ART.sprite(sp.d));
         if(img.width>1)g.drawImage(img,-sw/2,-sw,sw,sw);
       }
       g.restore();
-      CombatAnimation.effect(g,action,t,progress,sw,sp.d.c1,angle,'sup');
-      g.restore();
-    });
+    }
     // units
     units.slice().sort((a,b)=>a.renderY-b.renderY).forEach(u=>{
       const w=uw(u),h=unitH(u),X=u.renderX,Y=u.renderY;
@@ -3319,6 +3404,7 @@ const Battle=(()=>{
     fx=fx.filter(f=>{const p=(t-f.t0)/f.dur;if(p>=1||f.owner?.dead)return false;
       if(fxMode===2&&f.k!=='proj'&&f.k!=='bossMark')return true;
       if(f.k==='heroAccent')HeroEffects.draw(g,f,p,DPR);
+      if(f.k==='companionImpact')CompanionMotion.effect(g,f,p,light?1:fxMode);
       if(f.k==='proj'){
         const orb=f.kind==='orb',rail=f.kind==='rail',arc=f.arc??(orb?23*DPR:0);
         const tail=Math.max(0,p-(rail?.5:.25));
@@ -3440,7 +3526,7 @@ const Battle=(()=>{
       turns.push(...units.filter(u=>u.clanBoss).map(u=>u.art.decode?.().catch(()=>{})));
       const ready=faces.filter(Boolean).map(({id,view})=>CombatAnimation.preload(id,view,HeroMovement.get(id)?['rest','actions']:['rest']));
       for(const sp of Object.values(sprites)){
-        if(sp)CombatAnimation.preload('companion-'+sp.d.id,'front',['rest','power']);
+        if(sp)ready.push(CombatAnimation.preload('companion-'+sp.d.id,'front',['companions']));
       }
       await Promise.race([Promise.all(turns),new Promise(resolve=>setTimeout(resolve,1400))]);
       const start=now();

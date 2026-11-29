@@ -9,20 +9,22 @@ const CombatAnimation = (() => {
     clash: ['attack', 'block', 'hit'],
     power: ['ult', 'stun', 'victory', 'die'],
     actions: ['attack','ult'],
+    companions: ['idle','ult'],
   };
   const periods = {idle:2400, walk:850, run:520, fly:1200, stun:840, victory:1080};
-  const clips = new Map(Object.entries(groups).filter(([group])=>group!=='actions').flatMap(([group,list]) =>
+  const clips = new Map(Object.entries(groups).filter(([group])=>group!=='actions'&&group!=='companions').flatMap(([group,list]) =>
     list.map((action,index)=>[action,{group,index,period:periods[action]}])
   ));
   const newerSheets = new Set(['cipher','grom','lyra','pixel','rain','raven','tesla','zhar']);
-  const frontLeft = new Set(['cipher','raven']);
-  // Volta's rear three-quarter artwork is only slightly rotated. Use her explicit
-  // profiles sooner so the railgun reads as pointing across the field.
-  const sideThreshold={volta:.70};
+  const frontLeft = new Set(['cipher','raven','silas']);
+  // Volta has a paired rear view with the cannon on the near side. The exact
+  // profile is reserved for targets on the same ground row.
+  const sideThreshold={volta:1.95};
   const backLeft = new Set(['bastion','cipher','grom','kairos','lyra','mila','nyx','pixel','scrap','tesla','zhar']);
   const atlas = Object.fromEntries(Object.keys(groups).map(name=>[name,new Map()]));
-  const atlasBudget = {rest:15e6,motion:14.5e6,clash:14e6,power:8e6,actions:15e6};
+  const atlasBudget = {rest:15e6,motion:14.5e6,clash:14e6,power:8e6,actions:15e6,companions:3e6};
   const authored={attack:{group:'actions',index:0},ult:{group:'actions',index:1}};
+  const petClips={idle:{group:'companions',index:0},ult:{group:'companions',index:1}};
   const stills=new Map(),turns=new Map(),tints=new Map();
   const turnViews=['front','front-alt','back','back-alt','left','right'];
   const pending=[],deferred=new Map();
@@ -104,12 +106,13 @@ const CombatAnimation = (() => {
     if(horizontal>vertical*sideways){
       return {view:sign<0?'left':'right',flip:false,sign};
     }
-    const original = (down ? frontLeft : backLeft).has(hero) ? -1 : 1;
     const sameSide=previous?.view.startsWith(face);
     const isNew=newerSheets.has(hero);
     const wasDiagonal=sameSide&&(previous.view.endsWith('-alt')===isNew);
     const diagonal=horizontal>vertical*(wasDiagonal?.10:.15);
     const alternate=isNew===diagonal;
+    const artworkLeft=(down?frontLeft:backLeft).has(hero)||hero==='volta'&&!down&&alternate;
+    const original=artworkLeft?-1:1;
     const previousAlt=previous?.view.endsWith('-alt');
     const flip=horizontal<=vertical*.065&&sameSide&&previousAlt===alternate
       ?previous.flip:horizontal>vertical*.065&&original!==sign;
@@ -124,9 +127,11 @@ const CombatAnimation = (() => {
     const stride=dims===heroSize&&name==='motion'&&!legacy;
     const weight=dims.width*dims.height*frameCount*(stride?2:groups[name].length);
     const revised=name==='motion'||hero==='bastion';
-    const source=name==='actions'?`art/actions/${hero}-${view}.webp`:stride?`art/stride/${hero}-${view}.webp`:
+    const source=name==='companions'?`art/companions/${hero.slice(10)}.webp?v=1`:
+      name==='actions'?`art/actions/${hero}-${view}.webp`:stride?`art/stride/${hero}-${view}.webp`:
       `art/combat/${hero}-${view}-${name}.webp?v=${revised?'stride2':'hd1'}`;
-    const tagged=dims===heroSize&&(stride||name==='rest'||name==='actions')?source.replace(/\?.*$/,'')+'?v=hero-movement':source;
+    const tagged=name==='actions'?source+'?v=planted-feet':
+      dims===heroSize&&(stride||name==='rest')?source.replace(/\?.*$/,'')+'?v=hero-movement':source;
     return load(atlas[name],tagged,atlasBudget[name],weight);
   }
   function warmTurn(hero){
@@ -151,10 +156,14 @@ const CombatAnimation = (() => {
   }
   function frameIndex(action,time,progress,hero){
     const clip = clips.get(action==='tap'?'attack':action) || clips.get('idle');
-    const period=action==='idle'&&typeof HeroMovement!=='undefined'?HeroMovement.get(hero)?.idle??clip.period:clip.period;
+    let period=clip.period;
+    if(action==='idle'){
+      if(hero?.startsWith('companion-')&&typeof CompanionMotion!=='undefined')period=CompanionMotion.get(hero.slice(10)).period;
+      else if(typeof HeroMovement!=='undefined')period=HeroMovement.get(hero)?.idle??period;
+    }
     const phase = period ? ((time%period)+period)%period/period
       : Math.max(0,Math.min(1,progress||0));
-    return Math.min(frameCount-1,Math.floor(phase*frameCount));
+    return period?Math.min(frameCount-1,Math.floor(phase*frameCount)):Math.round(phase*(frameCount-1));
   }
   function strideTime(distance,height,action){
     const running=action==='run';
@@ -181,7 +190,8 @@ const CombatAnimation = (() => {
   function draw(g,hero,view,action,time,progress,height,tint,blend=1){
     if(blend<.22){action='idle';time=0}
     const key=action==='tap'?'attack':action;
-    const clip=(size(hero)===heroSize?authored[key]:null)||clips.get(key)||clips.get('idle');
+    const primary=hero.startsWith('companion-')?petClips[key]:size(hero)===heroSize?authored[key]:null;
+    const clip=primary||clips.get(key)||clips.get('idle');
     const image = group(hero,view,clip.group,action==='fly').image;
     if(image){
       const {width:cellWidth,height:cellHeight,body,foot}=size(hero);

@@ -109,12 +109,36 @@ const HERO_MOVEMENT_DATA = {
     [870,0.52,0.39,0,"volcano","#ff9b62",[-0.085,0.07,-0.063,-0.168,-0.043,0.55,0.08,-0.116,-0.37],[0.132,-0.071,0.072,0.205,-0.199,-0.67,-0.103,-0.108,0.44]]
   ]
 };
+// Knee load, knee catch, step length in body heights for the attack and skill.
+const HERO_STANCES = {
+  "astra":[0.014,0.009,0,0],
+  "bastion":[0.058,0.055,0.13,0],
+  "cipher":[0.031,0.024,0,0],
+  "glitch":[0.012,0.010,0,0],
+  "grom":[0.054,0.076,0.17,0],
+  "kairos":[0.042,0.038,0.16,0.20],
+  "lyra":[0.025,0.020,0,0],
+  "mila":[0.041,0.027,0,0],
+  "murr":[0.046,0.041,0,0],
+  "nyx":[0.045,0.032,0.17,0.21],
+  "phoenix":[0.022,0.019,0,0],
+  "pixel":[0.031,0.037,0,0],
+  "pyro":[0.039,0.029,0,0],
+  "rain":[0.027,0.023,0,0],
+  "raven":[0.028,0.025,0,0],
+  "scrap":[0.068,0.056,0.14,0],
+  "silas":[0.062,0.068,0.19,0.13],
+  "sol":[0.021,0.015,0,0],
+  "tesla":[0.039,0.029,0,0],
+  "volta":[0.054,0.049,0,0],
+  "zhar":[0.056,0.062,0.18,0.23]
+};
 const HeroMovement = (() => {
   const actions=Object.fromEntries(Object.entries(HERO_MOVEMENT_DATA).map(([id,[idle,attack,ult]])=>[
-    id,{idle:idle[0],gait:idle[6],attack:cue(attack),ult:cue(ult)}
+    id,{idle:idle[0],gait:idle[6],attack:cue(attack,HERO_STANCES[id][2]),ult:cue(ult,HERO_STANCES[id][3])}
   ]));
-  function cue([duration,release,approach,flight,motif,color,,contact]){
-    return {duration,release,approach,flight,motif,color,
+  function cue([duration,release,approach,flight,motif,color,,contact],step){
+    return {duration,release,approach,flight,motif,color,step,
       originX:.18+contact[3]*.35,originY:contact[4]*.6};
   }
   const clamp=v=>Math.max(0,Math.min(1,v));

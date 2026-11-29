@@ -12,6 +12,7 @@
 - `art/combat/` содержит спрайтовые листы. Для пересборки используйте `python scripts/build-combat-frames.py --jobs 4` с Pillow, NumPy и компилятором C++17. Исходные изображения лежат в `art/miniatures/` и `art/big/`.
 - `art/showcase/` содержит 24 кадра для миниатюры каждого героя в коллекции и профиле. Для пересборки используйте `python scripts/build-combat-frames.py --showcase --jobs 4`.
 - `art/stride/` содержит ходьбу и бег по 24 кадра на ракурс. Для пересборки используйте `python scripts/build-combat-frames.py --stride --jobs 8`. Для проверки отдельного героя добавьте `--hero silas`.
+- `companion-motion.js` задаёт отдельные позы, высоту полёта и момент срабатывания навыка для каждого питомца. Для пересборки двух клипов по 24 кадра в `art/companions/` используйте `python scripts/build-combat-frames.py --companions --jobs 3`.
 
 Команда `node scripts/check-visuals.test.cjs` проверяет звёздные ранги, ракурсы, границы платформ, кадры во время загрузки, наличие всех именных клипов и допустимую деформацию портретов.
 

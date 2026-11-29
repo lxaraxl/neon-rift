@@ -153,10 +153,14 @@ test('each portrait moves separate regions without folding or crushing the mesh'
   }
 });
 
-test('Volta uses a readable profile on her left-flank diagonal and mirrors a target switch',()=>{
+test('Volta holds a rear diagonal on either flank and uses profile along the same row',()=>{
   const animation=load('combat-animation.js','CombatAnimation');
-  assert.equal(animation.facing('volta',93,-106).view,'right');
-  assert.equal(animation.facing('volta',-93,106).view,'left');
+  assert.equal(animation.facing('volta',93,-106).view,'back');
+  assert.equal(animation.facing('volta',-93,106).view,'front');
+  assert.equal(animation.facing('volta',190,-106).view,'back');
+  assert.equal(animation.facing('volta',-190,-106).view,'back');
+  assert.equal(animation.facing('volta',-100,-15).view,'left');
+  assert.equal(animation.facing('volta',4,-106).view,'back-alt');
   const left=animation.facing('volta',-32,-125);
   const right=animation.facing('volta',48,-110,left);
   assert.equal(left.sign,-1);
