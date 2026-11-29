@@ -1,0 +1,9 @@
+# Only the playable site and game assets belong in the Pages build.
+exclude:
+  - AGENTS.md
+  - README.md
+  - scripts
+  - supabase
+  - video_input
+  - .video_analysis
+  - .venv-video

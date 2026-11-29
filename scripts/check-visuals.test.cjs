@@ -230,7 +230,7 @@ test('a clan challenge unlocks raid on that stage and repeat submission cannot h
 test('every playable hero has two authored cues and six action atlases',()=>{
   const read=file=>readFileSync(join(__dirname,'..',file),'utf8');
   const {data,motion}=vm.runInNewContext(read('hero-movement.js')+'\n({data:HERO_MOVEMENT_DATA,motion:HeroMovement})');
-  const heroIds=[...read('index.html').matchAll(/\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:/g)].map(m=>m[1]);
+  const heroIds=[...read('game.js').matchAll(/\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:/g)].map(m=>m[1]);
   assert.equal(heroIds.length,22);
   assert.deepEqual(heroIds.toSorted(),Object.keys(data).sort());
   assert.equal(new Set(Object.values(data).map(([,a])=>JSON.stringify(a[7]))).size,heroIds.length);

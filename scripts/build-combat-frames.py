@@ -835,8 +835,8 @@ def main():
     if hero_only>1 or hero_only and (args.creatures_only or args.turns_only or args.group):
         parser.error('Choose one hero-only build. Use --hero to filter it.')
     if args.heroes_only and args.creatures_only:parser.error('Choose heroes or creatures')
-    html=(ROOT/'index.html').read_text()
-    classes=dict(re.findall(r"\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:'([^']+)'",html))
+    game=(ROOT/'game.js').read_text()
+    classes=dict(re.findall(r"\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',el:'[^']+',cls:'([^']+)'",game))
     jobs=[]
     if not args.creatures_only:
         for path in sorted(SOURCES.glob('*.webp')):
@@ -847,7 +847,7 @@ def main():
         mobs = {'bat':'war','golem':'tank','ghost':'mage','slime':'tank','bot':'arch'}
         for mon,style in mobs.items():
             jobs.append((ROOT/'art'/f'enemy_{mon}.webp',f'mob-{mon}','front',style,mon))
-        companions = dict(re.findall(r"\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',shape:'([^']+)'",html))
+        companions = dict(re.findall(r"\{id:'([a-z]+)',name:'[^']+',rar:'[^']+',shape:'([^']+)'",game))
         for pet,shape in companions.items():
             jobs.append((ROOT/'art'/f'sprite_{pet}.webp',f'companion-{pet}','front','sup',shape))
     assert jobs, 'No matching miniature files'

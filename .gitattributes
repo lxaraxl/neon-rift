@@ -1,0 +1,2 @@
+# Preserve exact upstream bytes for the browser's integrity check.
+third-party/supabase-2.89.0.js -text -whitespace

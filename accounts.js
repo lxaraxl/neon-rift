@@ -7,7 +7,26 @@ const NeonAccounts = (() => {
   const encoder=new TextEncoder();
   let active=null,client=null,opening=null,restoreSave=null,revision=null;
   let queued=null,timer=0,sending=false,conflict=false;
-  const configured=Boolean(config.url&&config.publishableKey);
+  let sdkPromise=null;
+  function projectOrigin(value){
+    try{
+      const url=new URL(value);
+      if(url.protocol==='https:'&&/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)&&
+        !url.username&&!url.password&&!url.port&&url.pathname==='/'&&!url.search&&!url.hash)return url.origin;
+    }catch{}
+    return null;
+  }
+  function isPublishableKey(value){
+    if(typeof value!=='string')return false;
+    if(/^sb_publishable_[A-Za-z0-9_-]+$/.test(value))return true;
+    const parts=value.split('.');
+    if(parts.length!==3||!parts.every(part=>/^[A-Za-z0-9_-]+$/.test(part)))return false;
+    try{
+      return JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon';
+    }catch{return false}
+  }
+  const origin=projectOrigin(config.url);
+  const configured=Boolean(origin&&isPublishableKey(config.publishableKey));
 
   const nickname=value=>String(value||'').normalize('NFC').trim().replace(/ +/g,' ');
   const validNick=value=>/^[\p{L}\p{N}][\p{L}\p{N}_ -]{1,18}[\p{L}\p{N}]$/u.test(value);
@@ -87,11 +106,23 @@ const NeonAccounts = (() => {
 
   async function cloud(){
     if(!configured)return null;
-    if(!client){
-      const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.89.0?bundle');
-      client=createClient(config.url,config.publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    }
-    return client;
+    if(client)return client;
+    if(!sdkPromise)sdkPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='third-party/supabase-2.89.0.js';
+      script.integrity='sha384-sddcMIX7Ar6auuLM3TihDPYO6uOeMYsjtmZKfi8V83eeqdFWdnpAtk90odEwbXjh';
+      script.onload=()=>{
+        const sdk=window.supabase;
+        if(typeof sdk?.createClient==='function')resolve(sdk);
+        else reject(new Error('Модуль облачного входа недоступен.'));
+      };
+      script.onerror=()=>{script.remove();reject(new Error('Модуль облачного входа недоступен.'))};
+      document.head.appendChild(script);
+    }).catch(error=>{sdkPromise=null;throw error});
+    const sdk=await sdkPromise;
+    return client??=sdk.createClient(origin,config.publishableKey,{
+      auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+    });
   }
 
   async function restore(){
