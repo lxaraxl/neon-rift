@@ -29,7 +29,8 @@ function openRiftSettings(){
     <label class="setting-row">Скорость боя <select data-option="speed">${[1,2,3].map(i=>`<option value="${i}" ${S.speed===i?'selected':''}>×${i}</option>`).join('')}</select></label></section>
     <section class="service-card"><h2>${ICON.svg('gift','ri')} Промокод</h2>
       <form class="rift-code"><input name="code" aria-label="Промокод" maxlength="24" placeholder="Код награды" autocomplete="off" required>
-      <button class="btn gold" type="submit">Активировать</button></form><p class="setting-feedback" role="status"></p></section>`;
+      <button class="btn gold" type="submit">Активировать</button></form><p class="setting-feedback" role="status"></p>
+      <button class="btn sm gray account-promo-mail" type="button" hidden>Открыть награды аккаунта</button></section>`;
   const volume=$('#rift-volume',body),output=$('output',body);
   output.textContent=volume.value+'%';
   volume.oninput=()=>output.textContent=volume.value+'%';
@@ -40,11 +41,28 @@ function openRiftSettings(){
     save();
   });
   body.querySelectorAll('[data-option]').forEach(select=>select.onchange=()=>{S[select.dataset.option]=+select.value;save()});
-  $('.rift-code',body).onsubmit=event=>{
+  $('.account-promo-mail',body).onclick=openAccountMail;
+  $('.rift-code',body).onsubmit=async event=>{
     event.preventDefault();
-    const code=new FormData(event.currentTarget).get('code').trim().toUpperCase();
+    const form=event.currentTarget;
+    const button=$('button',form);
+    if(button.disabled)return;
+    const code=new FormData(form).get('code').trim().toUpperCase();
     const status=$('.setting-feedback',body);
-    if(code!=='ALOE-KRYLO'||!HeroEconomy.active()){status.textContent='Код недействителен или срок закончился.';return}
+    if(code!=='ALOE-KRYLO'){
+      if(!/^[A-Z0-9][A-Z0-9-]{3,23}$/.test(code)){status.textContent='Проверьте код. Допустимы латинские буквы, цифры и дефис.';return}
+      button.disabled=true;
+      status.textContent='Проверяем код…';
+      try{
+        await NeonAccounts.redeemPromo(code);
+        form.reset();
+        status.textContent='Промокод активирован. Награда ждёт в почте.';
+        $('.account-promo-mail',body).hidden=false;
+      }catch(error){status.textContent=error.message}
+      finally{button.disabled=false}
+      return;
+    }
+    if(!HeroEconomy.active()){status.textContent='Код недействителен или срок закончился.';return}
     if(S.redeemedRiftWing){status.textContent='Награда за этот код уже получена.';return}
     S.redeemedRiftWing=true;
     status.textContent='Код активирован.';
@@ -97,7 +115,7 @@ function openRiftMail(){
       return;
     }
     body.innerHTML=`<nav class="service-tabs" aria-label="Папки почты"><button data-inbox aria-pressed="${!archive}">Входящие <b>${riftMailCount()}</b></button>
-      <button data-archive aria-pressed="${archive}">Архив</button></nav>
+      <button data-archive aria-pressed="${archive}">Архив</button><button data-account-mail>От администрации</button></nav>
       ${messages.map(mail=>`<button class="mail-message service-card" data-mail="${mail.id}">
         <i>${ICON.svg(riftMailStatus(mail.id).claimed?'check':'gift')}</i><span><b>${mail.title}</b><small>${mail.from}</small></span>
         <span class="mail-state">${riftMailStatus(mail.id).claimed?'Получено':'Есть награда'}</span></button>`).join('')||'<p class="service-empty">Писем пока нет</p>'}`;
@@ -107,9 +125,81 @@ function openRiftMail(){
     $('.claim-all',foot).onclick=()=>claim(pending);
     $('[data-inbox]',body).onclick=()=>{archive=false;render()};
     $('[data-archive]',body).onclick=()=>{archive=true;render()};
+    $('[data-account-mail]',body).onclick=openAccountMail;
     body.querySelectorAll('[data-mail]').forEach(button=>button.onclick=()=>{selected=button.dataset.mail;state(selected).read=true;save();render()});
   }
   render();
+}
+
+function openAccountMail(){
+  const {root,body,foot}=riftService('Награды аккаунта','rift-mail account-mail');
+  if(NeonAccounts.active?.kind!=='cloud'||!NeonAccounts.active.nickname){
+    body.innerHTML='<div class="service-card"><h2>Нужен облачный аккаунт</h2><p>Войдите через Google или Apple, чтобы получать награды и использовать промокоды.</p></div>';
+    return;
+  }
+  const date=new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short'});
+  body.innerHTML='<div class="account-mail-head"><p class="setting-feedback" role="status"></p><button type="button" class="btn gray sm">Обновить</button></div><div class="account-mail-list"></div>';
+  const refresh=$('.account-mail-head button',body),status=$('[role=status]',body),list=$('.account-mail-list',body);
+  let messages=[],busy=false,loaded=false;
+
+  function render(){
+    list.innerHTML=messages.map((mail,index)=>`<article class="service-card account-mail-card">
+      <small>${date.format(new Date(mail.created_at))} · ${mail.claimed_at?'Получено':'Есть награда'}</small>
+      <h2>${safeText(mail.message)}</h2><div class="service-inset">${rwIcons(mail.items)}</div>
+      ${mail.claimed_at?'':`<button class="btn gold sm" type="button" data-reward-letter="${index}">Забрать</button>`}
+      </article>`).join('')||(loaded?'<p class="service-empty">Писем пока нет</p>':'');
+    const pending=messages.filter(mail=>!mail.claimed_at);
+    foot.hidden=!pending.length;
+    foot.innerHTML=claimDock(pending.length);
+    $('.claim-all',foot).onclick=()=>claim(pending);
+    list.querySelectorAll('[data-reward-letter]').forEach(button=>{
+      button.onclick=()=>claim([messages[Number(button.dataset.rewardLetter)]]);
+    });
+  }
+
+  function setBusy(value){
+    busy=value;
+    refresh.disabled=value;
+    list.querySelectorAll('button').forEach(button=>button.disabled=value);
+    const all=$('.claim-all',foot);
+    if(all)all.disabled=value;
+  }
+
+  async function load(){
+    if(busy)return;
+    setBusy(true);
+    status.textContent='Загружаем награды…';
+    try{
+      messages=await NeonAccounts.rewardInbox();
+      loaded=true;
+      status.textContent='';
+      if(root.isConnected)render();
+    }catch(error){status.textContent=error.message}
+    finally{setBusy(false)}
+  }
+
+  async function claim(pending){
+    if(busy||!pending.length)return;
+    setBusy(true);
+    status.textContent='Зачисляем награду…';
+    let reload=false;
+    try{
+      const lines=await NeonAccounts.claimRewards(pending.map(mail=>mail.id),()=>JSON.stringify(S),credits=>grant(credits));
+      for(const mail of pending)mail.claimed_at=new Date().toISOString();
+      status.textContent='Награда зачислена.';
+      renderTop();
+      if(root.isConnected){render();showRewards(lines,'Награда получена')}
+    }catch(error){
+      status.textContent=error.message;
+      reload=error.reason==='MAIL_ALREADY_CLAIMED';
+    }finally{
+      setBusy(false);
+      if(reload&&root.isConnected)void load();
+    }
+  }
+
+  refresh.onclick=load;
+  void load();
 }
 
 function riftRelayOffers(){

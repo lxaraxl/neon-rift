@@ -6,7 +6,7 @@ const NeonAccounts = (() => {
   const accents=['violet','cyan','amber'];
   const encoder=new TextEncoder();
   let active=null,client=null,opening=null,restoreSave=null,revision=null;
-  let queued=null,timer=0,sending=false,conflict=false;
+  let queued=null,timer=0,sending=null,claiming=false,conflict=false;
   let sdkPromise=null;
   function projectOrigin(value){
     try{
@@ -125,7 +125,7 @@ const NeonAccounts = (() => {
     });
   }
 
-  async function restore(){
+  async function restore({progress=true}={}){
     try{
       if(configured){
         try{
@@ -136,11 +136,11 @@ const NeonAccounts = (() => {
             active={kind:'cloud',id,nickname:'',avatar:'',accent:accents[0]};
             const [profile,save]=await Promise.all([
               remote.from('neon_profiles').select('nickname,avatar,accent').eq('id',id).maybeSingle(),
-              remote.from('neon_progress').select('data,revision').eq('id',id).maybeSingle(),
+              progress?remote.from('neon_progress').select('data,revision').eq('id',id).maybeSingle():null,
             ]);
             if(profile.error)throw profile.error;
             if(profile.data)Object.assign(active,profile.data);
-            if(!save.error){
+            if(save&&!save.error){
               revision=save.data?.revision??0;
               restoreSave=save.data?JSON.stringify(save.data.data):null;
               const pending=localStorage.getItem(syncKey());
@@ -261,25 +261,70 @@ const NeonAccounts = (() => {
     localStorage.removeItem(sessionKey);
   }
 
+  const rewardErrors={
+    ADMIN_REQUIRED:'У аккаунта нет прав администратора.',
+    PROFILE_REQUIRED:'Войдите через облачный аккаунт и выберите ник в игре.',
+    INVALID_SEARCH:'Введите от 2 до 36 символов.',
+    INVALID_REWARD:'Проверьте вид и количество ресурсов.',
+    INVALID_NOTE:'Укажите причину выдачи от 3 до 180 символов.',
+    PLAYER_NOT_FOUND:'Профиль игрока больше недоступен.',
+    REQUEST_MISMATCH:'Запрос уже использован для другой выдачи. Откройте форму заново.',
+    INVALID_PROMO:'Используйте 4–24 латинские буквы, цифры или дефис. Выберите свободное имя.',
+    INVALID_PROMO_LIMIT:'Проверьте лимит и дату окончания. Срок должен быть в пределах года.',
+    PROMO_EXISTS:'Такой промокод уже существует.',
+    PROMO_UNAVAILABLE:'Промокод недействителен, отключён или закончился его лимит.',
+    PROMO_REDEEMED:'Вы уже активировали этот промокод.',
+    PROMO_RATE:'Слишком много попыток. Повторите через минуту.',
+    MAIL_ALREADY_CLAIMED:'Награда уже получена или письмо недоступно.',
+  };
+
+  async function rewardRequest(name,payload){
+    if(active?.kind!=='cloud'||!active.nickname||!client)throw new Error(rewardErrors.PROFILE_REQUIRED);
+    const {data,error}=await client.rpc('neon_'+name,payload);
+    const reason=error?.message||data?.error;
+    if(reason){
+      const message=error?.code==='PGRST202'?'Модуль наград ещё не подключён на сервере.':
+        rewardErrors[reason]||(error?.code==='40001'?'Обновите игру, чтобы загрузить последнюю облачную копию.':'Связь с сервером недоступна. Повторите попытку.');
+      throw Object.assign(new Error(message),{code:error?.code,reason});
+    }
+    return data;
+  }
+
+  const admin={
+    identity:()=>rewardRequest('admin_identity'),
+    players:search_term=>rewardRequest('admin_players',{search_term}),
+    grant:(request_id,player_id,reward,note)=>rewardRequest('admin_grant',{request_id,player_id,reward,note}),
+    createPromo:(promo,reward,uses,ends)=>rewardRequest('admin_create_promo',{promo,reward,uses,ends}),
+    togglePromo:(promo,active)=>rewardRequest('admin_toggle_promo',{promo,active}),
+    promos:()=>rewardRequest('admin_promos'),
+    audit:before_id=>rewardRequest('admin_audit',{before_id}),
+  };
+  const rewardInbox=()=>rewardRequest('reward_inbox');
+  const redeemPromo=promo=>rewardRequest('redeem_promo',{promo});
+
+  function scheduleSync(){
+    clearTimeout(timer);
+    if(queued&&!conflict&&!claiming)timer=setTimeout(sync,800);
+  }
+
   function syncLater(raw){
     if(active?.kind!=='cloud'||!active.nickname||revision===null||conflict)return;
     queued=raw;
     try{localStorage.setItem(syncKey(),String(revision))}catch{}
-    clearTimeout(timer);
-    timer=setTimeout(sync,800);
+    scheduleSync();
   }
-  async function sync(){
-    if(!queued||sending||conflict)return;
-    const raw=queued;
-    queued=null;sending=true;
+
+  function saveConflict(raw){
+    conflict=true;
+    try{localStorage.setItem(gameKey()+'_conflict',queued||raw)}catch{}
+    window.dispatchEvent(new Event('neon-save-conflict'));
+  }
+
+  async function sendProgress(raw){
     try{
       const {data,error}=await client.rpc('neon_save_progress',{payload:JSON.parse(raw),expected_revision:revision});
       if(error){
-        if(error.code==='40001'){
-          conflict=true;
-          try{localStorage.setItem(gameKey()+'_conflict',queued||raw)}catch{}
-          window.dispatchEvent(new Event('neon-save-conflict'));
-        }
+        if(error.code==='40001')saveConflict(raw);
         else queued=queued||raw;
       }else{
         revision=Number(data);
@@ -289,12 +334,50 @@ const NeonAccounts = (() => {
         }catch{}
       }
     }catch{queued=queued||raw}
-    finally{sending=false}
-    // A failed network request waits for the next save or an online event.
-    if(queued&&queued!==raw&&!conflict){clearTimeout(timer);timer=setTimeout(sync,800)}
+  }
+
+  function sync(){
+    if(sending)return sending;
+    if(!queued||conflict||claiming)return;
+    const raw=queued;
+    queued=null;
+    sending=sendProgress(raw).finally(()=>{
+      sending=null;
+      // A failed network request waits for the next save or an online event.
+      if(queued!==raw)scheduleSync();
+    });
+    return sending;
+  }
+
+  async function claimRewards(ids,getRaw,applyCredits){
+    if(conflict)throw new Error('Обновите игру, чтобы загрузить последнюю облачную копию.');
+    if(claiming)throw new Error('Письма уже обрабатываются.');
+    claiming=true;
+    clearTimeout(timer);
+    let submitted;
+    try{
+      await sending;
+      if(conflict||revision===null)throw new Error('Обновите игру, чтобы загрузить облачное сохранение.');
+      submitted=getRaw();
+      const result=await rewardRequest('claim_reward_mail',{
+        mail_ids:ids,payload:JSON.parse(submitted),expected_revision:revision,
+      });
+      revision=Number(result.revision);
+      queued=null;
+      try{localStorage.removeItem(syncKey())}catch{}
+      // Apply the delta to the live save, retaining edits made while the request was pending.
+      return applyCredits(result.credits);
+    }catch(error){
+      if(error.code==='40001')saveConflict(getRaw()||submitted);
+      throw error;
+    }finally{
+      claiming=false;
+      scheduleSync();
+    }
   }
   window.addEventListener('online',()=>{if(queued)sync()});
   return {accents, configured,nickname,validNick,normalizeLogin,deviceSignUp,deviceSignIn,oauth,
     restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,joinClan,beginClan,finishClan,readChat,sendChat,
+    admin,rewardInbox,redeemPromo,claimRewards,
     get active(){return active},get restoreSave(){return restoreSave}};
 })();

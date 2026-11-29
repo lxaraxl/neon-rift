@@ -7,8 +7,8 @@ const vm=require('node:vm');
 
 const read=file=>readFileSync(join(__dirname,'..',file));
 
-test('both public entry points declare CSP before loading same-site scripts',()=>{
-  for(const name of ['index.html','album.html']){
+test('public entry points declare CSP before loading same-site scripts',()=>{
+  for(const name of ['index.html','album.html','admin.html']){
     const html=read(name).toString('utf8');
     const meta=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
     assert(meta);

@@ -2820,7 +2820,7 @@ function openIdentity(onReady,{dismissible=false}={}){
 function openPlayerProfile(){
   const identity=NeonAccounts.active;
   let avatar=HMAP[S.profile?.avatar]?S.profile.avatar:S.team.find(Boolean)||'pixel';
-  let title=S.profile?.title||'',accent=PROFILE_TONES[S.profile?.accent]?S.profile.accent:'violet';
+  let title=S.profile?.title||'',accent=PROFILE_TONES[S.profile?.accent]?S.profile.accent:'violet',adminAccess=false;
   const view=el('<div class="identity-overlay"></div>');
   $('#app').appendChild(view);
   function render(){
@@ -2830,6 +2830,7 @@ function openPlayerProfile(){
       <h2>Титул</h2><select class="profile-title-pick" aria-label="Титул"><option value="">Без титула</option>${riftTitles().filter(t=>t.ready).map(t=>`<option value="${t.id}" ${title===t.id?'selected':''}>${t.name}</option>`).join('')}</select>
       <h2>Цвет профиля</h2><div class="profile-tones" role="group" aria-label="Цвет профиля">${Object.entries(PROFILE_TONES).map(([key,[label,color]])=>`<button type="button" data-accent="${key}" aria-pressed="${accent===key}" style="--choice:${color}">${label}</button>`).join('')}</div>
       <p class="identity-error" role="alert"></p><button class="btn gold keep-profile">Сохранить оформление</button>
+      <a class="btn sm cyan profile-admin" href="admin.html" ${adminAccess?'':'hidden'}>Админ-панель</a>
       <div class="profile-footer"><button class="btn gray sm close-profile">Закрыть</button><button class="btn gray sm settings-profile">Настройки</button><button class="btn gray sm chat-profile">Чат</button>${identity?'<button class="btn gray sm logout">Выйти</button>':'<button class="btn cyan sm login">Войти или создать аккаунт</button>'}</div>
     </section>`;
     view.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{avatar=b.dataset.avatar;render()});
@@ -2858,6 +2859,12 @@ function openPlayerProfile(){
     };
   }
   render();
+  if(identity?.kind==='cloud'&&identity.nickname){
+    NeonAccounts.admin.identity().then(()=>{
+      adminAccess=true;
+      if(view.isConnected)$('.profile-admin',view).hidden=false;
+    }).catch(()=>{});
+  }
 }
 
 // ---------- shell ----------

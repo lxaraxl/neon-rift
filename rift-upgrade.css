@@ -152,6 +152,14 @@
 .profile-title-pick {width:100%}
 .rift-code {display:flex;gap:8px}
 .rift-code input,.rift-chat input {flex:1;min-width:0;padding:10px;border-radius:9px;background:#1b0e28;border:1px solid #e1b6da71;color:#fff;font:inherit}
+.account-mail-head {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.account-mail-head button {flex:none}
+.account-mail-list {display:grid;gap:8px}
+.account-mail-card h2 {margin:5px 0;overflow-wrap:anywhere}
+.account-mail-card>button {margin-top:8px}
+.rift-mail .service-tabs {flex-wrap:wrap}
+.account-promo-mail[hidden],.profile-admin[hidden] {display:none}
+.profile-admin {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:7px}
 .setting-feedback {min-height:1.4em;margin:8px 0 0}
 .mail-message {display:flex;align-items:center;text-align:left;gap:10px;width:100%;min-height:69px}
 .mail-message>i {flex:none}.mail-message>i :is(svg,img){width:30px;height:30px}
