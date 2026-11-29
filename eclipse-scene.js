@@ -1,6 +1,6 @@
 const EclipseScene = (() => {
   const phases = [
-    [0, -1], [420, 0], [950, 1], [1510, 2], [2550, 2], [3040, 3], [3500, 0], [4000, -1],
+    [0, -1], [260, 0], [950, 1], [1510, 2], [2550, 2], [3040, 3], [3500, 0], [3760, -1],
   ];
   const poseCount=4;
   const transitions=['0-1','1-2','2-3','3-0'];
@@ -70,11 +70,19 @@ const EclipseScene = (() => {
         if(index<1)return false;
         const [a,from]=phases[index-1],[b,to]=phases[index];
         const q=Math.max(0,Math.min(1,(t-a)/(b-a)));
-        const mix=q*q*(3-2*q);
         if(from===to)paint(images[from],1);
         else if(from<0||to<0){
-          paint(from<0?portrait:images[from],1-mix);
-          paint(to<0?portrait:images[to],mix);
+          const frame=q<.5?from:to;
+          paint(frame<0?portrait:images[frame],1);
+          const center=box.x+box.w*(.23+.54*q);
+          const radius=box.w*.56;
+          const light=g.createRadialGradient(center,box.y+box.h*.60,0,center,box.y+box.h*.60,radius);
+          light.addColorStop(0,'#fff3d5');
+          light.addColorStop(.20,'#ffe3acaa');
+          light.addColorStop(1,'#9985ff00');
+          g.globalAlpha=Math.sin(Math.PI*q)**2*.72;
+          g.fillStyle=light;
+          g.fillRect(box.x,box.y,box.w,box.h);
         }else{
           const sheet=images[`${from}-${to}`];
           const width=sheet.width/4,height=sheet.height/3;
