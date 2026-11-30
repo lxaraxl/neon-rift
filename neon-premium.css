@@ -29,3 +29,22 @@
 .hd2 .hd2-lv .lv b,.hd2 .hd2-lv .pw{-webkit-text-stroke:0;text-shadow:0 2px 4px #0a0414;color:#ffe4a8}
 .hd2 .hd2-pop .in{background:linear-gradient(#302043,#180f2b);color:#fff1df;box-shadow:0 -1px 0 #e6c18a}
 @media(max-height:660px){.hd2 canvas.big{height:calc(100% - 220px - env(safe-area-inset-top))}.hd2 .hd2-side{gap:3px}}
+
+/* Hero-centered citadel */
+.premium-home{position:absolute;inset:calc(58px + env(safe-area-inset-top)) 0 calc(65px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:0;padding:5px 8px 8px;isolation:isolate;background:linear-gradient(180deg,#10082088,transparent 30%,#10082055 70%,#100820),url(art/bg_hero_card.webp) center/cover}
+.home-brand{text-align:center;display:grid;gap:1px;flex:none;text-shadow:0 2px 6px #10051d}
+.home-brand small{color:#e4bc81;font-size:9px;letter-spacing:.35em;font-weight:800}.home-brand b{font:700 clamp(18px,5vw,25px) Philosopher,serif;color:#fff0d4}
+.home-stage{position:relative;flex:1;min-height:0;isolation:isolate}
+.home-aura{position:absolute;inset:5% 12%;background:radial-gradient(ellipse,#c36cfb33,transparent 65%);pointer-events:none}
+.home-portrait{position:absolute;inset:0 12% 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.home-portrait canvas{width:100%;height:100%;min-height:0;position:absolute;inset:0;pointer-events:none}
+.home-hero-name{z-index:1;max-width:85%;padding:5px 18px;margin-bottom:4px;border:1px solid #dcb77f;border-radius:4px 12px;background:linear-gradient(110deg,#251337ee,#583568ee,#251337ee);font:700 17px Philosopher,serif;color:#ffe7b5}
+.home-services{position:absolute;top:3%;bottom:3%;z-index:2;display:flex;flex-direction:column;justify-content:space-evenly;gap:2px}.home-services.left{left:0}.home-services.right{right:0}
+.home-service{width:52px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:1px;color:#fff0dc;font-size:10px;font-weight:800;text-shadow:0 1px 3px #10051d}
+.home-service i{display:grid;place-items:center;width:clamp(29px,9vw,42px);height:clamp(29px,9vw,42px);border:1px solid #e8c38b;border-radius:8px;background:radial-gradient(ellipse at 50% 20%,#7951a5,#25143d 75%);box-shadow:0 2px 6px #0b051d,inset 0 0 0 2px #c79bd52b}
+.home-service i svg,.home-service i img{width:75%;height:75%}
+.home-roster{display:flex;justify-content:center;gap:5px;flex:none;margin:5px 0}
+.home-roster button{width:18%;max-width:72px;height:clamp(43px,8dvh,72px);position:relative;overflow:hidden;border:1px solid #e0b980;border-radius:7px;background:radial-gradient(ellipse,#8053a3,#241337);padding:2px}
+.home-roster img{width:100%;height:100%;object-fit:contain}.home-roster span{position:absolute;bottom:0;left:0;right:0;background:#160b29dd;color:#ffe8bc;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:7px;flex:none}.home-actions button{min-height:40px;font-size:12px;padding:5px}.home-rewards{border:1px solid #b9926a;border-radius:9px;background:#28163eea;color:#ffe7b5;font-weight:800}
+@media(max-height:650px){.home-service i{width:28px;height:28px}.home-service{font-size:9px}.home-brand b{font-size:17px}.home-roster button{height:42px}}
