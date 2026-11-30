@@ -302,3 +302,11 @@
 .hatched .nest-egg{animation:none}.hatched .nest-egg i:first-child{animation:nest-shell-up .6s ease-out both}.hatched .nest-egg i:nth-child(2){animation:nest-shell-down .6s ease-out both}.hatched .nest-egg svg{opacity:0;animation:none}.hatched .nest-creature{animation:nest-arrival .65s ease-out both}.hatched .nest-creature img{animation:nest-hover 2s .65s ease-in-out infinite alternate}.hatched .nest-info{animation:nest-info-in .4s .25s both}.hatched .nest-burst{animation:nest-flash .6s ease-out both}.nest-legend.hatched .nest-burst{animation-duration:.9s}
 @keyframes nest-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes nest-charge{from{transform:translate(-50%,-50%) rotate(-5deg) scale(.96)}to{transform:translate(-50%,-50%) rotate(5deg) scale(1.05)}}@keyframes nest-crack{from{opacity:0}to{opacity:1}}@keyframes nest-shell-up{to{transform:translate(-75%,-90%) rotate(-35deg);opacity:0}}@keyframes nest-shell-down{to{transform:translate(65%,60%) rotate(35deg);opacity:0}}@keyframes nest-arrival{from{opacity:0;transform:translateY(35px) scale(.5)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes nest-hover{to{transform:translateY(-10px)}}@keyframes nest-info-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes nest-flash{0%{opacity:.6;transform:scale(.4)}100%{opacity:0;transform:scale(1.4)}}@keyframes nest-mote{0%{opacity:0;transform:translateY(20px)}30%{opacity:1}100%{opacity:0;transform:translateY(-120px)}}
 @media(prefers-reduced-motion:reduce){.nest-reveal *{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}}
+
+/* Beta 3.0.13 title atmosphere */
+.title2 .logo{animation:nr-title-breathe 3.8s ease-in-out infinite alternate}
+.title2 .tbtn{animation:nr-title-button 2.4s ease-in-out infinite alternate}
+.title2 .title-shade{pointer-events:none}
+@keyframes nr-title-breathe{from{filter:drop-shadow(0 0 3px #f4a0ed44)}to{filter:drop-shadow(0 0 13px #f4a0ed99)}}
+@keyframes nr-title-button{from{filter:brightness(1)}to{filter:brightness(1.13) drop-shadow(0 0 9px #ffbd5866)}}
+@media(prefers-reduced-motion:reduce){.title2 .logo,.title2 .tbtn{animation:none}}
