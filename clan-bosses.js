@@ -25,6 +25,12 @@ const ClanBosses = (() => {
     {"id":"forge","name":"Владыка небес","attack":"Раскол печати","el":"fire","color":"#ff9863","max":1279000,"cap":831350,"atk":4536,"def":666,"level":188,"rule":"Две ближайшие цели · удар по меткам","items":{"guildCoins":3150,"gold":680000,"tickets":10}},
     {"id":"hydra","name":"Сердце Разлома","attack":"Кристальный разряд","el":"storm","color":"#6cf4f1","max":1598700,"cap":1039155,"atk":5081,"def":733,"level":196,"rule":"До трёх целей · цепь разрядов","items":{"guildCoins":3300,"gold":715000,"tickets":10}},
   ];
+  const profiles=[["Лунная печать","nearest",2,"slash","#c4cfff"],["Ледяная корона","all",5,"frost","#a9eaff"],["Падение звезды","back",2,"vortex","#e6b3ff"],["Алый раскол","nearest",3,"slash","#ff626c"],["Гнев небес","all",5,"bolt","#8ceaff"],["Печать бездны","back",3,"vortex","#a88aff"],["Пепельное дыхание","nearest",3,"fire","#ff9b58"],["Зеркальный разряд","back",2,"bolt","#d5caff"],["Кольцо затмения","all",5,"vortex","#d9a0ff"],["Вечная мерзлота","nearest",3,"frost","#a4eaff"],["Крылья грозы","all",5,"bolt","#a6faff"],["Клинки ночи","back",3,"slash","#bb92ff"],["Огненное возрождение","all",5,"fire","#ffbf72"],["Астральная цепь","nearest",3,"bolt","#a8c7ff"],["Приговор вечности","back",3,"vortex","#ffe2a1"],["Небесный меч","nearest",2,"slash","#fff0b8"],["Коллапс Разлома","all",5,"vortex","#f29cff"]];
+  profiles.forEach(([attack,target,count,effect,color],i)=>{
+    const stage=stages[i+3];
+    Object.assign(stage,{attack,target,count,effect,color,rule:(target==='all'?'Весь отряд':target==='back'?'Задний ряд':'Ближайшие цели')+' · '+attack});
+  });
+  const profile=name=>stages.find(s=>s.name===name);
   const art=stage=>`art/clan-bosses/${stage.id}.webp`;
   const raidDamage=best=>best>0?Math.max(1,Math.floor(best*.75)):0;
   const utcDay=()=>new Date().toISOString().slice(0,10);
@@ -77,5 +83,5 @@ const ClanBosses = (() => {
     return {status,begin,finish};
   }
 
-  return {stages,maxTries,art,raidDamage,local};
+  return {stages,maxTries,art,raidDamage,local,profile};
 })();
