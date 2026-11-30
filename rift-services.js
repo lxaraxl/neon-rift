@@ -104,7 +104,7 @@ function openRiftMail(){
     if(active){
       const status=riftMailStatus(active.id);
       body.innerHTML=`<button class="btn sm gray mail-list">‹ К письмам</button>
-        <article class="service-card"><small>${active.from}</small><h2>${active.title}</h2><p>${active.text}</p>
+        <article class="service-card mail-letter"><img class="mail-letter-seal" src="art/icons/side_mail.png" alt=""><small>${active.from}</small><h2>${active.title}</h2><p>${active.text}</p>
         <div class="service-inset">${rwIcons(active.reward)}</div></article>`;
       foot.hidden=false;
       foot.innerHTML=status.claimed?`<button class="btn gray mail-archive">${archive?'Вернуть во входящие':'В архив'}</button>`:
@@ -117,7 +117,7 @@ function openRiftMail(){
     body.innerHTML=`<nav class="service-tabs" aria-label="Папки почты"><button data-inbox aria-pressed="${!archive}">Входящие <b>${riftMailCount()}</b></button>
       <button data-archive aria-pressed="${archive}">Архив</button><button data-account-mail>От администрации</button></nav>
       ${messages.map(mail=>`<button class="mail-message service-card" data-mail="${mail.id}">
-        <i>${ICON.svg(riftMailStatus(mail.id).claimed?'check':'gift')}</i><span><b>${mail.title}</b><small>${mail.from}</small></span>
+        <i class="mail-art"><img src="art/icons/${riftMailStatus(mail.id).claimed?'side_mail.png':'gift_box.png'}" alt=""></i><span><b>${mail.title}</b><small>${mail.from}</small><span class="mail-reward-mini">${rwIcons(mail.reward)}</span></span>
         <span class="mail-state">${riftMailStatus(mail.id).claimed?'Получено':'Есть награда'}</span></button>`).join('')||'<p class="service-empty">Писем пока нет</p>'}`;
     const pending=messages.filter(mail=>!riftMailStatus(mail.id).claimed);
     foot.hidden=archive;
