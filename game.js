@@ -3768,16 +3768,26 @@ function openAssistant(){
 }
 
 // ---------- RIFT ----------
-function riftFloorEnemies(f){const p=Math.max(2000,teamPower());const mult=.55+f*.085;if(f===5||f===10){const lvl=Math.max(1,Math.round(Math.pow(p/400,.62)));const b=monsterUnit(lvl+f,true,null);b.name=f===10?'Страж Разлома':'Тень Разлома';b.st.hp=Math.round(p*mult*.9);b.st.atk=Math.round(p*mult*.012);b.st.def=Math.round(b.st.def);return[b,...[0,1].map(()=>{const m=monsterUnit(lvl,false);return m})]}
-  return botTeam(p*mult).map(u=>Object.assign(u,{name:'Тень '+u.name}))}
-const newRift=()=>({date:today(),floor:1,hp:{},buffs:{},dead:false,done:false});
-function finishRiftFloor(R,f,result){
-  if(R.floor!==f||R.done||R.pending)return [];
+function riftFloorEnemies(f,wave=1){
+  const p=Math.max(2000,teamPower()),mult=.40+f*.045+wave*.025;
+  if(wave===6&&(f===5||f===10)){
+    const lvl=Math.max(1,Math.round(Math.pow(p/400,.62))),b=monsterUnit(lvl+f,true,null);
+    b.name=f===10?'Страж Разлома':'Тень Разлома';
+    b.st.hp=Math.round(p*mult*.65);b.st.atk=Math.round(p*mult*.009);b.st.def=Math.round(b.st.def);
+    return [b,...[0,1].map(()=>monsterUnit(lvl,false))];
+  }
+  return botTeam(p*mult).map(u=>Object.assign(u,{name:'Тень '+u.name}));
+}
+const newRift=()=>({date:today(),floor:1,wave:1,hp:{},buffs:{},dead:false,done:false});
+function finishRiftFloor(R,f,result,wave=R.wave||1){
+  if(R.floor!==f||(R.wave||1)!==wave||R.done||R.pending)return [];
   if(!result.win){
     R.done=true;R.dead=true;S.riftBest=Math.max(S.riftBest,f-1);
     return grant({gems:20*(f-1),cores:Math.floor((f-1)/2)});
   }
   Object.assign(R.hp,result.hpFrac);
+  if(wave<6){R.wave=wave+1;save();return []}
+  R.wave=1;
   S.riftBest=Math.max(S.riftBest,f);
   if(f===10)R.done=true;
   else{
@@ -3802,12 +3812,12 @@ function openRift(){
     o.innerHTML=`<header class="reward-top row"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">Рекорд: ${S.riftBest}</span></header>
     <div class="reward-body">
     <div class="rift-intro"><img class="rift-emblem-art" src="art/icons/crest/rift-portal.webp" alt="">
-      <h1>Неоновый Разлом</h1><p>10 этажей · 3 усиления на выбор после победы<br>Здоровье отряда между боями не восстанавливается</p>
+      <h1>Неоновый Разлом</h1><p>10 этажей · 6 боёв на каждом · усиления после этажа<br>Здоровье отряда между боями не восстанавливается</p>
     </div>
     <div class="card" style="margin-top:10px"><div class="row" style="flex-wrap:wrap;gap:4px">${[...Array(10)].map((_,i)=>`<span class="chip" style="${i+1<R.floor?'opacity:.4':''}${i+1===R.floor?';background:var(--pink)':''}">${i+1===5||i+1===10?'👹':''}${i+1}</span>`).join('')}</div></div>
-    <div class="card"><b>Отряд</b>${team.map(id=>{const f=R.hp[id]??1;return`<div class="row" style="margin-top:6px"><img src="${heroImg(id)}" style="width:30px"><div class="sp bar"><i style="width:${f*100}%;background:${f>0?'var(--ok)':'#555'}"></i></div><span class="mut">${Math.round(f*100)}%</span></div>`}).join('')}</div>
+    <div class="card"><b>Этаж ${Math.min(R.floor,10)} · Бой ${R.wave||1}/6</b><div class="bar"><i style="width:${((R.wave||1)-1)/6*100}%"></i></div></div><div class="card"><b>Отряд</b>${team.map(id=>{const f=R.hp[id]??1;return`<div class="row" style="margin-top:6px"><img src="${heroImg(id)}" style="width:30px"><div class="sp bar"><i style="width:${f*100}%;background:${f>0?'var(--ok)':'#555'}"></i></div><span class="mut">${Math.round(f*100)}%</span></div>`}).join('')}</div>
     <div class="card"><b>Усиления</b><div class="chips rift-active-buffs">${Object.entries(R.buffs).flatMap(([k,n])=>{const b=RIFT_BUFFS.find(x=>x.id===k);return b?[`<span class="chip">${riftBuffIcon(k)} ${b.n}${n>1?' ×'+n:''}</span>`]:[]}).join('')||'<span class="mut">Пока нет</span>'}</div></div>
-    </div><footer class="claim-dock">${R.done?`<div class="rift-done"><b style="color:var(--gold)">Разлом закрыт на сегодня!</b><div class="mut">${R.dead?'Отряд пал на этаже '+R.floor:'Все 10 этажей пройдены!'} Новый Разлом — завтра.</div><button class="btn sm pink reset" style="margin-top:6px">Перезапуск · 💎200</button></div>`:`<button class="btn pink go" style="width:100%;padding:14px">${R.pending?'Выбрать усиление':R.floor===1?'Войти в Разлом':'Этаж '+R.floor+' →'}</button>`}</footer>`;
+    </div><footer class="claim-dock">${R.done?`<div class="rift-done"><b style="color:var(--gold)">Разлом закрыт на сегодня!</b><div class="mut">${R.dead?'Отряд пал на этаже '+R.floor:'Все 10 этажей пройдены!'} Новый Разлом — завтра.</div><button class="btn sm pink reset" style="margin-top:6px">Перезапуск · 💎200</button></div>`:`<button class="btn pink go" style="width:100%;padding:14px">${R.pending?'Выбрать усиление':'Этаж '+R.floor+' · Бой '+(R.wave||1)+'/6'}</button>`}</footer>`;
     $('.back',o).onclick=()=>{o.remove();refresh()};
     const rs=$('.reset',o);if(rs)rs.onclick=()=>{if(S.gems<200){toast('Не хватает алмазов');return}S.gems-=200;S.rift=newRift();save();render()};
     const gb=$('.go',o);
@@ -3815,13 +3825,13 @@ function openRift(){
       if(R.pending){chooseBuff(R,render);return}
       if(gb.disabled)return;
       gb.disabled=true;
-      const f=R.floor;
+      const f=R.floor,wave=R.wave||1;
       const ally=S.team.filter(id=>id&&(R.hp[id]??1)>0).map(id=>({...heroUnitOf(id),hpFrac:R.hp[id]??1}));
       if(!ally.length){R.done=true;R.dead=true;save();render();return}
       o.style.display='none';
       try{
-        await Battle.run({title:`Разлом · Этаж ${f}`,ally,enemy:riftFloorEnemies(f),allySprite:allySprite(),
-          bg:'rift_battle',bgOpt:{floor:f,rifts:1+Math.floor(f/3)},buffs:R.buffs,onResult:r=>finishRiftFloor(R,f,r)});
+        await Battle.run({title:`Разлом · Этаж ${f} · Бой ${wave}/6`,ally,enemy:riftFloorEnemies(f,wave),allySprite:allySprite(),
+          bg:'rift_battle',bgOpt:{floor:f,rifts:1+Math.floor(f/3)},buffs:R.buffs,onResult:r=>finishRiftFloor(R,f,r,wave)});
       }finally{
         o.style.display='';
         render();renderTop();
