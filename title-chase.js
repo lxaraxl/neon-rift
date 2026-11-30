@@ -2,10 +2,10 @@ const TitleChase = (() => {
   const duration=10400;
   const fps=60;
   const chase=[
-    {id:'astra',x:.11,y:-.004,phase:115,color:'#ffd687'},
-    {id:'pixel',x:.25,y:.014,phase:245,color:'#68f2ff'},
-    {id:'volta',x:.34,y:-.029,phase:310,color:'#3ad1ff'},
-    {id:'silas',x:.50,y:.007,phase:20,color:'#a0eaff'},
+    {id:'astra',x:.46,y:-.035,size:.85,phase:115,color:'#ffd687'},
+    {id:'pixel',x:.68,y:-.015,size:.94,phase:245,color:'#68f2ff'},
+    {id:'volta',x:.53,y:.035,size:1.10,phase:310,color:'#3ad1ff'},
+    {id:'silas',x:.82,y:.065,size:1.18,phase:20,color:'#a0eaff'},
   ];
   const motes=Array.from({length:18},(_,i)=>({
     x:(.618*i)%1,y:(.439*i)%1,speed:.07+(i%5)*.024,phase:i*.73,
@@ -101,7 +101,9 @@ const TitleChase = (() => {
       g.globalAlpha=alpha*.16;g.fillStyle=color;
       g.beginPath();g.ellipse(0,0,h*.29,h*.032,0,0,Math.PI*2);g.fill();
       g.globalAlpha=alpha;
+      g.shadowColor=color;g.shadowBlur=5*scale;
       CombatAnimation.draw(g,id,view,action,t,0,h);
+      g.shadowBlur=0;
       g.restore();
     }
 
@@ -136,16 +138,16 @@ const TitleChase = (() => {
       world.style.transform=`translate3d(${-(travel/scale%tile)}px,0,0)`;
       transition.style.opacity=reduced?0:veil;
       const ground=height*.741;
-      const h=Math.min(width*.183,height*.098);
+      const h=Math.min(width*.255,height*.15);
       const advance=ease(q/.33);
-      const bossHeight=h*1.52;
-      const rightEdge=width-bossHeight*.59;
-      const bossX=Math.min(rightEdge,width*(.705+advance*.049+escape*.18)+Math.sin(t/705)*width*.011);
-      const bossY=ground-height*.008;
+      const bossHeight=h*2.05;
+      const rightEdge=width*.86;
+      const bossX=width*(.23+advance*.045-escape*.12)+Math.sin(t/705)*width*.014;
+      const bossY=ground-height*.035;
       const approach=ease(q/.13);
       const fade=reduced?1:.75+.25*approach;
       g.imageSmoothingEnabled=true;
-      g.imageSmoothingQuality='medium';
+      g.imageSmoothingQuality='high';
       g.clearRect(0,0,width,height);
       road(reduced?0:distance,ground);
       portal(rightEdge,bossY,h*1.78,ease((q-.65)/.16)*(1-ease((q-.92)/.08)));
@@ -165,10 +167,14 @@ const TitleChase = (() => {
         }
         g.restore();
       }
-      figure('mob-golem','front',reduced?'idle':'run',bossX,bossY,bossHeight*(1-escape*.23),t*.81,fade*(1-escape*.72),'#ff687a');
+      g.save();g.globalCompositeOperation='screen';
+      const aura=g.createRadialGradient(bossX,bossY-bossHeight*.45,0,bossX,bossY-bossHeight*.45,bossHeight*.7);
+      aura.addColorStop(0,'#ff315b44');aura.addColorStop(1,'#ff315b00');
+      g.fillStyle=aura;g.fillRect(bossX-bossHeight,bossY-bossHeight*1.5,bossHeight*2,bossHeight*2);g.restore();
+      figure('mob-golem','front',reduced?'idle':'run',bossX,bossY,bossHeight*(1-escape*.12),t*.81,fade*(1-escape*.25),'#ff687a');
       for(const actor of chase){
-        const body=h;
-        const desired=width*(actor.x+advance*.095+escape*.25-(1-approach)*.060);
+        const body=h*actor.size;
+        const desired=width*(actor.x+advance*.025+escape*.035-(1-approach)*.035);
         const x=Math.min(width-body*.62,Math.max(body*.62,desired));
         const y=ground+height*actor.y;
         const steps=CombatAnimation.strideTime(travel+width*(advance*.095+escape*.25),body,'run')+actor.phase;
