@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 MOTIONS = json.loads((ROOT / 'hero-movement.js').read_text().split('const HERO_MOVEMENT_DATA = ',1)[1].split(';',1)[0])
@@ -634,27 +634,6 @@ def silas_blade(rgba,view):
     return rgba*(1-mask[:,:,None]),layer_with_mask(source,mask),(sx,sy)
 
 
-def silas_scarf(rgba, direction):
-    """Pin the scarf at the neck and isolate its blue trailing ribbons."""
-    ys, xs = np.nonzero(rgba[:, :, 3] > 18)
-    left, top, right, bottom = xs.min(), ys.min(), xs.max(), ys.max()
-    width, height = right-left, bottom-top
-    u, v = (X-left)/width, (Y-top)/height
-    edge = np.clip(((-direction)*(u-.51)-.065)/.28, 0, 1)
-    band = np.clip((v-.43)/.068, 0, 1)*np.clip((.80-v)/.12, 0, 1)
-    red, green, blue = (rgba[:, :, channel] for channel in range(3))
-    dye = np.clip((blue-red*1.30)/45, 0, 1)*np.clip((green-red*.93)/31, 0, 1)
-    return edge*edge*band*dye
-
-
-def scarf_follow(mask, phase, release, direction):
-    windup = impulse(phase, .04, release*.70, release+.035)
-    drag = impulse(phase, release*.79, release+.18, min(.96, release+.39))
-    settle = impulse(phase, release+.18, min(.88, release+.32), 1)
-    return (mask*BODY*direction*(.047*windup-.068*drag+.030*settle),
-            mask*BODY*(-.023*windup-.065*drag+.033*settle))
-
-
 def silas_rig(rgba, view, wrist, original):
     """Cut and bind the visible joints in the authored Silas views."""
     ys, xs = np.nonzero(original[:, :, 3] > 18)
@@ -795,6 +774,98 @@ def draw_silas_rig(rig, blade, neutral, q, release, shift, crouch, toe):
     return frame
 
 
+def cut_action_rig(rgba, hero, view, direction, style):
+    """Derive independent layers and pivots from the painted silhouette."""
+    alpha=rgba[:,:,3]
+    rows,cols=np.nonzero(alpha>45)
+    y0,y1=rows.min(),rows.max()
+    height=y1-y0+1
+    neck_y=y0+height*(HEAD.get(hero,.27)+.15)
+    waist_y=y0+height*HIPS.get(hero,.69)
+
+    def row_center(y):
+        coords=cols[abs(rows-y)<height*.029]
+        return float(np.median(coords)) if len(coords) else WIDTH*.5
+
+    neck_x=row_center(neck_y)
+    waist_x=row_center(waist_y)
+    source=rgba.copy()
+    source[:,:,:3]*=255/np.maximum(source[:,:,3:4],1)
+    assigned=np.zeros(alpha.shape,dtype=bool)
+    parts=[]
+
+    def take(region,pivot,channel,angle_gain):
+        region=region&~assigned
+        assigned[:] |= region
+        seam=Image.fromarray(np.uint8(region)*255).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1))
+        layer=layer_with_mask(source,np.asarray(seam,dtype=np.float32)/255)
+        if layer.getbbox():
+            parts.append((layer,pivot,channel,angle_gain))
+
+    shoulder_y=neck_y+height*.055
+    if style in ('war','tank','arch'):
+        weapon_side=1 if hero=='bastion' and view.startswith('back') else direction
+        arm=9 if weapon_side>0 else 3
+        wrist_y=shoulder_y+height*.16
+        wrist_x=neck_x+weapon_side*height*.135
+        extension=weapon_side*(X-wrist_x)
+        # Keep long blades and barrels on their wrist side across the leg cut.
+        equipment=(Y>=wrist_y-height*.025)&(extension>np.maximum(height*.018,(Y-wrist_y)*.25))
+        take(equipment,(wrist_x,wrist_y),arm+2,.48)
+
+    for side in (-1,1):
+        arm=3 if side<0 else 9
+        ankle_x=row_center(y1-height*.04)+side*height*.075
+        leg=(Y>=waist_y+height*.15)&(side*(X-waist_x)>0)
+        boot_y=y1-height*.082
+        knee_y=y1-height*.18
+        take(leg&(Y>=boot_y),(ankle_x,boot_y),arm+4,0)
+        take(leg&(Y>=knee_y),(ankle_x,knee_y),arm+3,.11)
+        take(leg,(waist_x,waist_y),arm+3,.065)
+    for side in (-1,1):
+        arm=3 if side<0 else 9
+        # Reserve the distal edges for the weapon and loose clothing.
+        outer=side*(X-neck_x)
+        limb=(Y>shoulder_y-height*.017)&(Y<waist_y+height*.16)&(outer>height*.12)
+        wrist_y=shoulder_y+height*.16
+        elbow=(neck_x+side*height*.135,shoulder_y+height*.10)
+        take(limb&(Y>=wrist_y),(elbow[0],wrist_y),arm+2,.48)
+        take(limb&(Y>=elbow[1]),elbow,arm+1,.39)
+        take(limb,(neck_x+side*height*.09,shoulder_y),arm,.26)
+    take(Y<neck_y,(neck_x,neck_y),0,.14)
+    for side,channel in [(-1,8),(1,14)]:
+        cloth=(side*(X-waist_x)>height*.19)&(Y>=neck_y)
+        take(cloth,(waist_x,waist_y),channel,.19)
+    take(~assigned,(waist_x,waist_y),1,.11)
+    return parts
+
+
+def draw_cut_action(parts,neutral,q,release,offsets,rotations,direction,underpaint):
+    if q==0 or q==1:
+        return neutral
+    frame=Image.new('RGBA',(WIDTH,HEIGHT))
+    wind=impulse(q,0,release*.55,release)
+    contact=impulse(q,release*.55,release,1)
+    tilt=direction*(-.42*wind+.63*contact)
+    for layer,pivot,channel,gain in parts:
+        dx,dy=offsets[channel]
+        if channel not in (7,13):
+            dx,dy=np.asarray([dx,dy])*.49+offsets[1]*.51
+        # Use the existing per-hero wrist cues while keeping each cutout rigid.
+        angle=rotations[0 if channel<9 else 1]*gain*.65 if channel in (3,4,5,9,10,11) else tilt*gain
+        if channel in (8,14):
+            angle+=direction*.13*impulse(q,release*.80,min(.90,release+.20),1)
+        scale=1 if channel in (7,13) else .62
+        frame.alpha_composite(layer.rotate(-math.degrees(angle),Image.Resampling.BICUBIC,
+                              center=pivot,translate=(float(dx)*scale,float(dy)*scale)))
+    # Fill only the interior exposed at overlaps. The visible outline is
+    # produced by the parts, so an old limb cannot ghost around a new pose.
+    coverage=np.asarray(frame.getchannel('A'),dtype=np.float32)/255
+    mask=np.asarray(underpaint.getchannel('A').filter(ImageFilter.MinFilter(9)),dtype=np.float32)/255
+    fill=layer_with_mask(np.asarray(underpaint,dtype=np.float32),mask*(coverage<.91))
+    return Image.alpha_composite(fill,frame)
+
+
 def build_actions(job):
     path,hero,view,style,shape=job
     front_left=hero in FRONT_LEFT or hero=='silas'
@@ -803,16 +874,12 @@ def build_actions(job):
     rgba,weights,_,pivots,masks,_=setup(path,hero,view,direction)
     neutral = render(rgba,weights,np.zeros((15,2),np.float32),pivots,masks,(0,0),0,direction)
     rig_view=hero=='silas' and view in ('right','back','back-alt')
-    scarf=silas_scarf(rgba,direction) if hero=='silas' and not rig_view else None
     original=rgba
-    if hero=='silas':
+    if rig_view:
         rgba,weapon,wrist=silas_blade(rgba,view)
-    rig=silas_rig(rgba,view,wrist,original) if rig_view else None
-    profile = view in ('left', 'right') and hero!='vespera'
-    if profile:
-        upper, near, far, *points = side_legs(rgba, hero, direction)
-    centers=(WIDTH*.5-BODY*.102,WIDTH*.5+BODY*.102)
-    soles=tuple(np.clip((BODY*.108-np.abs(X-center))/(BODY*.038),0,1) for center in centers)
+        rig=silas_rig(rgba,view,wrist,original)
+    else:
+        parts=cut_action_rig(original,hero,view,direction,style)
     atlas=Image.new('RGBA',(COLS*WIDTH,6*HEIGHT))
     for row,action in enumerate(('attack','ult')):
         for i in range(FRAMES):
@@ -820,30 +887,13 @@ def build_actions(job):
             offsets,rotations=pose(action,phase,style,direction,shape,hero)
             shift,crouch,toe=attack_stance(hero,action,phase,view,direction)
             weight_transfer(offsets,direction,shift,crouch,toe)
-            prop=None
-            cloth=None
-            if hero=='silas':
-                release=MOTIONS[hero][row+1][1]
-                if scarf is not None:
-                    cloth=scarf_follow(scarf,phase,release,direction)
-                opacity=min(ease(phase/.18),ease((1-phase)/.18)) if view=='left' else 1
-                prop=weapon,wrist,opacity
-            if rig:
+            release=MOTIONS[hero][row+1][1]
+            if rig_view:
                 frame=draw_silas_rig(rig,weapon,neutral,phase,release,shift,crouch,toe)
-            elif profile and STANCES[hero][2+row]:
-                # Use two knees and separate ankle paths when the artwork
-                # overlaps the feet in profile. The far ankle stays pinned.
-                offsets[7]=offsets[13]=(0, 0)
-                body_shift=(crouch+.013)*BODY
-                frame=Image.new('RGBA',(WIDTH,HEIGHT))
-                posed_leg(frame,far,points,-.031,0,body_shift,direction,True)
-                frame.alpha_composite(render(upper,weights,offsets,pivots,masks,rotations,0,direction,True,prop=prop,cloth=cloth))
-                posed_leg(frame,near,points,toe[0]*direction,toe[1],body_shift,direction)
-                blend=min(ease(phase/.09),ease((1-phase)/.09))
-                if blend<1:
-                    frame=Image.blend(neutral,frame,blend)
             else:
-                frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True,soles,prop,wing_motion(hero,action,phase),cloth)
+                underpaint=render(original,weights,offsets*.61,pivots,masks,
+                                  tuple(angle*.41 for angle in rotations),0,direction,True)
+                frame=draw_cut_action(parts,neutral,phase,release,offsets,rotations,direction,underpaint)
             atlas.paste(frame,(i%COLS*WIDTH,(row*3+i//COLS)*HEIGHT))
     atlas.save(ACTION_OUTPUT/f'{hero}-{view}.webp',quality=83,method=3,alpha_quality=85)
 

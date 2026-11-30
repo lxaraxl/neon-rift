@@ -45,9 +45,15 @@ def atlas(source, name, size, foot, left=False):
     return out
 
 
-def build(source):
+def build(source,actions_only=False):
     def save(im, name, quality=86):
         im.save(ROOT / name, quality=quality, method=3, alpha_quality=95)
+
+    if actions_only:
+        for view in VIEWS:
+            name=f'actions/{{part}}-{view}.webp'
+            save(atlas(source,name,(192,204),175,view=='left'),name.format(part='aurielle'))
+        return
 
     for view in VIEWS:
         name = f'miniatures/{{part}}-{view}.webp'
@@ -77,16 +83,18 @@ def build(source):
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('components',nargs='?',type=Path,help='Reuse an already baked component art tree')
+    parser.add_argument('--actions-only',action='store_true',help='Rebuild only attack and skill atlases')
     parser.add_argument('--jobs',type=int,default=4)
     args=parser.parse_args()
     if args.components:
-        build(args.components)
+        build(args.components,args.actions_only)
     else:
         with tempfile.TemporaryDirectory() as path:
             source=Path(path)
             for folder in ('big','miniatures'):
                 shutil.copytree(ROOT/'duo'/folder, source/folder)
-            for mode in ([],['--actions'],['--stride'],['--showcase']):
+            modes=(['--actions'],) if args.actions_only else ([],['--actions'],['--stride'],['--showcase'])
+            for mode in modes:
                 subprocess.run([sys.executable,str(Path(__file__).with_name('build-combat-frames.py')),
                                 '--duo-components',path,'--jobs',str(args.jobs),*mode],check=True)
-            build(source)
+            build(source,args.actions_only)
