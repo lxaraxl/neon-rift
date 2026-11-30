@@ -2052,7 +2052,7 @@ const Battle=(()=>{
     if(!targets.length)return;
     const back=targets.filter(t=>t.row==='b');
     const marked=u.clanBoss==='forge'?targets.slice(0,2):u.clanBoss==='hydra'?targets.slice(0,3):back.length?back:targets.slice(-2);
-    const prep=1050;
+    const prep=u.clanBoss==='forge'?1100:u.clanBoss==='hydra'?850:1250;
     aimAt(u,marked[0],prep+520);
     if(!headless){
       u.cast={t0:now(),dur:(prep+490)/speed,big:true};
@@ -2459,8 +2459,17 @@ const Battle=(()=>{
         g.scale(direction.dx>0?-1:1,1);
         if(u.art.naturalWidth){
           const width=h*u.art.naturalWidth/u.art.naturalHeight;
-          const pulse=u.cast?Math.sin(Math.PI*Math.min(1,progress))*.042:Math.sin(t/560)*.013;
-          g.drawImage(u.art,-width*(1+pulse)/2,-h*(1+pulse),width*(1+pulse),h*(1+pulse));
+          const p=Math.max(0,Math.min(1,progress||0)),cast=Boolean(u.cast),reduced=settingsMotionOff();
+          const phase=t/760,wind=cast?Math.sin(Math.PI*Math.min(1,p/.62)):0,impact=cast?Math.exp(-Math.pow((p-.72)*9,2)):0;
+          const flying=u.clanBoss==='hydra',heavy=u.clanBoss==='forge';
+          const sway=reduced?0:Math.sin(phase)*h*.012;
+          const lift=reduced?0:flying?(Math.sin(phase)*.025+.035+wind*.06)*h:wind*h*.018;
+          const lunge=reduced?0:(impact*.12-wind*.035)*h;
+          const stretch=reduced?0:Math.sin(phase)*.012+wind*.025-impact*.035;
+          g.translate(sway-lunge,-lift);
+          g.rotate(reduced?0:(heavy?-.075: flying?-.045:.025)*wind+impact*.065);
+          g.scale(1-stretch*.6,1+stretch);
+          g.drawImage(u.art,-width/2,-h,width,h);
         }
       }else{
         g.scale(direction.dx<0?-1:1,1);
