@@ -282,6 +282,9 @@ const NeonAccounts = (() => {
     try{return await readClan()||state}
     catch{return state}
   }
+  const setClanRole=(target,new_role)=>clanRequest('set_role',{target,new_role});
+  const kickClanMember=target=>clanRequest('kick',{target});
+  const rallyClan=()=>clanRequest('rally');
   const leaveClan=()=>clanRequest('leave');
   const deleteClan=()=>clanRequest('delete');
   const joinClan=code=>joinAndRead('join',{code});
@@ -436,7 +439,7 @@ const NeonAccounts = (() => {
   }
   window.addEventListener('online',()=>{if(queued)sync()});
   return {accents, configured,nickname,validNick,normalizeLogin,deviceSignUp,deviceSignIn,oauth,
-    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,updateClanDesign,joinClan,leaveClan,deleteClan,listOpenClans,joinOpenClan,setClanOpen,readArena,beginClan,finishClan,readChat,sendChat,
+    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,updateClanDesign,joinClan,leaveClan,deleteClan,setClanRole,kickClanMember,rallyClan,listOpenClans,joinOpenClan,setClanOpen,readArena,beginClan,finishClan,readChat,sendChat,
     admin,rewardInbox,redeemPromo,claimRewards,
     get active(){return active},get restoreSave(){return restoreSave}};
 })();
