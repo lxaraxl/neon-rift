@@ -3584,6 +3584,28 @@ function pullAnim(cards,onDone,again){
   o.dataset.scene=rare?'rare':'common';
   if(best.rar==='LIM')o.dataset.limited='true';
   const tavern=Boolean(cards[0].star);
+  if(tavern){
+    let frame=0,ready=false;
+    const legendary=c=>['UR','LIM'].includes(c.rar);
+    const hue=cards.some(legendary)?'#ffd36c':rare?'#c58aff':'#77caff';
+    o.dataset.scene='film';
+    o.innerHTML=`<div class="summon-film film-intro" style="--film-color:${hue}"><div class="film-stars" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><div class="film-comet" aria-hidden="true"></div><div class="film-strip top"></div><div class="film-strip bottom"></div><div class="film-intro-title">НЕОНОВЫЙ РАЗЛОМ</div></div><button class="btn gray pull-skip film-skip">Пропустить</button>`;
+    $('.film-skip',o).onclick=result;
+    const showFrame=()=>{
+      if(closed||o.dataset.scene!=='film')return;
+      clear();ready=false;
+      const c=cards[frame],gold=legendary(c),tone=c.rar==='UR'?'#ffd36c':RAR[c.rar].c;
+      o.innerHTML=`<div class="summon-film film-frame ${gold?'film-legend':''}" style="--film-color:${tone}"><div class="film-rays" aria-hidden="true"></div><div class="film-strip top"></div><div class="film-strip bottom"></div><div class="film-count">${frame+1} / ${cards.length}</div><button class="film-next" type="button" aria-label="Следующий герой"><div class="film-portrait"><img src="${bigOrSmall(c.id)}" alt=""></div><div class="film-info"><span>${c.rar==='LIM'?'ЛИМИТИРОВАННЫЙ':c.rar==='UR'?'ЛЕГЕНДАРНЫЙ · UR':c.rar}</span><strong>${safeText(c.name)}</strong>${c.star?HeroRank.badge(c.star):''}<small>${c.isNew?'Новый герой':'+10 осколков'}</small></div><div class="film-hint">${frame+1===cards.length?'Нажми для результатов':'Нажми для следующего героя'} ›</div></button></div><button class="btn gray pull-skip film-skip">Пропустить</button>`;
+      $('.film-skip',o).onclick=result;
+      const next=$('.film-next',o);
+      next.onclick=()=>{if(!ready)return;if(++frame>=cards.length)result();else showFrame()};
+      gold?SFX.ur():SFX.click();
+      opening=setTimeout(()=>{if(o.dataset.scene==='film'&&!closed)ready=true},gold?1250:380);
+      next.focus({preventScroll:true});
+    };
+    opening=setTimeout(showFrame, cards.some(legendary)?1800:1250);
+    return;
+  }
   o.innerHTML=`<div class="pull-stage ${tavern?'tavern-cinematic':''}" style="--drop:${color}">${tavern?`<div class="tavern-room" aria-hidden="true"><div class="tavern-window"></div><div class="tavern-lamp left"></div><div class="tavern-lamp right"></div></div><div class="tavern-dust" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><div class="tavern-counter" aria-hidden="true"></div><div class="tavern-caption">Таверна странников</div>`:''}<div class="pull-relic" aria-hidden="true">${ICON.svg(tavern?'riftSpark':'nestSeal')}</div>
     ${best.rar==='LIM'?'<div class="scarlet-petals" aria-hidden="true">'+Array.from({length:9},(_,i)=>`<i style="--petal:${i};--row:${i%3}"></i>`).join('')+'</div>':''}</div>
     <button class="btn gray pull-skip">Пропустить анимацию</button>`;
