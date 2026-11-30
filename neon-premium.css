@@ -1,0 +1,31 @@
+/* Neon Rift 3.0 — premium shell, independent of gameplay */
+:root{--bg:#10091e;--panel:#211332ed;--panel2:#302044ed;--line:#b993635e;--gold:#f3d28b;--txt:#fff5e7;--mut:#d0bedf}
+#top{background:linear-gradient(180deg,#160d27,#241438ed);border-bottom:1px solid #c6a16c;box-shadow:0 3px 14px #08041080;gap:4px;padding-inline:7px}
+#top .cur{background:linear-gradient(#352344,#180e29);border:1px solid #a98558;border-radius:6px;color:#fff0d0;font-size:clamp(9px,2.7vw,12px);padding:4px;white-space:nowrap}
+#top .ava{border:1px solid #f1cf91;border-radius:8px;box-shadow:0 0 8px #c389e55c}
+#top .pinfo .nm{color:#fff3dc}#top .pinfo .pw{color:#e8c47e}
+#nav{background:linear-gradient(180deg,#fff0cb,#c69a62 48%,#80543c);border-top:2px solid #ffe2a1;box-shadow:0 -4px 18px #090412a0;gap:3px;padding-inline:5px}
+#nav button{color:#3c2342;font-size:clamp(9px,2.6vw,11px);font-weight:900;min-width:0}
+#nav button i{display:grid;place-items:center;width:clamp(32px,10vw,44px);height:clamp(32px,10vw,44px);border:1px solid #ffe5ad;border-radius:9px;background:radial-gradient(ellipse at 50% 20%,#8250ba,#2c174f 70%);box-shadow:0 2px 3px #4c284d,inset 0 0 0 2px #ad83c255;filter:none}
+#nav button i svg,#nav button i img{width:72%;height:72%}
+#nav button.on{color:#3b124d}#nav button.on i{transform:translateY(-2px);background:radial-gradient(ellipse at 50% 25%,#d19cff,#53268b 65%);box-shadow:0 0 0 1px #fff3c8,0 0 12px #a347f3}
+#screen .card,.gacha .card,.mbox{border-color:#b993637d;background:linear-gradient(145deg,#302043f5,#180f2bf5);color:#fff2df;box-shadow:inset 0 1px 0 #e7c89420,0 5px 16px #08041265}
+#screen .h2,.gacha .h2,.mbox .mt{color:#f5d69c;background:none;font-family:Philosopher,serif;text-shadow:0 2px 3px #11091e}
+#screen .tabs button,.gacha .tabs button{border-color:#a786657d;background:#211431;color:#e5d4eb}
+#screen .tabs button.on,.gacha .tabs button.on{background:linear-gradient(#ffe4ae,#b88a51);color:#3d2334}
+#screen .hc.ranked-card[data-r]{border-color:#ba956d;background:radial-gradient(ellipse at 50% 45%,#634080,#21132e 78%)}
+#screen .sbtn i{background:linear-gradient(145deg,#67418f,#231331);border:1px solid #e6c18a;border-radius:9px;box-shadow:0 2px 5px #0b051c, inset 0 0 0 2px #b58bce33}
+.hd2{background:linear-gradient(180deg,#13092188,transparent 28%,#13092155 70%,#130921),url(art/bg_hero_card.webp) center/cover no-repeat!important}
+.hd2 canvas.big{top:calc(65px + env(safe-area-inset-top));height:calc(100% - 255px - env(safe-area-inset-top));}
+.hd2 .hd2-name .pl{background:linear-gradient(#39234d,#1b102d);border:1px solid #e4be85;box-shadow:0 2px 9px #080412}
+.hd2 .hd2-name .pl b{color:#ffe7b5;font-family:Philosopher,serif;font-size:19px}
+.hd2 .hd2-panel{background:linear-gradient(180deg,#29183bed,#140b25);border-top:1px solid #e5bf84;box-shadow:0 -6px 22px #08041280}
+.hd2 .hd2-stats{background:#170d2a;box-shadow:0 0 0 1px #b99466}
+.hd2 .hd2-sk small{color:#e9d1a9}
+.hd2 .hd2-side i,.hd2 .hd2-sk .sk i{transform:none;background:radial-gradient(ellipse at 50% 15%,#8052a7,#2c174c);border:1px solid #e6c18a;border-radius:8px;box-shadow:0 2px 5px #080412}
+.hd2 .hd2-side i svg{transform:none}
+.hd2 .hd2-side{right:7px;gap:6px}
+.hd2 .hd2-side button{width:52px}
+.hd2 .hd2-lv .lv b,.hd2 .hd2-lv .pw{-webkit-text-stroke:0;text-shadow:0 2px 4px #0a0414;color:#ffe4a8}
+.hd2 .hd2-pop .in{background:linear-gradient(#302043,#180f2b);color:#fff1df;box-shadow:0 -1px 0 #e6c18a}
+@media(max-height:660px){.hd2 canvas.big{height:calc(100% - 220px - env(safe-area-inset-top))}.hd2 .hd2-side{gap:3px}}
