@@ -6,7 +6,7 @@ const HeroEconomy = (() => {
     norm:{SSR:4,SR:30,R:66},
     fr:{SR:25,R:75},
   };
-  const legendaryGuarantee=10,mythicGuarantee=60,limitedGuarantee=80;
+  const legendaryGuarantee=10,mythicGuarantee=60,limitedGuarantee=120;
   const event={hero:'veira',title:'Собор алых крыльев',start:Date.UTC(2026,10,29),end:Date.UTC(2026,11,29)};
   const events=[event,...['aurielle','lunelle','chrono'].map(hero=>({
     hero,title:'Небесное затмение',start:Date.UTC(2026,10,29),end:Date.UTC(2027,0,11),

@@ -49,7 +49,7 @@ test('summon odds and pity stay isolated between premium and limited banners',()
   assert.equal(economy.roll('norm',.03),'SSR');
   assert.equal(economy.roll('prem',.99,{legendary:9}),'SSR');
   assert.equal(economy.roll('prem',.99,{mythic:59,legendary:9,limited:79}),'UR');
-  assert.equal(economy.roll('lim',.99,{limited:79,mythic:59,legendary:9}),'LIM');
+  assert.equal(economy.roll('lim',.99,{limited:119,mythic:59,legendary:9}),'LIM');
   assert.equal(economy.roll('lim',.002),'LIM');
   assert.equal(economy.advance('prem','UR',{limited:77,mythic:59}).limited,77);
   assert.equal(economy.advance('lim','LIM',{mythic:53,limited:79}).mythic,53);
@@ -265,3 +265,10 @@ test('painted icons use existing assets and fallback gradients stay scoped',()=>
     assert.equal(image.toString('ascii',8,12),'WEBP');
   }
 });
+
+ test('expanded clan catalog has twenty progressively stronger bosses',()=>{
+  const bosses=load('clan-bosses.js','ClanBosses');
+  assert.equal(bosses.stages.length,20);
+  assert.equal(new Set(bosses.stages.map(s=>s.attack)).size,20);
+  bosses.stages.forEach((s,i)=>{assert.ok(s.cap<=s.max);if(i)assert.ok(s.max>bosses.stages[i-1].max);});
+ });

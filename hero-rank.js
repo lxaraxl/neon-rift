@@ -30,7 +30,7 @@ const HeroRank = (() => {
   function badge(rank){
     const digits=rank>10;
     const tone=digits?'neon':rank>5?'red':'gold';
-    const face=digits?'<em aria-hidden="true"></em><strong aria-hidden="true">'+rank+'</strong>':
+    const face=digits?'<span class="rank-crest" aria-hidden="true">✦</span><strong aria-hidden="true">'+rank+'</strong>':
       '<span aria-hidden="true">'+'★'.repeat(rank>5?rank-5:rank)+'</span>';
     return `<span class="hero-rank ${tone}" data-rank="${rank}" role="img" aria-label="${rank} ${rank===4?'звезды':'звёзд'}">${face}</span>`;
   }

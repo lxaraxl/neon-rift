@@ -270,6 +270,12 @@ const NeonAccounts = (() => {
   const listOpenClans=()=>clanRequest('directory');
   const joinOpenClan=id=>joinAndRead('join_open',{destination:id});
   const setClanOpen=open=>clanRequest('set_open',{is_open:open});
+  async function readPublicPlayer(name){
+    if(active?.kind!=='cloud'||!client)throw new Error('Войдите в облачный аккаунт.');
+    const {data,error}=await client.rpc('neon_public_player',{player_name:name});
+    if(error||!data)throw new Error('Профиль недоступен.');
+    return data;
+  }
   async function readArena(){
     if(active?.kind!=='cloud'||!client)throw new Error('Войдите в облачный аккаунт.');
     await sync();
@@ -282,6 +288,11 @@ const NeonAccounts = (() => {
     try{return await readClan()||state}
     catch{return state}
   }
+  const setClanRole=(target,new_role)=>clanRequest('set_role',{target,new_role});
+  const kickClanMember=target=>clanRequest('kick',{target});
+  const rallyClan=()=>clanRequest('rally');
+  const leaveClan=()=>clanRequest('leave');
+  const deleteClan=()=>clanRequest('delete');
   const joinClan=code=>joinAndRead('join',{code});
   const beginClan=(mode,stage)=>clanRequest('begin',{attempt_mode:mode,expected_stage:stage});
   const finishClan=(id,damage)=>clanRequest('finish',{attempt_id:id,reported_damage:damage});
@@ -434,7 +445,7 @@ const NeonAccounts = (() => {
   }
   window.addEventListener('online',()=>{if(queued)sync()});
   return {accents, configured,nickname,validNick,normalizeLogin,deviceSignUp,deviceSignIn,oauth,
-    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,updateClanDesign,joinClan,listOpenClans,joinOpenClan,setClanOpen,readArena,beginClan,finishClan,readChat,sendChat,
+    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,updateClanDesign,joinClan,leaveClan,deleteClan,setClanRole,kickClanMember,rallyClan,listOpenClans,joinOpenClan,setClanOpen,readPublicPlayer,readArena,beginClan,finishClan,readChat,sendChat,
     admin,rewardInbox,redeemPromo,claimRewards,
     get active(){return active},get restoreSave(){return restoreSave}};
 })();

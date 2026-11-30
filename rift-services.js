@@ -104,7 +104,7 @@ function openRiftMail(){
     if(active){
       const status=riftMailStatus(active.id);
       body.innerHTML=`<button class="btn sm gray mail-list">‹ К письмам</button>
-        <article class="service-card"><small>${active.from}</small><h2>${active.title}</h2><p>${active.text}</p>
+        <article class="service-card mail-letter"><img class="mail-letter-seal" src="art/icons/side_mail.png" alt=""><small>${active.from}</small><h2>${active.title}</h2><p>${active.text}</p>
         <div class="service-inset">${rwIcons(active.reward)}</div></article>`;
       foot.hidden=false;
       foot.innerHTML=status.claimed?`<button class="btn gray mail-archive">${archive?'Вернуть во входящие':'В архив'}</button>`:
@@ -117,7 +117,7 @@ function openRiftMail(){
     body.innerHTML=`<nav class="service-tabs" aria-label="Папки почты"><button data-inbox aria-pressed="${!archive}">Входящие <b>${riftMailCount()}</b></button>
       <button data-archive aria-pressed="${archive}">Архив</button><button data-account-mail>От администрации</button></nav>
       ${messages.map(mail=>`<button class="mail-message service-card" data-mail="${mail.id}">
-        <i>${ICON.svg(riftMailStatus(mail.id).claimed?'check':'gift')}</i><span><b>${mail.title}</b><small>${mail.from}</small></span>
+        <i class="mail-art"><img src="art/icons/${riftMailStatus(mail.id).claimed?'side_mail.png':'gift_box.png'}" alt=""></i><span><b>${mail.title}</b><small>${mail.from}</small><span class="mail-reward-mini">${rwIcons(mail.reward)}</span></span>
         <span class="mail-state">${riftMailStatus(mail.id).claimed?'Получено':'Есть награда'}</span></button>`).join('')||'<p class="service-empty">Писем пока нет</p>'}`;
     const pending=messages.filter(mail=>!riftMailStatus(mail.id).claimed);
     foot.hidden=archive;
@@ -347,8 +347,24 @@ function openRiftEvents(){
     {name:'Чат',text:'Город и клан',art:'art/bg_guild.webp',run:openRiftChat},
     {name:'Новые режимы',text:'Открытия кампании',art:'art/bg_dungeons.webp',run:openFeatures},
   ];
-  body.innerHTML=entries.map(({name,text,art,feature},i)=>`<button type="button" class="event-entry ${feature?'featured':''}" data-event="${i}">
-    <img src="${art}" alt="" loading="lazy"><span><b>${name}</b><small>${text}</small></span><i aria-hidden="true">›</i></button>`).join('');
+  const previews={
+    'Собор алых крыльев':['Лимитированный герой','hero_choice.png','Призывайте в лимитированном баннере'],
+    'Небесное затмение':['Герои события','hero_choice.png','Откройте зал события и выполняйте условия'],
+    'Награды за вход':['Билеты, алмазы, ресурсы','res_ticket.png','Заходите ежедневно и забирайте награду'],
+    'Календарь призыва':[CALENDAR_TOTAL+' билетов','res_ticket_premium.png','Выполняйте условия календаря'],
+    'Тайник Разлома':['Случайные награды','gift_box.png','Открывайте тайник бесплатно или за ключи'],
+    'Быстрые рейды':['Золото и опыт','res_credits_big.png','Используйте бесплатный или платный рейд'],
+    'Почта':['Вложения','gift_box.png','Откройте письмо и заберите вложение'],
+    'Ежедневные цели':['Алмазы, билеты, ядра','res_gems.png','Выполняйте задания и собирайте сундуки'],
+    'Пропуск':['Награды уровней','gift_box.png','Получайте опыт за ежедневные задания'],
+    'Маршруты наград':['Награды прогресса','gift_box.png','Проходите кампанию, арену и Разлом'],
+    'Достижения':['Награды достижений','gift_box.png','Выполняйте условия достижений'],
+    'Курьерские задания':['Награды поручений','gift_box.png','Отправляйте отряд на поручения'],
+    'Кузница':['Чипы, импланты, осколки','res_forge.png','Создавайте предметы из материалов'],
+    'Ассистент':['Доступные ежедневные награды','gift_box.png','Соберите готовые награды']
+  };
+  body.innerHTML=entries.map(({name,text,art,feature},i)=>{const p=previews[name];return `<button type="button" class="event-entry ${feature?'featured':''}" data-event="${i}">
+    <img src="${art}" alt="" loading="lazy"><span><b>${name}</b><small>${text}</small>${p?`<span class="event-reward-preview" style="display:flex;align-items:center;gap:5px;margin-top:5px;color:#ffe0a4;font-size:11px"><img src="art/icons/${p[1]}" alt="" style="width:25px;height:25px;object-fit:contain;position:static;flex:none">${p[0]}</span><small style="display:block;margin-top:3px;color:#e1cce8">Как получить: ${p[2]}</small>`:''}</span><i aria-hidden="true">›</i></button>`}).join('');
   body.querySelectorAll('[data-event]').forEach(button=>button.onclick=()=>{close();entries[+button.dataset.event].run()});
 }
 
@@ -390,8 +406,9 @@ function openRiftChat(){
       feed.dataset.last=newest;
       const atEnd=feed.scrollHeight-feed.scrollTop-feed.clientHeight<120;
       feed.innerHTML=rows.slice().reverse().map(message=>`<article class="chat-message ${message.own?'own':''}"><header>
-        <b>${safeText(message.author)}</b><time>${new Date(message.sent_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time></header>
+        <button type="button" class="chat-author" data-public-name="${safeText(message.author)}">${safeText(message.author)}</button><time>${new Date(message.sent_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time></header>
         <p>${safeText(message.body)}</p></article>`).join('')||'<p class="service-empty">Пока тихо. Начните разговор.</p>';
+      feed.querySelectorAll('[data-public-name]').forEach(btn=>btn.onclick=()=>openPublicPlayer(btn.dataset.publicName));
       if(atEnd)feed.scrollTop=feed.scrollHeight;
     }catch(error){
       if(root.isConnected&&version===readVersion)status.textContent=error.message;

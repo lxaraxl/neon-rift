@@ -643,9 +643,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .eli{width:1.25em;height:1.25em;vertical-align:-.28em;object-fit:contain;display:inline-block}
 .hc .el .eli,.hd2-name i .eli{width:100%;height:100%;vertical-align:0}
 .bgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start;padding:2px}
-.bgc{aspect-ratio:.82;background:#2a1640 no-repeat top/100% auto;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8%;text-align:center;color:#5a1e06}
+.bgc{box-sizing:border-box;min-width:0;width:100%;border:0;overflow:hidden;aspect-ratio:.82;background:#2a1640 no-repeat top/100% auto;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8%;text-align:center;color:#5a1e06}
 .bgc .bgi{width:62%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}.bgc .bgi .ri,.bgc .bgi img{width:100%!important;height:100%!important}
-.bgc b{font:700 14px Philosopher,serif;color:#fff;text-shadow:0 1px 2px #000;margin-top:2px}.bgc small{font:700 10px/1.1 Manrope;color:#ffe9a8;padding:0 2px}
+.bgc b{font:700 14px Philosopher,serif;color:#fff;text-shadow:0 1px 2px #000;margin-top:2px}.bgc small{font:700 10px/1.15 Manrope;color:#ffe9a8;padding:0 3px;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bgc:focus-visible{outline:2px solid #ffe089;outline-offset:-2px}.bgc .bgi{flex-shrink:0}.bgc b{max-width:100%;font-size:clamp(10px,3vw,14px)}
 .form .fring{display:none}
 .b-result.win{background:linear-gradient(rgba(20,6,40,.15),rgba(20,6,40,.25) 45%,rgba(20,6,40,.6)),url(art/bg_result_win.webp) center top/cover no-repeat!important}
 .b-result.lose{background:linear-gradient(rgba(10,6,30,.25),rgba(10,6,30,.35) 45%,rgba(10,6,30,.65)),url(art/bg_result_lose.webp) center top/cover no-repeat!important}
@@ -729,7 +729,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .hero-rank.red{color:#ff738c;text-shadow:0 1px 1px #490c22,0 0 7px #ff426475}
 .hero-rank.neon{min-width:26px;padding:2px 4px;color:#f4dcff;border-radius:5px;background:linear-gradient(135deg,#392250,#573776);box-shadow:inset 0 0 0 1px #ab79dd60;text-shadow:none}
 .hero-rank.neon em{display:block;width:.38em;height:.38em;margin:0 2px;background:#a5edff;border-radius:1px;transform:rotate(45deg);box-shadow:0 0 7px #85d9fa90}
-.hero-rank.neon strong{font-variant-numeric:tabular-nums}
+.hero-rank.neon strong{font-variant-numeric:tabular-nums;font-size:.85em}.hero-rank.neon span{color:#e6b5ff;letter-spacing:0;font-size:.85em;text-shadow:0 0 5px #ae70ff}
 .hero-rank-head{display:flex;justify-content:center;margin-top:4px}
 .hero-rank-head .hero-rank{font-size:18px;min-height:22px}
 .hd2-sk .rank-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -901,4 +901,17 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .clan-boss-controls .btn{flex:1;min-height:43px}.clan-boss-controls .btn:disabled{opacity:.5}.clan-boss-controls p{color:#e8d2f8}
 .clan-chain-complete{display:grid;justify-items:center;gap:6px;padding:20px}.clan-chain-complete>.ico,.clan-chain-complete>span{width:52px;height:52px}
 .clan-invitation input{flex:1;min-width:0;padding:6px;border:1px solid #824f93;border-radius:6px;background:#fff4dc;color:#3c2255}
+
+.hero-rank.neon{--crest:#e9c5ff;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:36px;padding:2px 7px;border:1px solid var(--crest);border-radius:3px 9px;background:linear-gradient(115deg,#21152e,#48315b 50%,#21152e);color:var(--crest);box-shadow:0 0 5px #b780da44,inset 0 0 5px #ffffff12}.hero-rank.neon .rank-crest{color:var(--crest);font-size:1.1em;line-height:1;text-shadow:0 0 6px var(--crest)}.hero-rank.neon strong{font-size:1em;line-height:1;font-weight:800}.hero-rank[data-rank="13"],.hero-rank[data-rank="14"]{--crest:#a8eaff}.hero-rank[data-rank="15"]{--crest:#ffe09a;background:linear-gradient(115deg,#302017,#70502c,#302017)}
+
+/* Separate rarity, portrait and rank into independent card zones. */
+.hc.ranked-card[data-r]{display:grid;grid-template-rows:20px minmax(0,1fr) 18px 13px;justify-items:center;align-items:center;justify-content:stretch;min-width:0;isolation:isolate;padding:3px 4px 4px;aspect-ratio:.72}
+.hc.ranked-card[data-r]>.rb{position:absolute;top:4px;left:4px;z-index:5;max-width:calc(100% - 24px);white-space:nowrap;line-height:13px}
+.hc.ranked-card[data-r]>.el{position:absolute;top:4px;right:4px;z-index:5}
+.hc.ranked-card[data-r]>.collection-mini,.hc.ranked-card[data-r]>.showcase{inset:21px 0 35px;width:100%;height:calc(100% - 56px);object-fit:contain;z-index:1}
+.hc.ranked-card[data-r]>.hero-rank{grid-row:3;position:relative;z-index:4;max-width:100%;font-size:clamp(8px,2.5vw,12px);letter-spacing:0;gap:1px}
+.hc.ranked-card[data-r]>.lv{grid-row:4;position:relative;z-index:4;margin:0;line-height:12px}
+.hc.ranked-card[data-r="LIM"]{border:1px solid #e5bd81;background:radial-gradient(ellipse at 50% 45%,#71475b,#2d193b 75%);box-shadow:inset 0 0 12px #e8a87522,0 2px 6px #170d24!important}
+.hc.ranked-card[data-r="LIM"]>.rb{color:#ffe4aa!important;border:1px solid #d7ae75;background:linear-gradient(120deg,#573246,#30203e);border-radius:3px 7px;padding:0 4px;font-size:8px;text-shadow:0 1px 2px #160b20}
+.hc.ranked-card[data-r]>.hero-rank.neon{padding:2px 4px;min-width:28px;gap:3px}
 </style><link rel="stylesheet" href="rift-upgrade.css?v=clan-metal"><link rel="preload" as="image" href="art/bg_city.webp"></head><body><div id="app"></div><script src="miniatures.js?v=eclipse"></script><script src="battle-layout.js?v=arena2"></script><script src="hero-movement.js?v=silas-weight"></script><script src="hero-effects.js?v=veira"></script><script src="companion-motion.js?v=1"></script><script src="combat-animation.js?v=sister-flight"></script><script src="account-config.js?v=neon-cloud"></script><script src="accounts.js?v=clan-design"></script><script src="clan-bosses.js?v=1"></script><script src="clan-design.js?v=2"></script><script src="hero-rank.js?v=level-caps"></script><script src="hero-economy.js?v=eclipse"></script><script src="eclipse-event.js?v=1"></script><script src="rift-services.js?v=embrace"></script><script src="hero-showcase.js?v=motion1"></script><script src="portrait-rig.js?v=eclipse"></script><script src="eclipse-scene.js?v=lift60"></script><script src="profile-motion.js?v=embrace"></script><script src="title-chase.js?v=avenue"></script><script src="camp-patrol.js?v=motion2"></script><script src="frame-guard.js"></script><script src="game.js?v=clan-metal"></script></body></html>
