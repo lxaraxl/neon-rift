@@ -141,3 +141,15 @@
 .premium-battle .b-ctrl button:disabled,.premium-arena .arena-player .btn.gold:disabled{opacity:.55;cursor:default}
 .premium-arena button:focus-visible,.premium-battle button:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
 @media(max-width:390px){.premium-arena .arena-player{padding:7px;gap:5px}.premium-arena .arena-player .enemies{gap:3px}.premium-arena .arena-player .enemies img{width:29px;height:29px}.premium-battle .result-footer{padding-inline:10px}.premium-battle .battle-result-emblem{width:54px;height:54px}.premium-battle .battle-result-emblem svg{width:36px;height:36px}}
+
+/* Arena cascade fix — override legacy important card styles */
+.premium-arena.gacha.arena-screen{background:linear-gradient(180deg,#160b2955,#10091fdd),url(art/bg_arena_release.webp) center top/cover no-repeat!important}
+.premium-arena .li{background:linear-gradient(120deg,#38254c,#1c102d)!important;color:#fff0df!important;border:1px solid #d5af78!important;box-shadow:inset 0 0 0 2px #160c28,0 3px 8px #08041255!important}
+.premium-arena .arena-player .tx{flex:1;overflow-wrap:anywhere}
+.premium-arena .arena-player .tx small{color:#e5cce9}
+.premium-arena .arena-player .btn.gold{flex:none}
+.premium-battle .result-footer .rw{background:linear-gradient(145deg,#513667,#241630)!important;border:1px solid #d5af78!important;color:#fff0d6!important;box-shadow:inset 0 1px 0 #f3cf9033!important}
+.premium-battle .result-footer .rw b{color:#ffe4ad!important}
+.premium-battle .result-footer .rw small{color:#e5cce9}
+.premium-battle .lose .battle-result-emblem{background:radial-gradient(ellipse,#765475,#2e203c);border-color:#bca2cb;box-shadow:0 0 18px #9b75b144}
+@media(max-width:390px){.premium-battle .b-side{padding:0 4px;gap:4px}.premium-battle .b-side i{width:15px;height:15px}.premium-battle .result-mvp{padding:6px;gap:6px}}
