@@ -419,8 +419,8 @@ const ProfileMotion = (() => {
         const t=(elapsed/4600)%1, a=t*TAU;
         const smooth=x=>x*x*(3-2*x);
         const lift=box.h*(t<.58?.045-.09*smooth(t/.58):-.045+.09*smooth((t-.58)/.42));
-        const thrust=t<.48?0:t<.72?Math.sin(Math.PI*(t-.48)/.24):0;
-        const flap=.018*Math.sin(a)+.13*thrust;
+        const thrust=t<.38||t>.84?0:Math.pow(Math.sin(Math.PI*(t-.38)/.46),2);
+        const flap=.008*Math.sin(a)+.047*thrust;
         const floorY=box.y+box.h*.956;
         g.save();g.translate(box.x+box.w*.47,floorY);g.scale(1,.24);g.rotate(elapsed*.00065);g.strokeStyle='#e9aaff';g.shadowColor='#c86cff';g.shadowBlur=8*dpr;g.lineWidth=1.5*dpr;
         const radius=box.w*.31;for(const r of [1,.86,.55]){g.beginPath();g.arc(0,0,radius*r,0,TAU);g.stroke();}for(let j=0;j<12;j++){g.save();g.rotate(j*TAU/12);g.beginPath();g.moveTo(radius*.87,0);g.lineTo(radius*.94,-radius*.035);g.lineTo(radius,0);g.lineTo(radius*.94,radius*.035);g.closePath();g.stroke();g.restore();}g.restore();
