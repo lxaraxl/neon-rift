@@ -2817,6 +2817,12 @@ function openIdentity(onReady,{dismissible=false}={}){
   render();
 }
 
+async function openPublicPlayer(name){
+  try{
+    const p=await NeonAccounts.readPublicPlayer(name),team=(p.team||[]).filter(h=>HMAP[h.id]),vip=VIP_THRESHOLDS.reduce((v,t,i)=>Number(p.vipXP)>=t?i:v,0);
+    modal('Профиль игрока',`<div class="card" style="text-align:center"><img src="${heroImg(HMAP[p.avatar]?p.avatar:team[0]?.id||'pixel')}" style="width:86px;height:86px;object-fit:cover;border-radius:12px;border:2px solid #d9b67e" alt=""><h2>${safeText(p.nickname)}</h2><p>Уровень ${Number(p.level)||1} · VIP ${vip}</p></div><h2>Боевой состав</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${team.map(h=>`<div class="card" style="text-align:center"><img src="${heroImg(h.id)}" alt="" style="width:100%;max-width:110px;aspect-ratio:1;object-fit:cover;border-radius:8px"><b style="display:block">${safeText(HMAP[h.id].name)}</b><small>Ур. ${Number(h.lvl)||1} · ★ ${Number(h.star)||0}</small></div>`).join('')||'<p>Состав пока не сохранён</p>'}</div>`,[{t:'Закрыть',c:'gray'}]);
+  }catch(e){toast(e.message)}
+}
 function openPlayerProfile(){
   const identity=NeonAccounts.active;
   let avatar=HMAP[S.profile?.avatar]?S.profile.avatar:S.team.find(Boolean)||'pixel';
@@ -3907,11 +3913,12 @@ function openArena(){
     o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">Попыток: ${S.daily.arena}/5</span></div>
     <div class="arena-heading">${ICON.svg('trophy')}<div class="title-neon">Арена Неона</div><p>Ваш рейтинг · <b>${S.arena.pts}</b></p></div>
     <div class="row arena-subhead"><div class="h2 sp">Соперники</div>${signedIn?`<button class="btn sm cyan rf" ${loading||busy?'disabled':''}>${ICON.svg('refresh','ri')} Обновить</button>`:''}</div>
-    ${!signedIn?'<div class="card">Войдите в облачный аккаунт, чтобы сразиться с отрядами игроков.</div>':loading?'<div class="card" role="status">Загружаем игроков…</div>':error?`<div class="card" role="status">${safeText(error)}</div>`:opponents.length?opponents.map((op,i)=>`<div class="li arena-player"><div class="tx"><b>${safeText(op.nickname)}</b><small>Рейтинг ${op.rating} · ${ICON.svg('sword','ri')} ${fmt(op.power)}</small><div class="enemies">${op.team.map(u=>`<img src="${heroImg(u.hid)}" alt="${safeText(u.name)}">`).join('')}</div></div><button class="btn sm gold" data-o="${i}" ${busy||!S.daily.arena?'disabled':''}>Бой</button></div>`).join(''):'<div class="card">Пока нет соперников с сохранённым отрядом.</div>'}
+    ${!signedIn?'<div class="card">Войдите в облачный аккаунт, чтобы сразиться с отрядами игроков.</div>':loading?'<div class="card" role="status">Загружаем игроков…</div>':error?`<div class="card" role="status">${safeText(error)}</div>`:opponents.length?opponents.map((op,i)=>`<div class="li arena-player"><div class="tx"><button type="button" class="btn sm gray" data-public-name="${safeText(op.nickname)}">${safeText(op.nickname)}</button><small>Рейтинг ${op.rating} · ${ICON.svg('sword','ri')} ${fmt(op.power)}</small><div class="enemies">${op.team.map(u=>`<img src="${heroImg(u.hid)}" alt="${safeText(u.name)}">`).join('')}</div></div><button class="btn sm gold" data-o="${i}" ${busy||!S.daily.arena?'disabled':''}>Бой</button></div>`).join(''):'<div class="card">Пока нет соперников с сохранённым отрядом.</div>'}
     ${leaders.length?`<div class="h2">Рейтинг игроков</div>${leaders.map((x,i)=>`<div class="li"><b class="arena-place">${i+1}</b><div class="tx"><b>${safeText(x.nickname)}${x.me?' (вы)':''}</b></div><span class="arena-score">${x.rating}</span></div>`).join('')}`:''}`;
     $('.back',o).onclick=()=>{o.remove();refresh()};
     const refreshButton=$('.rf',o);
     if(refreshButton)refreshButton.onclick=loadPlayers;
+    o.querySelectorAll('[data-public-name]').forEach(btn=>btn.onclick=()=>openPublicPlayer(btn.dataset.publicName));
     o.querySelectorAll('[data-o]').forEach(button=>button.onclick=()=>fight(opponents[Number(button.dataset.o)]));
   }
   async function loadPlayers(){
@@ -4120,9 +4127,10 @@ function openGuild(){
       B.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=items[+b.dataset.i];if(S.guildCoins<x.c){toast('Не хватает жетонов');return}S.guildCoins-=x.c;showRewards(grant(x.it));render();renderTop()})}
     if(gTab==='mem'){
       const players=clan?.members||[],roles={leader:'Глава',deputy:'Заместитель',elder:'Старейшина',member:'Участник'};
-      B.innerHTML=`${players.length?players.map(b=>`<div class="li"><div class="ic">${ICON.svg('user')}</div><div class="tx"><b>${safeText(b.name)}</b><small>${roles[b.role]||(b.leader?'Глава':'Участник')}</small></div>${b.id&&!b.leader&&(clan.leader||clan.role==='deputy'&&['member','elder'].includes(b.role))?`<button class="btn sm gray" data-member="${safeText(b.id)}">Управление</button>`:''}</div>`).join(''):'<div class="card">Список появится после вступления в клан.</div>'}
+      B.innerHTML=`${players.length?players.map(b=>`<div class="li"><div class="ic">${ICON.svg('user')}</div><div class="tx"><button type="button" class="btn sm gray" data-public-name="${safeText(b.name)}">${safeText(b.name)}</button><small>${roles[b.role]||(b.leader?'Глава':'Участник')}</small></div>${b.id&&!b.leader&&(clan.leader||clan.role==='deputy'&&['member','elder'].includes(b.role))?`<button class="btn sm gray" data-member="${safeText(b.id)}">Управление</button>`:''}</div>`).join(''):'<div class="card">Список появится после вступления в клан.</div>'}
         ${clan?.leader&&typeof clan.openJoin==='boolean'?`<section class="card clan-access"><b>Настройки вступления</b><label><input type="checkbox" class="join-mode" ${clan.openJoin?'checked':''}> Открытый клан</label><small>Игроки смогут вступить из списка открытых кланов.</small><div class="clan-error" role="alert"></div></section>`:''}
         ${clan?.invite?`<section class="card clan-invitation"><b>Приглашение в клан</b><div class="row"><input readonly aria-label="Код приглашения" value="${safeText(clan.invite)}"><button class="btn sm cyan copy-invite">Копировать</button></div></section>`:''}`;
+      B.querySelectorAll('[data-public-name]').forEach(btn=>btn.onclick=()=>openPublicPlayer(btn.dataset.publicName));
       async function memberAction(fn){if(busy||fetching)return;busy=true;try{receive(await fn());render()}catch(e){toast(e.message)}finally{busy=false}}
       B.querySelectorAll('[data-member]').forEach(btn=>btn.onclick=()=>{
         const target=players.find(p=>p.id===btn.dataset.member);if(!target)return;
