@@ -3627,21 +3627,20 @@ function pullAnim(cards,onDone,again){
     opening=setTimeout(showFrame, cards.some(legendary)?1800:1250);
     return;
   }
-  o.innerHTML=`<div class="pull-stage ${tavern?'tavern-cinematic':''}" style="--drop:${color}">${tavern?`<div class="tavern-room" aria-hidden="true"><div class="tavern-window"></div><div class="tavern-lamp left"></div><div class="tavern-lamp right"></div></div><div class="tavern-dust" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><div class="tavern-counter" aria-hidden="true"></div><div class="tavern-caption">Таверна странников</div>`:''}<div class="pull-relic" aria-hidden="true">${ICON.svg(tavern?'riftSpark':'nestSeal')}</div>
-    ${best.rar==='LIM'?'<div class="scarlet-petals" aria-hidden="true">'+Array.from({length:9},(_,i)=>`<i style="--petal:${i};--row:${i%3}"></i>`).join('')+'</div>':''}</div>
-    <button class="btn gray pull-skip">Пропустить анимацию</button>`;
-  const stage=$('.pull-stage',o),skip=$('.pull-skip',o);
-  skip.onclick=result;skip.focus({preventScroll:true});
-  const preview=el(`<figure class="pull-preview"><img src="${tavern?bigOrSmall(best.id):best.img}" alt=""><figcaption><span class="rarity">${best.rar==='LIM'?'✦ Лимитированная':best.rar}</span><b>${best.name}</b></figcaption></figure>`);
-  const image=$('img',preview);
-  const imageReady=image.decode?.().catch(()=>{})||Promise.resolve();
-  opening=setTimeout(async ()=>{
-    await Promise.race([imageReady,new Promise(resolve=>setTimeout(resolve,180))]);
-    if(closed||!o.dataset.scene)return;
-    stage.appendChild(preview);stage.classList.add('is-open');
-    rare?SFX.ur():SFX.click();
-    ending=setTimeout(result,tavern?(rare?2700:1700):rare?1150:620);
-  },tavern?(rare?1400:850):rare?930:240);
+  o.dataset.scene='nest';
+  let frame=0,ready=false;
+  function hatch(){
+    if(closed||o.dataset.scene!=='nest')return;
+    clear();ready=false;
+    const c=cards[frame],gold=c.rar==='UR',tone=gold?'#ffd36c':RAR[c.rar].c;
+    o.innerHTML=`<div class="nest-reveal ${gold?'nest-legend':''}" style="--nest-color:${tone}"><div class="nest-motes" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><div class="nest-heading">АСТРАЛЬНОЕ ГНЕЗДО <small>${frame+1} / ${cards.length}</small></div><div class="nest-progress">${cards.map((_,i)=>`<i class="${i===frame?'current':i<frame?'seen':''}"></i>`).join('')}</div><button class="nest-next" type="button" aria-label="Следующий спрайт"><div class="nest-orbit"></div><div class="nest-pedestal"></div><div class="nest-egg" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 100 130"><path d="M53 8L43 39 61 53 39 78 54 93 45 122" fill="none" stroke="currentColor" stroke-width="3"/></svg></div><div class="nest-burst"></div><div class="nest-creature"><img src="${c.img}" alt=""></div><div class="nest-info"><span>${gold?'ЛЕГЕНДАРНЫЙ · UR':c.rar}</span><strong>${safeText(c.name)}</strong><small>${c.isNew?'Новый спрайт':'+10 осколков'}</small><em>${frame+1===cards.length?'Нажми для результатов':'Нажми для следующего яйца'} ›</em></div></button></div><button class="btn gray pull-skip nest-skip">Пропустить</button>`;
+    $('.nest-skip',o).onclick=result;
+    const next=$('.nest-next',o);
+    next.onclick=()=>{if(!ready)return;if(++frame>=cards.length)result();else hatch()};
+    next.focus({preventScroll:true});
+    opening=setTimeout(()=>{if(closed||o.dataset.scene!=='nest')return;$('.nest-reveal',o).classList.add('hatched');gold?SFX.ur():SFX.click();ending=setTimeout(()=>{ready=true},gold?900:500)},gold?1450:850);
+  }
+  hatch();
 }
 
 // ---------- SPRITES ----------
