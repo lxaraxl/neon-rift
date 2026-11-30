@@ -2494,11 +2494,12 @@ const Battle=(()=>{
       if(!u.dead&&alpha>0){
         const bw=w*.62,bx=X-bw/2,by=Y-h*1.06-4*DPR,bh=6*DPR;
         g.fillStyle='rgba(8,4,20,.8)';g.beginPath();g.roundRect(bx-1.5*DPR,by-1.5*DPR,bw+3*DPR,bh+6*DPR,4*DPR);g.fill();
-        const hp=Math.max(0,u.hp/u.maxhp);
-        g.fillStyle=u.side==='a'?'#5fe79b':'#ff6e85';
+        const hp=Math.max(0,Math.min(1,u.hp/u.maxhp));
+        g.strokeStyle='#c8a36e';g.lineWidth=.8*DPR;g.beginPath();g.roundRect(bx-1*DPR,by-1*DPR,bw+2*DPR,bh+2*DPR,3*DPR);g.stroke();
+        const healthGradient=g.createLinearGradient(0,by,0,by+bh);healthGradient.addColorStop(0,u.side==='a'?'#b3ffcb':'#ffb0bb');healthGradient.addColorStop(1,u.side==='a'?'#25965d':'#b92b58');g.fillStyle=healthGradient;
         g.beginPath();g.roundRect(bx,by,bw*hp,bh,3*DPR);g.fill();
         if(u.s.shield>0){g.fillStyle='rgba(190,230,255,.85)';g.fillRect(bx,by,Math.min(bw,bw*u.s.shield/u.maxhp),2*DPR)}
-        g.fillStyle=u.energy>=100?'#fff27a':'#ffb020';g.fillRect(bx,by+bh+1.2*DPR,bw*u.energy/100,2*DPR);
+        g.fillStyle='#32243d';g.fillRect(bx,by+bh+2*DPR,bw,2.5*DPR);g.fillStyle=u.energy>=100?'#fff4c4':'#e6b66e';g.fillRect(bx,by+bh+2*DPR,bw*Math.max(0,Math.min(1,u.energy/100)),2.5*DPR);
         g.fillStyle=ec;g.shadowColor=ec;g.shadowBlur=6*DPR;g.beginPath();g.arc(bx-7*DPR,by+bh/2+1*DPR,7*DPR,0,7);g.fill();g.shadowBlur=0;g.strokeStyle='#fff';g.lineWidth=1.2*DPR;g.stroke();if(u.lvl){g.fillStyle='#fff';g.font=`900 ${6.5*DPR}px Manrope,system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(u.lvl>999?'∞':u.lvl,bx-7*DPR,by+bh/2+1.3*DPR);g.textBaseline='alphabetic'}
         const ics=[];if(u.s.stun>0)ics.push('stun');if(u.s.burn&&u.s.burn.t>0)ics.push('burn');if(u.s.fragile>0)ics.push('fragile');if(u.s.atkUp>0)ics.push('up');if(u.s.weak>0)ics.push('down');if(u.s.shield>0)ics.push('shield');
         ics.forEach((k,i)=>STICON(g,k,X+(i-(ics.length-1)/2)*15*DPR,by-9*DPR,6.5*DPR,t))
@@ -2604,7 +2605,7 @@ const Battle=(()=>{
     if(buffsA&&buffsA.sprite2&&sprites.a)sprites.a.double=true;
     syn={a:synergy('a'),e:synergy('e')};
     if(!headless){
-      ov=document.createElement('div');ov.id='battle';ov.innerHTML=`<canvas class="b-sprites" aria-hidden="true"></canvas>
+      ov=document.createElement('div');ov.id='battle';ov.classList.add('premium-battle');ov.innerHTML=`<canvas class="b-sprites" aria-hidden="true"></canvas>
       <div class="b-top"><div class="b-vs"><span class="b-side a"><i></i><b>${safeText(S.name||'Игрок')}</b></span><em>VS</em><span class="b-side e"><b>${safeText(o.title||'Битва')}</b><i></i></span></div><div class="b-round">1/${maxRounds} раунд</div></div>
       <div class="b-total"><small>Общий урон</small><b>0</b></div>
       <div class="b-meter"></div>
@@ -2674,7 +2675,7 @@ const Battle=(()=>{
       const resultRewards=rewards&&rewards.length?rwHtml(rewards,'r-rew'):'';
       const el=document.createElement('div');el.className='b-result '+(res.win?'win':'lose');
       el.innerHTML=`<div class="result-scroll">
-        <h1 class="r-head">${safeText(o.resultTitle||(res.win?'ПОБЕДА':'ПОРАЖЕНИЕ'))}</h1>
+        <div class="battle-result-emblem" aria-hidden="true">${ICON.svg(res.win?'trophy':'battle')}</div><h1 class="r-head">${safeText(o.resultTitle||(res.win?'ПОБЕДА':'ПОРАЖЕНИЕ'))}</h1>
         ${o.resultSub?`<div class="r-sub">${safeText(o.resultSub)}</div>`:''}
         ${m?`<section class="result-mvp"><div class="result-mvp-art"><img src="${m.hid?bigOrSmall(m.hid):monImg(m)}" alt=""></div><div><span class="result-mvp-chip">MVP</span><b class="result-mvp-name">${m.name}</b><div class="result-mvp-dmg">Урон ${fmt(m.dmg)}<span>${(m.dmg/Math.max(1,total)*100).toFixed(1)}% урона отряда</span></div></div></section>`:''}
         <section class="r-bars"><h2>Урон отряда</h2>${res.ally.map(u=>`<div class="mrow" aria-label="${u.name} · ${fmt(u.dmg)}"><img src="${monImg(u)}" alt=""><i style="width:${u.dmg/mx*100}%;background:${ELEM[u.el]?.c||'#b79dff'}"></i><span>${fmt(u.dmg)}</span></div>`).join('')}</section>
@@ -3881,12 +3882,12 @@ function arenaSquad(entries){
 }
 function openArena(){
   if(modeLock('arena')||!teamCheck())return;
-  const o=el('<section class="gacha arena-screen"></section>');$('#app').appendChild(o);
+  const o=el('<section class="gacha arena-screen premium-arena"></section>');$('#app').appendChild(o);
   const signedIn=NeonAccounts.active?.kind==='cloud';
   let opponents=[],leaders=[],loading=false,busy=false,error='';
   function render(){
     o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">Попыток: ${S.daily.arena}/5</span></div>
-    <div class="arena-heading">${ICON.svg('trophy')}<div class="title-neon">Арена Неона</div><p>Ваш рейтинг · <b>${S.arena.pts}</b></p></div>
+    <div class="arena-heading"><small class="arena-kicker">NEON RIFT · PvP</small>${ICON.svg('trophy')}<div class="title-neon">Арена Неона</div><p>Ваш рейтинг · <b>${S.arena.pts}</b></p></div>
     <div class="row arena-subhead"><div class="h2 sp">Соперники</div>${signedIn?`<button class="btn sm cyan rf" ${loading||busy?'disabled':''}>${ICON.svg('refresh','ri')} Обновить</button>`:''}</div>
     ${!signedIn?'<div class="card">Войдите в облачный аккаунт, чтобы сразиться с отрядами игроков.</div>':loading?'<div class="card" role="status">Загружаем игроков…</div>':error?`<div class="card" role="status">${safeText(error)}</div>`:opponents.length?opponents.map((op,i)=>`<div class="li arena-player"><div class="tx"><button type="button" class="btn sm gray" data-public-name="${safeText(op.nickname)}">${safeText(op.nickname)}</button><small>Рейтинг ${op.rating} · ${ICON.svg('sword','ri')} ${fmt(op.power)}</small><div class="enemies">${op.team.map(u=>`<img src="${heroImg(u.hid)}" alt="${safeText(u.name)}">`).join('')}</div></div><button class="btn sm gold" data-o="${i}" ${busy||!S.daily.arena?'disabled':''}>Бой</button></div>`).join(''):'<div class="card">Пока нет соперников с сохранённым отрядом.</div>'}
     ${leaders.length?`<div class="h2">Рейтинг игроков</div>${leaders.map((x,i)=>`<div class="li"><b class="arena-place">${i+1}</b><div class="tx"><button type="button" class="btn sm gray" data-public-name="${safeText(x.nickname)}">${safeText(x.nickname)}${x.me?' (вы)':''}</button></div><span class="arena-score">${x.rating}</span></div>`).join('')}`:''}`;
