@@ -4123,6 +4123,21 @@ function openGuild(){
       B.innerHTML=`${players.length?players.map(b=>`<div class="li"><div class="ic">${ICON.svg('user')}</div><div class="tx"><b>${safeText(b.name)}</b><small>${b.leader?'Глава':'Участник'}</small></div></div>`).join(''):'<div class="card">Список появится после вступления в клан.</div>'}
         ${clan?.leader&&typeof clan.openJoin==='boolean'?`<section class="card clan-access"><b>Настройки вступления</b><label><input type="checkbox" class="join-mode" ${clan.openJoin?'checked':''}> Открытый клан</label><small>Игроки смогут вступить из списка открытых кланов.</small><div class="clan-error" role="alert"></div></section>`:''}
         ${clan?.invite?`<section class="card clan-invitation"><b>Приглашение в клан</b><div class="row"><input readonly aria-label="Код приглашения" value="${safeText(clan.invite)}"><button class="btn sm cyan copy-invite">Копировать</button></div></section>`:''}`;
+      if(cloudClan&&clan){
+        const action=el('<button class="btn gray clan-membership-action" style="width:100%;margin-top:12px">'+(clan.leader?'Удалить клан':'Покинуть клан')+'</button>');
+        B.appendChild(action);
+        action.onclick=()=>{
+          if(busy||fetching||S.guild.bossSubmission||clan.pending){toast('Сначала завершите текущую попытку');return}
+          const leader=clan.leader;
+          modal(leader?'Удаление клана':'Выход из клана',leader?'Клан, его состав и прогресс боссов будут удалены. Это действие необратимо.':'Вы покинете клан. Продолжить?',[{t:'Отмена',c:'gray'},{t:leader?'Удалить':'Выйти',c:'gold',fn:async()=>{
+            if(busy||fetching||!clan||clan.leader!==leader)return;
+            busy=true;action.disabled=true;
+            try{await (leader?NeonAccounts.deleteClan():NeonAccounts.leaveClan());receive(null);gTab='clan-boss';toast(leader?'Клан удалён':'Вы покинули клан');render()}
+            catch(e){toast(e.message)}
+            finally{busy=false;action.disabled=false}
+          }}]);
+        };
+      }
       const mode=$('.join-mode',B);
       if(mode)mode.onchange=async()=>{
         if(busy||fetching){mode.checked=clan.openJoin;return}
