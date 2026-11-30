@@ -153,3 +153,33 @@
 .premium-battle .result-footer .rw small{color:#e5cce9}
 .premium-battle .lose .battle-result-emblem{background:radial-gradient(ellipse,#765475,#2e203c);border-color:#bca2cb;box-shadow:0 0 18px #9b75b144}
 @media(max-width:390px){.premium-battle .b-side{padding:0 4px;gap:4px}.premium-battle .b-side i{width:15px;height:15px}.premium-battle .result-mvp{padding:6px;gap:6px}}
+
+/* 3.0.5 — clan hall, existing controls and boss route */
+.clan-screen .card,.clan-screen .li{background:linear-gradient(145deg,#39264e,#20132f)!important;color:#fff0df!important;border:1px solid #c6a16e!important;box-shadow:inset 0 0 0 2px #170e29,0 3px 8px #08041255!important;border-radius:10px}
+.clan-screen .clan-card{background:radial-gradient(ellipse at 12% 25%,#78519a,#2c1b42 55%,#1a102a)!important}
+.clan-screen .clan-card .mut,.clan-screen .body .mut,.clan-screen .li small,.clan-screen .card small{color:#e5cce9}
+.clan-screen .clan-emblem{filter:drop-shadow(0 2px 5px #10071e)}
+.clan-screen .clan-tabs button{border:1px solid #a98a67;border-radius:7px;background:linear-gradient(#49305f,#241633);color:#f2dfed;min-height:44px}
+.clan-screen .clan-tabs button.on{background:linear-gradient(#ffe8b6,#b88b54);color:#392039;border-color:#ffe4ad}
+.clan-screen .clan-route{min-width:0;padding:7px;border:1px solid #b99368;border-radius:10px;background:#21132fe8}
+.clan-screen .clan-route-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#ffe4ad;font-size:12px;margin-bottom:6px}
+.clan-screen .clan-stages{position:relative;overflow-x:auto;max-width:100%;border-color:#a98a67;scrollbar-width:thin}
+.clan-screen .clan-stages li{flex:0 0 76px;min-height:38px;border:1px solid #8e739f;flex-direction:column;gap:2px}
+.clan-screen .clan-stages li.current{background:linear-gradient(#ffe8b6,#b88b54);border-color:#ffe4ad;color:#392039}
+.clan-screen .clan-stages li.passed{border-color:#83c6a1}
+.clan-screen .clan-boss-stage{border:1px solid #d5af78;box-shadow:inset 0 0 0 2px #170e29}
+.clan-screen .clan-boss-stage h1{color:#ffe7b5;text-shadow:0 2px 4px #10071e}
+.clan-screen .boss-health{border:1px solid #a98a67;color:#fff0df}
+.clan-screen .boss-health progress{height:11px;border:1px solid #d5af78}
+.clan-screen .boss-health progress::-webkit-progress-value{background:linear-gradient(180deg,#fff0cf,var(--boss))}
+.clan-screen .boss-health progress::-moz-progress-bar{background:linear-gradient(180deg,#fff0cf,var(--boss))}
+.clan-screen .boss-rules b,.clan-screen .boss-items{color:#ffe4ad}
+.clan-screen .boss-items span{padding:3px 5px;border:1px solid #a98a67;border-radius:5px;background:#21132f}
+.clan-screen .clan-boss-controls{border-color:#d5af78;background:#211438f5}
+.clan-screen .clan-boss-controls .boss-challenge:not(:disabled){background:linear-gradient(#795397,#362048)!important;color:#ffe7b5!important;border:1px solid #e8c48a!important}
+.clan-screen .clan-boss-controls .boss-raid:not(:disabled){background:linear-gradient(#41616e,#233a4b)!important;color:#fff0df!important;border:1px solid #c6a16e!important}
+.clan-screen .li .bar{background:#170e29;border:1px solid #a98a67}
+.clan-screen .li .bar i{background:linear-gradient(90deg,#8552bb,#ffe1a3)}
+.clan-screen button:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
+.clan-screen .body{min-width:0}
+@media(max-width:390px){.clan-screen .clan-tabs button{font-size:11px;padding-inline:5px}.clan-screen .boss-health .row{flex-wrap:wrap}.clan-screen .clan-route-heading{font-size:11px}.clan-screen .boss-rules .row{flex-wrap:wrap}}
