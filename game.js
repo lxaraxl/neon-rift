@@ -3289,10 +3289,10 @@ function openHero(id,selection=null){
       <button data-p="star"${canStar?' class="dot"':''}><i>${ICON.svg('star')}</i><span>Звёзды</span></button>
       <button data-p="aw"><i>${ICON.svg('awaken')}</i><span>Пробужд.</span></button>
       <button data-p="team"><i>${ICON.svg(inT?'check':'heroes')}</i><span>${inT?'В отряде':'В отряд'}</span></button></div>
-    <button class="hd2-arr l">‹</button><button class="hd2-arr r">›</button>
+    <button class="hd2-arr l" aria-label="Предыдущий герой">‹</button><button class="hd2-arr r" aria-label="Следующий герой">›</button>
     <button type="button" class="mini" aria-label="Реакция героя"><i></i><i></i><i></i><i></i><canvas class="rigcv" width="280" height="300" aria-hidden="true"></canvas></button>
     <div class="hd2-lv"><div class="cls">${CLS[d.cls].i} ${CLS[d.cls].n} · ${ELEM[d.el].i} ${ELEM[d.el].n}</div><div class="lv"><b>${h.lvl}</b><small>/${Math.max(h.lvl,plan.ceiling)}</small></div><em>LEVEL</em><div class="pw"><span>${fmt(powerOf(s))}</span><i>${ICON.svg('sword')}</i></div></div>
-    <div class="hd2-panel">
+    <div class="hd2-panel"><div class="premium-profile-heading"><span>Характеристики</span><button type="button" data-p="gear">Снаряжение ›</button></div>
       <div class="hd2-stats">${profileStatLabels(s)}</div>
       <div class="hd2-sk"><div class="sk ult" data-p="info"><i style="--ec:${ec}">${ICON.svg('crown')}</i><small>Ульта</small></div><div class="sk"><i>${ICON.svg('shard')}</i><small>${ELEM[d.el].n}</small></div><div class="sk"><i>${ICON.svg('medal')}</i><small>${CLS[d.cls].n}</small></div><button type="button" class="sk rank-shortcut" data-p="star">${HeroRank.badge(h.star)}<small>Звёзды</small></button></div>
       ${maxPlan.steps>10?`<div class="level-limit"><button class="level-rush">Поднять до ${h.lvl+maxPlan.steps}</button></div>`:''}
@@ -4336,7 +4336,7 @@ function gearArt(slot,tier,cls,size){const key=GEAR_ART[cls+'_'+slot]?cls+'_'+sl
   return`<span class="gart" style="width:${size}px;height:${size}px;background-image:url(art/gear/gear_${key}.webp);background-size:${size*6}px ${size}px;background-position:-${tier*size}px 0"></span>`}
 function bagGearArt(slot,tier,size){return /^[wahb]$/.test(slot)&&Number.isInteger(tier)&&tier>=0&&tier<6?`<img class="bag-new-gear" alt="" width="${size}" height="${size}" src="art/gear/${slot}${tier}.webp" style="object-fit:contain">`:null}
 function openBag(){let tab='res';
-  const o=el(`<div class="gacha fx2" style="background:linear-gradient(rgba(10,4,30,.15),rgba(10,4,30,.1) 30%,rgba(10,4,30,.5)),url(art/bg_bag.webp) center top/cover"></div>`);$('#app').appendChild(o);
+  const o=el(`<div class="gacha fx2 premium-bag" style="background:linear-gradient(rgba(10,4,30,.15),rgba(10,4,30,.1) 30%,rgba(10,4,30,.5)),url(art/bg_bag.webp) center top/cover"></div>`);$('#app').appendChild(o);
   const GI={w:'sword',a:'armor',h:'helmet',b:'boot'};
   const resourceInfo={
     gold:['Основная валюта для развития героев и экипировки.','Кампания, лагерь, награды клана.'],
@@ -4368,9 +4368,9 @@ function openBag(){let tab='res';
   const render=()=>{let cells='';
     if(tab==='res'){cells=Object.keys(RES).filter(k=>k!=='gear'&&k!=='pxp'&&(S[k]||0)>0).map(k=>`<button type="button" class="bgc bag-resource-cell" data-resource="${k}" style="--item-tone:${({gold:"#e9bd60",gems:"#67caff",exp:"#a58aff",tickets:"#f5b76a",cores:"#75d9e8",guildCoins:"#e9bd60",urShard:"#ff778f",hearts:"#ff83b4",awk:"#c18aff",riftKeys:"#83c7ff"})[k]||"#a58aff"}"><span class="bgi">${RES[k].i}</span><b>${fmt(S[k])}</b><small>${RES[k].n}</small></button>`).join('')}
     else if(tab==='craft'||tab==='shard'){cells=Object.entries(inv()).filter(([k,v])=>v>0&&RES[k]&&(tab==='shard'?k.startsWith('rs'):!k.startsWith('rs'))).map(([k,v])=>`<button type="button" class="bgc bag-resource-cell" data-resource="${k}" style="--item-tone:${ITC[+k.slice(-1)]||"#a58aff"}"><span class="bgi">${itemBig(k[0]==='i'?0:k[0]==='c'?1:2,+k.slice(-1),64)}</span><b>×${fmt(v)}</b><small>${RES[k].n}</small></button>`).join('')}
-    else{cells=Object.entries(S.bag||{}).filter(([k,v])=>v>0&&GEAR_SLOTS.some(slot=>slot.k===k[0])&&GEAR_TIERS[+k.slice(1)]).sort((a,b)=>+b[0].slice(1)-+a[0].slice(1)).map(([k,v])=>{const sl=GEAR_SLOTS.find(x=>x.k===k[0]),t=+k.slice(1);return`<button type="button" class="bgc bag-gear-cell" data-gear="${k}"><span class="bgi">${bagGearArt(k[0],t,52)||ICON.svg(GI[k[0]]||'bag','ri')}</span><b>×${v}</b><small style="color:${GEAR_TIERS[t].c}">${gearName(k[0],t)}</small></button>`}).join('')}
-    o.innerHTML=`<div class="row" style="padding:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span></div><div class="ftitle">Сумка</div>
-    <div style="position:absolute;left:8px;right:8px;top:16%;bottom:10px;min-height:0;display:flex;flex-direction:column;background:linear-gradient(#261b40,#151022);border:3px solid #f2c14e;box-shadow:0 0 0 2px #6b3410;border-radius:18px;padding:10px">
+    else{cells=Object.entries(S.bag||{}).filter(([k,v])=>v>0&&GEAR_SLOTS.some(slot=>slot.k===k[0])&&GEAR_TIERS[+k.slice(1)]).sort((a,b)=>+b[0].slice(1)-+a[0].slice(1)).map(([k,v])=>{const sl=GEAR_SLOTS.find(x=>x.k===k[0]),t=+k.slice(1);return`<button type="button" class="bgc bag-gear-cell" style="--item-tone:${GEAR_TIERS[t].c}" data-gear="${k}"><span class="bgi">${bagGearArt(k[0],t,52)||ICON.svg(GI[k[0]]||'bag','ri')}</span><b>×${v}</b><small style="color:${GEAR_TIERS[t].c}">${gearName(k[0],t)}</small></button>`}).join('')}
+    o.innerHTML=`<header class="premium-bag-header"><button class="btn sm gray back">‹ Назад</button><div><small>NEON RIFT</small><h1>Сокровищница</h1></div></header>
+    <div class="premium-bag-panel">
       <div class="bag-tabs bag-tabs-polished">${[['res','Ресурсы'],['gear','Экипировка'],['craft','Чипы'],['shard','Осколки']].map(([key,label])=>`<button class="btn sm ${tab===key?'gold':'gray'}" data-bag-tab="${key}">${label}</button>`).join('')}</div>
       <div class="bag-section-heading"><b>${({res:"Ресурсы",gear:"Экипировка",craft:"Чипы и импланты",shard:"Осколки"})[tab]}</b><small>Видов: ${(cells.match(/<button /g)||[]).length}</small></div><div class="bgrid bag-grid">${cells||'<div style="grid-column:1/-1;text-align:center;color:#d8c5ee;font:700 14px Philosopher,serif;padding:20px">Пока пусто — проходи этапы кампании</div>'}</div>
       ${tab==='gear'?'<button class="btn gold eqb" style="margin-top:8px">Надеть лучшее на отряд</button>':''}</div>`;
