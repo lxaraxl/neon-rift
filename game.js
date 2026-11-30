@@ -3580,7 +3580,8 @@ function pullAnim(cards,onDone,again){
   if(immediate){result();return}
   o.dataset.scene=rare?'rare':'common';
   if(best.rar==='LIM')o.dataset.limited='true';
-  o.innerHTML=`<div class="pull-stage" style="--drop:${color}"><div class="pull-relic" aria-hidden="true">${ICON.svg(cards[0].star?'riftSpark':'nestSeal')}</div>
+  const tavern=Boolean(cards[0].star);
+  o.innerHTML=`<div class="pull-stage ${tavern?'tavern-cinematic':''}" style="--drop:${color}">${tavern?`<div class="tavern-room" aria-hidden="true"><div class="tavern-window"></div><div class="tavern-lamp left"></div><div class="tavern-lamp right"></div></div><div class="tavern-dust" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><div class="tavern-counter" aria-hidden="true"></div><div class="tavern-caption">Таверна странников</div>`:''}<div class="pull-relic" aria-hidden="true">${ICON.svg(tavern?'riftSpark':'nestSeal')}</div>
     ${best.rar==='LIM'?'<div class="scarlet-petals" aria-hidden="true">'+Array.from({length:9},(_,i)=>`<i style="--petal:${i};--row:${i%3}"></i>`).join('')+'</div>':''}</div>
     <button class="btn gray pull-skip">Пропустить анимацию</button>`;
   const stage=$('.pull-stage',o),skip=$('.pull-skip',o);
@@ -3593,8 +3594,8 @@ function pullAnim(cards,onDone,again){
     if(closed||!o.dataset.scene)return;
     stage.appendChild(preview);stage.classList.add('is-open');
     rare?SFX.ur():SFX.click();
-    ending=setTimeout(result,rare?1150:620);
-  },rare?930:240);
+    ending=setTimeout(result,tavern?(rare?2700:1700):rare?1150:620);
+  },tavern?(rare?1400:850):rare?930:240);
 }
 
 // ---------- SPRITES ----------
