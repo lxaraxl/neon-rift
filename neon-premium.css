@@ -259,3 +259,21 @@
 @keyframes film-arrive{from{opacity:0;transform:translateX(30px) scale(.94)}to{opacity:1;transform:translateX(0) scale(1)}}
 @keyframes film-silhouette{0%,40%{filter:brightness(0) drop-shadow(0 0 24px var(--film-color))}65%{filter:brightness(2) drop-shadow(0 0 35px var(--film-color))}100%{filter:brightness(1) drop-shadow(0 0 18px var(--film-color))}}
 @media(prefers-reduced-motion:reduce){.summon-film *{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}}
+
+/* 3.0.10 summon film polish */
+.summon-film .film-portrait{position:relative;display:block;height:65%;flex:0 0 65%;width:min(100%,460px);overflow:visible}
+.summon-film .film-portrait img{position:absolute;inset:auto;left:0;top:0;max-width:none;max-height:none;object-fit:contain}
+.film-progress{display:flex;gap:4px;margin-top:8px}.film-progress i{width:9px;height:3px;border-radius:2px;background:#ffffff30}.film-progress i.seen{background:#c9b68a}.film-progress i.current{background:var(--film-color);box-shadow:0 0 8px var(--film-color)}
+.film-orbit{position:absolute;left:50%;top:43%;width:85%;aspect-ratio:1;border:1px solid var(--film-color);border-radius:50%;opacity:.25;transform:translate(-50%,-50%);box-shadow:0 0 30px var(--film-color),inset 0 0 30px var(--film-color);pointer-events:none;animation:film-orbit-pulse 2.8s ease-in-out infinite alternate}
+.film-sweep{position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(115deg,transparent 35%,var(--film-color) 49%,transparent 62%);animation:film-sweep-in .55s ease-out both}
+.film-legend .film-sweep{animation:film-sweep-in .75s .5s ease-out both}
+.film-legend .film-orbit{opacity:.55;border:2px solid var(--film-color)}
+.film-intro .film-comet{width:24px;height:24px;animation:film-flight-v2 1.15s ease-in both;box-shadow:0 0 30px 12px var(--film-color),0 0 75px 20px var(--film-color)}
+.film-intro .film-comet:before{width:95vw;height:26px;top:-1px;transform:rotate(25deg)}
+.film-intro .film-stars i{width:4px;height:4px;animation-duration:.65s}
+.film-intro:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 65%,var(--film-color),transparent 65%);animation:film-intro-glow 1.25s ease-out both}
+@keyframes film-flight-v2{0%{transform:translate(-50vw,-25vh) scale(.5);opacity:1}55%{transform:translate(-10vw,-5vh) scale(1)}85%{transform:translate(24vw,12vh) scale(1.5)}100%{transform:translate(32vw,16vh) scale(2);opacity:0}}
+@keyframes film-intro-glow{0%,65%{opacity:0}85%{opacity:.45}100%{opacity:0}}
+@keyframes film-orbit-pulse{from{transform:translate(-50%,-50%) scale(.88)}to{transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes film-sweep-in{from{transform:translateX(-100%);opacity:.28}to{transform:translateX(100%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.film-intro:after,.summon-film *{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}}
