@@ -80,21 +80,45 @@ def build(source,actions_only=False):
     save(together(white,dark),'big/aurielle.webp',94)
 
 
+def export_battle_parts(source):
+    output = ROOT / 'sisters'
+    output.mkdir(exist_ok=True)
+    for part in ('aurielle', 'vespera'):
+        for view in VIEWS:
+            name = f'{part}-{view}'
+            for group, path in (
+                ('rest', source / 'combat' / f'{name}-rest.webp'),
+                ('actions', source / 'actions' / f'{name}.webp'),
+                ('motion', source / 'stride' / f'{name}.webp'),
+            ):
+                shutil.copyfile(path, output / f'{name}-{group}.webp')
+
+
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('components',nargs='?',type=Path,help='Reuse an already baked component art tree')
-    parser.add_argument('--actions-only',action='store_true',help='Rebuild only attack and skill atlases')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--battle-parts',action='store_true',help='Export separate battle atlases for both sisters')
+    mode.add_argument('--actions-only',action='store_true',help='Rebuild only attack and skill atlases')
     parser.add_argument('--jobs',type=int,default=4)
     args=parser.parse_args()
+    def export(source):
+        if args.battle_parts:
+            export_battle_parts(source)
+        else:
+            build(source,args.actions_only)
+
     if args.components:
-        build(args.components,args.actions_only)
+        export(args.components)
     else:
         with tempfile.TemporaryDirectory() as path:
             source=Path(path)
             for folder in ('big','miniatures'):
                 shutil.copytree(ROOT/'duo'/folder, source/folder)
             modes=(['--actions'],) if args.actions_only else ([],['--actions'],['--stride'],['--showcase'])
+            if args.battle_parts:
+                modes=(['--group','rest'],['--actions'],['--stride'])
             for mode in modes:
                 subprocess.run([sys.executable,str(Path(__file__).with_name('build-combat-frames.py')),
                                 '--duo-components',path,'--jobs',str(args.jobs),*mode],check=True)
-            build(source,args.actions_only)
+            export(source)

@@ -125,6 +125,25 @@ const NeonAccounts = (() => {
     });
   }
 
+  const offlineProfileKey=()=>gameKey()+'_identity';
+  function rememberProfile(){
+    if(active?.kind!=='cloud'||!active.nickname)return;
+    const {nickname,avatar,accent,playerNumber}=active;
+    try{localStorage.setItem(offlineProfileKey(),JSON.stringify({nickname,avatar,accent,playerNumber,revision}))}catch{}
+  }
+  function restoreOfflineProfile(){
+    try{
+      const profile=JSON.parse(localStorage.getItem(offlineProfileKey()));
+      if(!profile||!validNick(profile.nickname))return false;
+      const {nickname,avatar,accent,playerNumber}=profile;
+      Object.assign(active,{nickname,avatar,accent,playerNumber});
+      revision=Number.isSafeInteger(profile.revision)?profile.revision:null;
+      const current=localStorage.getItem(gameKey());
+      if(revision!==null&&current&&localStorage.getItem(syncKey())===String(revision))queued=current;
+      return true;
+    }catch{return false}
+  }
+
   async function restore({progress=true}={}){
     try{
       if(configured){
@@ -159,11 +178,15 @@ const NeonAccounts = (() => {
                 }
               }
             }
+            rememberProfile();
             if(location.search.includes('code='))history.replaceState(null,'',location.pathname);
             return conflict?{...active,error:'Облачный прогресс изменился. Локальная копия сохранена.'}:active;
           }
         }catch{
-          if(active)throw new Error('Не удалось загрузить облачный профиль.');
+          if(active){
+            if(restoreOfflineProfile())return {...active,error:'Открыта локальная копия профиля'};
+            throw new Error('Не удалось загрузить облачный профиль.');
+          }
         }
       }
       const id=localStorage.getItem(sessionKey);
@@ -195,6 +218,7 @@ const NeonAccounts = (() => {
     if(error)throw new Error(error.code==='23505'?'Этот ник уже занят.':'Не удалось сохранить ник.');
     active.nickname=name;
     await loadPlayerNumber();
+    rememberProfile();
   }
 
   async function customize(avatar,accent){
@@ -208,10 +232,14 @@ const NeonAccounts = (() => {
       if(error)throw new Error('Не удалось сохранить оформление.');
     }
     Object.assign(active,{avatar,accent});
+    rememberProfile();
   }
 
   const clanMessages={
     PROFILE_REQUIRED:'Сначала завершите настройку профиля.',
+    CLAN_DESIGN_INVALID:'Выберите эмблему, форму и цвет из списка.',
+    CLAN_CLOSED:'Этот клан закрыл свободное вступление.',
+    LEADER_REQUIRED:'Режим вступления может менять глава клана.',
     INVITE_NOT_FOUND:'Приглашение не найдено.',
     ALREADY_MEMBER:'Вы уже состоите в клане.',
     CLAN_REQUIRED:'Вступите в клан или создайте свой.',
@@ -224,25 +252,43 @@ const NeonAccounts = (() => {
   };
   async function clanRequest(name,payload){
     const {data,error}=await client.rpc('neon_clan_'+name,payload);
-    if(error)throw Object.assign(new Error(clanMessages[error.message]||'Связь с кланом недоступна. Повторите попытку.'),{code:error.message});
+    if(error){
+      const message=error.code==='23505'?'Название уже занято.':
+        ['23514','23502'].includes(error.code)?clanMessages.CLAN_DESIGN_INVALID:clanMessages[error.message];
+      throw Object.assign(new Error(message||'Связь с кланом недоступна. Повторите попытку.'),{code:error.message,rpcCode:error.code});
+    }
     return data;
   }
-  const readClan=()=>clanRequest('status');
-  const joinClan=code=>clanRequest('join',{code});
+  async function readClan(){
+    try{return await clanRequest('overview')}
+    catch(e){if(e.rpcCode!=='PGRST202')throw e}
+    const state=await clanRequest('status');
+    if(!state)return null;
+    try{return {...state,openJoin:await clanRequest('join_mode')}}
+    catch{return state}
+  }
+  const listOpenClans=()=>clanRequest('directory');
+  const joinOpenClan=id=>joinAndRead('join_open',{destination:id});
+  const setClanOpen=open=>clanRequest('set_open',{is_open:open});
+  async function readArena(){
+    if(active?.kind!=='cloud'||!client)throw new Error('Войдите в облачный аккаунт.');
+    await sync();
+    const {data,error}=await client.rpc('neon_arena_players');
+    if(error)throw new Error('Не удалось загрузить игроков арены.');
+    return data;
+  }
+  async function joinAndRead(action,payload){
+    const state=await clanRequest(action,payload);
+    try{return await readClan()||state}
+    catch{return state}
+  }
+  const joinClan=code=>joinAndRead('join',{code});
   const beginClan=(mode,stage)=>clanRequest('begin',{attempt_mode:mode,expected_stage:stage});
   const finishClan=(id,damage)=>clanRequest('finish',{attempt_id:id,reported_damage:damage});
 
-  async function createClan(name,crest){
-    const clans=client.from('neon_clans');
-    const {error}=await clans.insert({name,crest});
-    if(!error)return readClan();
-    if(error.code==='23505'){
-      const own=await readClan();
-      if(own)return own;
-      throw new Error('Название уже занято.');
-    }
-    throw new Error('Не удалось создать клан.');
-  }
+  const designPayload=({emblem,shape,color})=>({emblem_name:emblem,shield_name:shape,color_name:color});
+  const createClan=(name,design)=>clanRequest('create_designed',{clan_name:name,...designPayload(design)});
+  const updateClanDesign=design=>clanRequest('update_design',designPayload(design));
 
   async function chatRequest(action,channel,body){
     if(active?.kind!=='cloud'||!client)throw new Error('Для чата войдите в облачный аккаунт.');
@@ -337,6 +383,7 @@ const NeonAccounts = (() => {
         else queued=queued||raw;
       }else{
         revision=Number(data);
+        rememberProfile();
         try{
           if(queued)localStorage.setItem(syncKey(),String(revision));
           else localStorage.removeItem(syncKey());
@@ -372,6 +419,7 @@ const NeonAccounts = (() => {
         mail_ids:ids,payload:JSON.parse(submitted),expected_revision:revision,
       });
       revision=Number(result.revision);
+      rememberProfile();
       queued=null;
       try{localStorage.removeItem(syncKey())}catch{}
       // Apply the delta to the live save, retaining edits made while the request was pending.
@@ -386,7 +434,7 @@ const NeonAccounts = (() => {
   }
   window.addEventListener('online',()=>{if(queued)sync()});
   return {accents, configured,nickname,validNick,normalizeLogin,deviceSignUp,deviceSignIn,oauth,
-    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,joinClan,beginClan,finishClan,readChat,sendChat,
+    restore,setNickname,customize,signOut,gameKey,syncLater,readClan,createClan,updateClanDesign,joinClan,listOpenClans,joinOpenClan,setClanOpen,readArena,beginClan,finishClan,readChat,sendChat,
     admin,rewardInbox,redeemPromo,claimRewards,
     get active(){return active},get restoreSave(){return restoreSave}};
 })();

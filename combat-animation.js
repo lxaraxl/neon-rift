@@ -119,6 +119,7 @@ const CombatAnimation = (() => {
     return {view:face+(alternate?'-alt':''),flip,sign:flip?-original:original};
   }
 
+  const isSister=hero=>hero.startsWith('sister-');
   function size(hero){
     return hero.startsWith('mob-')||hero.startsWith('companion-')?creatureSize:heroSize;
   }
@@ -127,14 +128,16 @@ const CombatAnimation = (() => {
     const stride=dims===heroSize&&name==='motion'&&!legacy;
     const weight=dims.width*dims.height*frameCount*(stride?2:groups[name].length);
     const revised=name==='motion'||hero==='bastion';
-    const source=name==='companions'?`art/companions/${hero.slice(10)}.webp?v=1`:
+    const source=isSister(hero)?`art/sisters/${hero.slice(7)}-${view}-${name}.webp?v=1`:
+      name==='companions'?`art/companions/${hero.slice(10)}.webp?v=1`:
       name==='actions'?`art/actions/${hero}-${view}.webp`:stride?`art/stride/${hero}-${view}.webp`:
       `art/combat/${hero}-${view}-${name}.webp?v=${revised?'stride2':'hd1'}`;
-    const tagged=name==='actions'?source+'?v=roster-layers':
+    const tagged=isSister(hero)?source:name==='actions'?source+'?v=roster-layers':
       dims===heroSize&&(stride||name==='rest')?source.replace(/\?.*$/,'')+'?v=hero-movement':source;
     return load(atlas[name],tagged,atlasBudget[name],weight);
   }
   function warmTurn(hero){
+    if(isSister(hero))return unavailable;
     return load(turns,`art/combat/${hero}-turn.webp${size(hero)===heroSize?'?v=hero-movement':''}`,48);
   }
   function release(){
@@ -146,13 +149,17 @@ const CombatAnimation = (() => {
     tints.clear();deferred.clear();
   }
   function still(hero,view){
-    const source = hero.startsWith('mob-') ? `art/enemy_${hero.slice(4)}.webp`
+    const source = isSister(hero)?`art/duo/miniatures/${hero.slice(7)}-${view}.webp`:
+      hero.startsWith('mob-') ? `art/enemy_${hero.slice(4)}.webp`
       : hero.startsWith('companion-') ? `art/sprite_${hero.slice(10)}.webp`
       : miniatureSource(hero,view);
     return load(stills,source,42);
   }
   function preload(hero,view,names=['rest']){
-    return Promise.all([warmTurn(hero).ready,...names.map(name=>group(hero,view,name).ready)]);
+    const fallbacks=isSister(hero)
+      ? (names.length? [view]:turnViews).map(angle=>still(hero,angle).ready)
+      : [warmTurn(hero).ready];
+    return Promise.all([...fallbacks,...names.map(name=>group(hero,view,name).ready)]);
   }
   function frameIndex(action,time,progress,hero){
     const clip = clips.get(action==='tap'?'attack':action) || clips.get('idle');
@@ -188,6 +195,7 @@ const CombatAnimation = (() => {
     return tile;
   }
   function draw(g,hero,view,action,time,progress,height,tint,blend=1){
+    if(isSister(hero)&&!['idle','attack','ult','walk','run'].includes(action))action='idle';
     if(blend<.22){action='idle';time=0}
     const key=action==='tap'?'attack':action;
     const primary=hero.startsWith('companion-')?petClips[key]:size(hero)===heroSize?authored[key]:null;

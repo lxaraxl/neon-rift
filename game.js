@@ -4,6 +4,9 @@ const ICON=(()=>{
   const defs=`<defs>${G('ig','#fff6c8','#ffb22e')}${G('is','#ffffff','#cfd8ff')}${G('ir','#ff8a9a','#d81f4a')}${G('ib','#9ff3ff','#2a8ae8')}${G('ip','#f0b8ff','#a04af0')}${G('igr','#c8ff9a','#2ab84a')}${G('iw','#e8b080','#8a5228')}${G('io','#ffe27a','#ff6a1a')}</defs>`;
   const O='stroke="#2a1606" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
   const P={
+    post:`<path d="M3 6h18v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="url(#ip)" ${O}/><path d="M4 18l6-6h4l6 6M3 6l9 8 9-8z" fill="url(#ig)" ${O}/><path d="M12 10l2.8 2.8-2.8 3.2-2.8-3.2z" fill="url(#ir)" ${O}/><path d="M6 16h1m10 0h1" stroke="#fff8db" stroke-width="1.2"/>`,
+    courierB:`<path d="M12 2l7 7-7 12-7-12z" fill="url(#ib)" ${O}/><path d="M7 12L2 9l2 7 4 2m9-6 5-3-2 7-4 2" fill="url(#ig)" ${O}/><path d="M12 5l3 5-3 5-3-5z" fill="#eaffff"/>`,
+    profile:`<path d="M4 3h16v11l-8 8-8-8z" fill="url(#ip)" ${O}/><circle cx="12" cy="9" r="3" fill="url(#ig)" ${O}/><path d="M7 16c0-5 10-5 10 0l-5 4z" fill="url(#ig)" ${O}/>`,
     riftSpark:`<path d="M12 1l7 7-4 3 4 5-7 7-7-7 4-3-4-5z" fill="url(#ip)" ${O}/><path d="M12 4l2 5 4 1-4 2-2 7-2-6-4-2 4-2z" fill="#e4f9ff"/><path d="M21 4v4M19 6h4M3 16v4M1 18h4" stroke="#fff1b6" stroke-width="1.2" stroke-linecap="round"/>`,
     nestSeal:`<path d="M3 16c3 1 6 3 9 3s6-2 9-3l-2 4-7 2-7-2z" fill="url(#ig)" ${O}/><path d="M12 2l6 7-2 6-4 3-4-3-2-6z" fill="url(#ib)" ${O}/><path d="M12 6l1.5 3 3 .8-3 1.2L12 14l-1.5-3-3-1.2 3-.8z" fill="#fff"/><path d="M5 6l-2-2m16 2 2-2" stroke="#fff1b6" stroke-width="1.5" stroke-linecap="round"/>`,
     clanStandard:`<path d="M4 3h16v10l-2 4-6 5-6-5-2-4z" fill="url(#ip)" ${O}/><path d="M6 5h12v7l-2 4-4 3-4-3-2-4z" fill="none" stroke="#ffe5a0"/><path d="M12 6l1.4 3.5 3 1.5-3 1.4-1.4 3.6-1.4-3.6-3-1.4 3-1.5z" fill="#fff1b6"/>`,
@@ -76,12 +79,23 @@ const ICON=(()=>{
     battle:'battle',helmet:'helmet',rifts:'codex',refresh:'refresh',demon:'boss',compass:'compass',check:'check',skip:'skip'};
   for(const [name,asset] of Object.entries(painted))IMGI[name]=`art/icons/crest/${asset}.webp`;
   let serial=0;
-  const svg=(n,cls='')=>{
-    if(IMGI[n])return `<img class="ico ${cls}" src="${IMGI[n]}" alt="" draggable="false">`;
+  const aliases={courier:'courierB',forgeB:'sword',gearBox:'bag',giftBox:'gift',market:'shop',
+    navBattle:'battle',cal:'login',mail:'gift',friends:'user',heroChoice:'heroes',signal:'vortex',
+    energy:'bolt',forge:'sword',creditsBig:'coin',gemsPack:'gem',gemsChest:'gem',ticketPremium:'ticket',
+    heroShard:'shard',mythCore:'crystal',awaken:'light',dust:'shard',settings:'shield',rifts:'book',
+    refresh:'vortex',compass:'target',riftKey:'crystal',arena:'battle',demon:'dragon'};
+  const svg=(n,cls='',inline=false)=>{
+    if(!inline&&IMGI[n])return `<img class="ico ${cls}" src="${IMGI[n]}" data-icon="${n}" alt="" draggable="false">`;
     const salt='icon-'+(++serial)+'-';
-    const body=(defs+(P[n]||P.riftSpark)).replace(/((?:id="|url\(#))([a-z][a-z0-9]*)/g,'$1'+salt+'$2');
+    const body=(defs+(P[n]||P[aliases[n]]||P.riftSpark)).replace(/((?:id="|url\(#))([a-z][a-z0-9]*)/g,'$1'+salt+'$2');
     return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
   };
+  if(typeof document!=='undefined')document.addEventListener('error',event=>{
+    const image=event.target;
+    if(image instanceof HTMLImageElement&&image.dataset.icon){
+      image.outerHTML=svg(image.dataset.icon,image.className.replace(/^ico\s*/,''),true);
+    }
+  },true);
   return{svg};
 })();
 // ===== ART v2: vector anime-chibi characters (SVG) =====
@@ -525,7 +539,7 @@ const LOC=(()=>{
           const im=new Image();
           im.fetchPriority=n==='city'?'high':'low';
           im.onload=()=>{BGIMG[n]=im;resolve()};
-          im.onerror=resolve;
+          im.onerror=()=>{bgLoads.delete(n);resolve()};
           im.src='art/bg_'+(n==='arena'?'arena_release':n)+'.webp';
         }));
       }
@@ -535,39 +549,22 @@ const LOC=(()=>{
   function fromImage(n,W,H,pal,amb){const im=BGIMG[n];if(!im)return null;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
     const s=Math.max(W/im.width,H/im.height);const w=im.width*s,h=im.height*s;g.drawImage(im,(W-w)/2,(H-h)/2,w,h);c.pal=pal;c.hz=Math.round(H*.36);c.amb=amb;return c}
   // battle location by type
-  function render(type,W,H,opt={}){
+  function render(type,W,H){
     const PALS={rift_battle:[{n1:'#b45cff',n2:'#3ad1ff'},'cave'],guild_boss:[{n1:'#ff3d8a',n2:'#b45cff'},'tower'],worldboss:[{n1:'#ff3d5a',n2:'#b45cff'},'cave'],ch_core:[{n1:'#d06bff',n2:'#ff3d8a'},'cave'],ch_lab:[{n1:'#5aff8a',n2:'#b45cff'},'cave'],ch_roof:[{n1:'#ff3d8a',n2:'#3ad1ff'},'tower'],ch_docks:[{n1:'#3ad1ff',n2:'#b45cff'},'forest'],ch_metro:[{n1:'#b45cff',n2:'#3ad1ff'},'tower'],ch_market:[{n1:'#b45cff',n2:'#ffb020'},'forest'],forest:[{n1:'#7affd8',n2:'#ffb0e8'},'forest'],town:[{n1:'#ff3d8a',n2:'#3ad1ff'},'forest'],tower:[{n1:'#b45cff',n2:'#ffffff'},'tower'],cave:[{n1:'#ff3d5a',n2:'#ffb020'},'cave'],arena:[{n1:'#ffb020',n2:'#ff3d5a'},'cave'],camp:[{n1:'#ff9a3a',n2:'#ffd84a'},'forest']};
     if(BGIMG[type]&&PALS[type]){const im=fromImage(type,W,H,PALS[type][0],PALS[type][1]);if(im)return im}
-    const hz=Math.round(H*.36);
-    if(type==='forest')return forest(W,H,hz);
-    if(type==='town')return town(W,H,hz);
-    if(type==='tower')return tower(W,H,hz,opt.floor||1);
-    if(type==='cave')return cave(W,H,hz,opt.col||'#ff3d5a');
-    if(type==='arena')return cave(W,H,hz,'#ffb020');
-    return null;
+    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+    const g=canvas.getContext('2d'),floor=g.createLinearGradient(0,0,0,H);
+    floor.addColorStop(0,'#2b1849');floor.addColorStop(.45,'#19102f');floor.addColorStop(1,'#0c091b');
+    g.fillStyle=floor;g.fillRect(0,0,W,H);
+    [canvas.pal,canvas.amb]=PALS[type]||[{n1:'#b45cff',n2:'#3ad1ff'},'cave'];
+    canvas.hz=Math.round(H*.36);
+    return canvas;
   }
   return{render,loadBgs,fromImage,BGIMG,makeRifts,drawRifts,ambient,forest,tower,cave};
 })();
 // ===== CITY: hand-drawn neon town with real buildings =====
 const CITY=(()=>{
-  const R=(a,b)=>a+Math.random()*(b-a);
-  const lg=(g,x0,y0,x1,y1,s)=>{const q=g.createLinearGradient(x0,y0,x1,y1);s.forEach(([o,c])=>q.addColorStop(o,c));return q};
   const glow=(g,x,y,r,c,a=1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1};
-  const sh=(h,a)=>ART.shade(h,a);
-  // building spots (fractions); label placed under base
-  const SPOTS={
-    tower:{x:.17,y:.43,n:'Башня Разлома',c:'#b45cff'},
-    summon:{x:.5,y:.44,n:'Храм Призыва',c:'#ff3d8a'},
-    arena:{x:.83,y:.43,n:'Арена',c:'#ffb020'},
-    guild:{x:.2,y:.635,n:'Гильдия',c:'#ffd84a'},
-    sprites:{x:.8,y:.635,n:'Гнездо Спрайтов',c:'#3ad1ff'},
-    shop:{x:.17,y:.80,n:'Рынок',c:'#5aff8a'},
-    camp:{x:.83,y:.80,n:'Лагерь',c:'#ff9a3a'},
-  };
-  function windows(g,x,y,w,h,k,cols,dens=.55){const ws=5*k;for(let yy=y+6*k;yy<y+h-6*k;yy+=ws*2)for(let xx=x+5*k;xx<x+w-5*k;xx+=ws*1.8)if(Math.random()<dens){g.fillStyle=cols[Math.random()<.5?0:1];g.globalAlpha=R(.45,.95);g.fillRect(xx,yy,ws,ws*1.2)}g.globalAlpha=1}
-  function neonText(g,txt,x,y,size,col){g.save();g.font=`800 ${size}px Unbounded,Manrope,system-ui`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=size*.8;g.fillStyle=col;g.fillText(txt,x,y);g.shadowBlur=0;g.fillStyle='#fff';g.globalAlpha=.85;g.fillText(txt,x,y);g.restore()}
-
-  function cloud(g,x,y,k){g.fillStyle='rgba(255,255,255,.9)';[[0,0,22],[18,-8,18],[36,0,20],[-18,4,14],[54,6,12]].forEach(([dx,dy,r])=>{g.beginPath();g.arc(x+dx*k,y+dy*k,r*k,0,7);g.fill()});g.fillStyle='rgba(255,220,240,.5)';g.fillRect(x-30*k,y+6*k,96*k,6*k)}
   let TOP=0;function setTop(v){TOP=v}
   // city art: fit to width under the top bar; cover only when the screen is shorter than the art
   function fit(W,H){const im=LOC.BGIMG.city;let s=W/im.width;const avail=H-TOP;if(im.height*s>=avail){s=Math.max(W/im.width,avail/im.height)}return{s,x0:(W-im.width*s)/2,y0:TOP}}
@@ -577,123 +574,18 @@ const CITY=(()=>{
       if(f.y0>0)g.drawImage(im,0,0,im.width,8,f.x0,0,w,f.y0+2);
       const yb=f.y0+h;if(yb<H){const sh=Math.round(im.height*.12);g.save();g.translate(0,2*yb);g.scale(1,-1);g.drawImage(im,0,im.height-sh,im.width,sh,f.x0,yb-sh*f.s,w,sh*f.s);g.restore();const gr=g.createLinearGradient(0,yb-20,0,H);gr.addColorStop(0,'rgba(42,24,12,0)');gr.addColorStop(1,'rgba(42,24,12,.9)');g.fillStyle=gr;g.fillRect(0,yb-20,W,H-yb+20)}
       g.drawImage(im,f.x0,f.y0,w,h);c.pal={n1:'#ff3d8a',n2:'#3ad1ff'};c.hz=Math.round(H*.36);return c}
-    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const k=W/400;const P=(f,v)=>f*v;
-    // --- sky
-    g.fillStyle=lg(g,0,0,0,H*.42,[[0,'#3a9cf0'],[.45,'#8cd2ff'],[.8,'#ffe2c0'],[1,'#ffc8a0']]);g.fillRect(0,0,W,H*.45);
-    for(let i=0;i<0;i++){g.globalAlpha=R(.2,.9);g.fillStyle=Math.random()<.15?'#9ff3ff':'#fff';g.beginPath();g.arc(R(0,W),R(0,H*.3),R(.4,1.4)*k,0,7);g.fill()}g.globalAlpha=1;
-    glow(g,W*.8,H*.1,150*k,'#fff6c0',.8);g.fillStyle=lg(g,0,H*.1-26*k,0,H*.1+26*k,[[0,'#fffbe0'],[1,'#ffd860']]);g.beginPath();g.arc(W*.8,H*.1,26*k,0,7);g.fill();cloud(g,W*.18,H*.07,k*1.2);cloud(g,W*.55,H*.13,k);cloud(g,W*.92,H*.2,k*.8);cloud(g,W*.35,H*.22,k*.7);
-    // aurora
-    for(let i=0;i<3;i++){const y=H*(.08+i*.05);g.fillStyle=lg(g,0,y-30*k,0,y+30*k,[[0,'rgba(0,0,0,0)'],[.5,i%2?'rgba(255,255,255,.18)':'rgba(255,200,230,.16)'],[1,'rgba(0,0,0,0)']]);g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=W/10)g.lineTo(x,y+Math.sin(x/W*6+i)*14*k);g.lineTo(W,y+40*k);g.lineTo(0,y+40*k);g.fill()}
-    // --- far skyline
-    [[H*.36,'#9ab0e8',.0],[H*.39,'#7a90d0',.08]].forEach(([base,col,lit],L)=>{let x=-R(0,10)*k;while(x<W){const bw=R(18,40)*k,bh=R(40,120)*k*(1-L*.3);g.fillStyle=col;g.fillRect(x,base-bh,bw,bh+40*k);windows(g,x,base-bh,bw,bh,k*.8,['#ffd0f0','#9ff3ff'],lit);
-      if(Math.random()<.3){const nc=Math.random()<.5?'#ff3d8a':'#3ad1ff';g.shadowColor=nc;g.shadowBlur=10*k;g.fillStyle=nc;g.fillRect(x+3*k,base-bh+8*k,bw-6*k,2*k);g.shadowBlur=0}x+=bw+R(1,5)*k}});
-    // city wall
-    const wy=H*.41;g.fillStyle=lg(g,0,wy-16*k,0,wy+6*k,[[0,'#e8d0a0'],[1,'#a8885a']]);g.fillRect(0,wy-14*k,W,20*k);for(let x=0;x<W;x+=16*k){g.fillStyle='#d0b480';g.fillRect(x,wy-22*k,9*k,9*k)}
-    g.fillStyle='#ff3d8a';g.shadowColor='#ff3d8a';g.shadowBlur=8*k;g.fillRect(0,wy-14*k,W,1.5*k);g.shadowBlur=0;
-    // --- plaza ground
-    g.fillStyle=lg(g,0,wy,0,H,[[0,'#7ac86a'],[.08,'#e8d4a8'],[.5,'#dcc496'],[1,'#b8986a']]);g.fillRect(0,wy+4*k,W,H-wy);
-    // cobble tiles
-    for(let y=wy+8*k;y<H;y+=(6+((y-wy)/(H-wy))*10)*k){const s=(6+((y-wy)/(H-wy))*14)*k;const off=Math.random()*s;for(let x=-off;x<W;x+=s*1.3){g.fillStyle=`rgba(${200+R(-20,20)|0},${170+R(-20,20)|0},${130+R(-20,20)|0},.55)`;g.beginPath();g.roundRect(x,y,s*1.1,s*.55,s*.2);g.fill()}}
-    // roads (lighter paths)
-    g.save();g.globalAlpha=.55;g.fillStyle='#f6ead0';g.beginPath();g.moveTo(W*.44,wy+6*k);g.lineTo(W*.56,wy+6*k);g.lineTo(W*.66,H);g.lineTo(W*.34,H);g.fill();
-    g.beginPath();g.ellipse(W/2,H*.6,W*.34,H*.06,0,0,7);g.fill();g.restore();
-    // plaza ring + fountain base
-    g.save();g.strokeStyle='#3ad1ff';g.globalAlpha=.5;g.lineWidth=2*k;g.shadowColor='#3ad1ff';g.shadowBlur=10*k;g.beginPath();g.ellipse(W/2,H*.6,W*.2,H*.038,0,0,7);g.stroke();g.restore();
-    g.fillStyle=lg(g,0,H*.58,0,H*.62,[[0,'#6a5a9a'],[1,'#2a1e48']]);g.beginPath();g.ellipse(W/2,H*.6,46*k,13*k,0,0,7);g.fill();
-    g.fillStyle=lg(g,0,H*.585,0,H*.6,[[0,'#3ad1ff'],[1,'#1a6aa8']]);g.beginPath();g.ellipse(W/2,H*.597,40*k,10*k,0,0,7);g.fill();
-    g.fillStyle='#5a4a8a';g.fillRect(W/2-5*k,H*.55,10*k,H*.045);
-    // --- buildings
-    // TOWER (rift tower, left back)
-    {const x=W*.17,b=H*.42,w=58*k,h=H*.26;g.fillStyle=lg(g,x-w/2,0,x+w/2,0,[[0,'#5a4aa0'],[.45,'#a898e8'],[1,'#4a3a88']]);g.beginPath();g.moveTo(x-w/2,b);g.lineTo(x-w*.38,b-h);g.lineTo(x+w*.38,b-h);g.lineTo(x+w/2,b);g.fill();
-      for(let i=1;i<6;i++){const yy=b-h*i/6;g.fillStyle='#5a4a8a';g.fillRect(x-w*(.5-.12*i/6)-2*k,yy,w*(1-.24*i/6)+4*k,3*k)}
-      windows(g,x-w*.3,b-h,w*.6,h,k,['#d8a8ff','#ffb0e0'],.35);
-      // spire + crystal
-      g.fillStyle='#4a3a9a';g.beginPath();g.moveTo(x-w*.42,b-h);g.lineTo(x,b-h-48*k);g.lineTo(x+w*.42,b-h);g.fill();
-      glow(g,x,b-h-56*k,40*k,'#b45cff',.7);g.fillStyle='#e0b8ff';g.beginPath();g.moveTo(x,b-h-74*k);g.lineTo(x+9*k,b-h-56*k);g.lineTo(x,b-h-40*k);g.lineTo(x-9*k,b-h-56*k);g.fill();
-      g.fillStyle='#0a0418';g.beginPath();g.roundRect(x-11*k,b-30*k,22*k,30*k,[11*k,11*k,0,0]);g.fill();glow(g,x,b-14*k,18*k,'#b45cff',.6);}
-    // SUMMON TEMPLE (center)
-    {const x=W*.5,b=H*.43,w=150*k,h=70*k;
-      g.fillStyle=lg(g,0,b-h,0,b,[[0,'#fffaf2'],[1,'#d8c8f0']]);g.fillRect(x-w/2,b-h,w,h);
-      for(let i=0;i<6;i++){const px=x-w/2+12*k+i*(w-24*k)/5;g.fillStyle=lg(g,px-5*k,0,px+5*k,0,[[0,'#c8b8e0'],[.5,'#ffffff'],[1,'#b8a8d8']]);g.fillRect(px-5*k,b-h+14*k,10*k,h-14*k)}
-      g.fillStyle='#e8508a';g.beginPath();g.moveTo(x-w/2-10*k,b-h);g.lineTo(x,b-h-36*k);g.lineTo(x+w/2+10*k,b-h);g.fill();
-      g.fillStyle=lg(g,x-40*k,0,x+40*k,0,[[0,'#7a2a6a'],[.5,'#ff6ab0'],[1,'#7a2a6a']]);g.beginPath();g.ellipse(x,b-h-36*k,38*k,34*k,0,Math.PI,0);g.fill();
-      g.fillStyle='#ffd84a';g.beginPath();g.moveTo(x,b-h-90*k);g.lineTo(x+4*k,b-h-70*k);g.lineTo(x-4*k,b-h-70*k);g.fill();
-      g.shadowColor='#ff3d8a';g.shadowBlur=12*k;g.strokeStyle='#ff3d8a';g.lineWidth=2*k;g.strokeRect(x-w/2,b-h,w,h);g.shadowBlur=0;
-      // steps
-      for(let i=0;i<4;i++){g.fillStyle=i%2?'#d8c8e8':'#efe4f8';g.fillRect(x-w/2-i*6*k,b+i*4*k,w+i*12*k,4*k)}}
-    // ARENA (right back) colosseum
-    {const x=W*.83,b=H*.42,w=110*k,h=56*k;
-      g.fillStyle=lg(g,0,b-h,0,b,[[0,'#e8b080'],[1,'#b0784a']]);g.beginPath();g.ellipse(x,b-h*.15,w/2,h*.28,0,Math.PI,0);g.lineTo(x+w/2,b);g.lineTo(x-w/2,b);g.closePath();g.fill();
-      g.fillStyle='#e0a878';g.fillRect(x-w/2,b-h,w,h*.85);
-      for(let r=0;r<2;r++)for(let i=0;i<7;i++){const ax=x-w/2+8*k+i*(w-16*k)/6;const ay=b-h+8*k+r*22*k;g.fillStyle='#7a3a1a';g.beginPath();g.roundRect(ax-5*k,ay,10*k,16*k,[5*k,5*k,0,0]);g.fill();if(Math.random()<.6){g.fillStyle='#ffb020';g.globalAlpha=.5;g.fillRect(ax-3*k,ay+6*k,6*k,8*k);g.globalAlpha=1}}
-      g.fillStyle='#f4d0a0';g.fillRect(x-w/2-3*k,b-h-4*k,w+6*k,6*k);
-      [[-.4,'#ff3d5a'],[0,'#ffd84a'],[.4,'#3ad1ff']].forEach(([f,col])=>{const fx=x+f*w;g.fillStyle='#ccc';g.fillRect(fx-1*k,b-h-26*k,2*k,24*k);g.fillStyle=col;g.beginPath();g.moveTo(fx+1*k,b-h-26*k);g.lineTo(fx+14*k,b-h-21*k);g.lineTo(fx+1*k,b-h-16*k);g.fill()});
-      glow(g,x,b-h*.5,60*k,'#ffb020',.25);}
-    // GUILD HALL (left mid)
-    {const x=W*.2,b=H*.62,w=104*k,h=58*k;
-      g.fillStyle=lg(g,0,b-h,0,b,[[0,'#f0dcb8'],[1,'#c8a878']]);g.fillRect(x-w/2,b-h,w,h);
-      g.fillStyle=lg(g,0,b-h-40*k,0,b-h,[[0,'#4a8ae8'],[1,'#2a5ab8']]);g.beginPath();g.moveTo(x-w/2-8*k,b-h);g.lineTo(x,b-h-44*k);g.lineTo(x+w/2+8*k,b-h);g.fill();
-      g.strokeStyle='#ffd84a';g.lineWidth=2*k;g.beginPath();g.moveTo(x-w/2-8*k,b-h);g.lineTo(x,b-h-44*k);g.lineTo(x+w/2+8*k,b-h);g.stroke();
-      windows(g,x-w/2,b-h,w,h*.6,k,['#ffe2a0','#ffd07a'],.6);
-      g.fillStyle='#1a0c06';g.beginPath();g.roundRect(x-12*k,b-28*k,24*k,28*k,[12*k,12*k,0,0]);g.fill();glow(g,x,b-12*k,20*k,'#ffd84a',.5);
-      [x-w*.38,x+w*.38].forEach(bx=>{g.fillStyle='#7a1a2a';g.fillRect(bx-7*k,b-h+4*k,14*k,30*k);g.fillStyle='#ffd84a';g.beginPath();g.arc(bx,b-h+16*k,4*k,0,7);g.fill()});
-      g.fillStyle='#ccc';g.fillRect(x-1*k,b-h-70*k,2*k,28*k);g.fillStyle='#ff3d8a';g.beginPath();g.moveTo(x+1*k,b-h-70*k);g.lineTo(x+22*k,b-h-63*k);g.lineTo(x+1*k,b-h-56*k);g.fill();}
-    // SPRITE NEST (right mid) — crystal tree
-    {const x=W*.8,b=H*.62;
-      g.fillStyle=lg(g,x-10*k,0,x+10*k,0,[[0,'#3a2a20'],[.5,'#7a5a40'],[1,'#2a1a10']]);g.beginPath();g.moveTo(x-14*k,b);g.quadraticCurveTo(x-6*k,b-40*k,x-4*k,b-70*k);g.lineTo(x+4*k,b-70*k);g.quadraticCurveTo(x+6*k,b-40*k,x+14*k,b);g.fill();
-      glow(g,x,b-90*k,90*k,'#3ad1ff',.45);
-      for(let i=0;i<14;i++){const a=i/14*Math.PI*2,rr=R(24,44)*k;const bx=x+Math.cos(a)*rr,by=b-92*k+Math.sin(a)*rr*.6;g.fillStyle=lg(g,0,by-16*k,0,by+16*k,[[0,'#b8f6ff'],[.6,'#3ad1ff'],[1,'#1a5aa0']]);g.beginPath();g.arc(bx,by,R(14,20)*k,0,7);g.fill()}
-      for(let i=0;i<6;i++){const cx=x+R(-40,40)*k,cy=b-R(2,8)*k,ch=R(12,24)*k;g.fillStyle='#9ff3ff';g.beginPath();g.moveTo(cx-4*k,cy);g.lineTo(cx,cy-ch);g.lineTo(cx+4*k,cy);g.fill()}}
-    // SHOP (left bottom) market stall
-    {const x=W*.17,b=H*.79,w=96*k;
-      g.fillStyle='#3a2414';g.fillRect(x-w/2,b-34*k,w,34*k);g.fillStyle='#5a3a24';g.fillRect(x-w/2-4*k,b-36*k,w+8*k,6*k);
-      for(let i=0;i<8;i++){g.fillStyle=i%2?'#5aff8a':'#ffffff';g.beginPath();g.moveTo(x-w/2-6*k+i*(w+12*k)/8,b-64*k);g.lineTo(x-w/2-6*k+(i+1)*(w+12*k)/8,b-64*k);g.lineTo(x-w/2-6*k+(i+1)*(w+12*k)/8,b-48*k);g.quadraticCurveTo(x-w/2-6*k+(i+.5)*(w+12*k)/8,b-42*k,x-w/2-6*k+i*(w+12*k)/8,b-48*k);g.fill()}
-      g.fillStyle='#2a1a0a';g.fillRect(x-w/2,b-48*k,4*k,48*k);g.fillRect(x+w/2-4*k,b-48*k,4*k,48*k);
-      [['#ff3d8a',-30],['#3ad1ff',-10],['#ffd84a',10],['#b45cff',30]].forEach(([col,dx])=>{glow(g,x+dx*k,b-42*k,10*k,col,.7);g.fillStyle=col;g.beginPath();g.arc(x+dx*k,b-42*k,5*k,0,7);g.fill()});
-      ['#7a4a2a','#8a5a34'].forEach((col,i)=>{g.fillStyle=col;g.fillRect(x+(i?20:-40)*k,b-14*k,18*k,14*k)});}
-    // CAMP (right bottom) tents
-    {const x=W*.83,b=H*.79;
-      [[-28,'#7a2a2a'],[22,'#2a4a6a']].forEach(([dx,col])=>{const tx=x+dx*k;g.fillStyle=lg(g,tx-30*k,0,tx+30*k,0,[[0,sh(col,-.3)],[.5,sh(col,.2)],[1,sh(col,-.4)]]);g.beginPath();g.moveTo(tx-30*k,b);g.lineTo(tx,b-46*k);g.lineTo(tx+30*k,b);g.fill();g.fillStyle='#120808';g.beginPath();g.moveTo(tx-8*k,b);g.lineTo(tx,b-22*k);g.lineTo(tx+8*k,b);g.fill()});
-      g.fillStyle='#3a2416';g.fillRect(x-10*k,b+6*k,20*k,4*k);}
-    // lamp posts
-    [[.36,.5],[.64,.5],[.32,.72],[.68,.72],[.08,.52],[.92,.52]].forEach(([fx,fy])=>{const x=W*fx,y=H*fy;g.fillStyle='#2a2440';g.fillRect(x-1.5*k,y-40*k,3*k,40*k);g.fillStyle='#3a3460';g.fillRect(x-6*k,y-44*k,12*k,5*k);glow(g,x,y-40*k,40*k,'#ffe0a0',.35);g.fillStyle='#fff2c8';g.beginPath();g.arc(x,y-40*k,3*k,0,7);g.fill()});
-    // trees / bushes
-    [[.04,.7],[.96,.7],[.42,.84],[.58,.84],[.03,.9],[.97,.9]].forEach(([fx,fy])=>{const x=W*fx,y=H*fy;g.fillStyle='#3a2a1a';g.fillRect(x-2*k,y-14*k,4*k,14*k);for(let i=0;i<4;i++){g.fillStyle=['#4ab85a','#6ad86a','#38984a','#8ae880'][i];g.beginPath();g.arc(x+R(-8,8)*k,y-20*k+R(-6,6)*k,R(9,13)*k,0,7);g.fill()}});
-    // vignette
-    const v=g.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(60,30,10,.18)');g.fillStyle=v;g.fillRect(0,0,W,H);
-    return c;
+    const c=document.createElement('canvas');c.width=W;c.height=H;
+    const g=c.getContext('2d'),shade=g.createLinearGradient(0,0,0,H);
+    shade.addColorStop(0,'#2a1746');shade.addColorStop(1,'#100a20');
+    g.fillStyle=shade;g.fillRect(0,0,W,H);return c;
   }
-  // animated overlay
-  // positions of buildings in painted bg (fractions of the image)
-  const PAINTED={tower:[.15,.24],summon:[.5,.27],arena:[.85,.24],guild:[.17,.43],sprites:[.82,.42],shop:[.14,.6],camp:[.82,.6]};
   function mapPt(fx,fy,W,H){const im=LOC.BGIMG.city;const f=fit(W,H);return[(f.x0+fx*im.width*f.s)/W,(f.y0+fy*im.height*f.s)/H]}
   // building hit boxes in painted image fractions [x0,y0,x1,y1] and sign anchor [x,y]
   const BLD={tower:{r:[.04,0,.28,.27],s:[.25,.115]},summon:{r:[.31,.05,.67,.33],s:[.6,.18]},arena:{r:[.7,.14,1,.29],s:[.945,.168]},
     guild:{r:[0,.29,.33,.45],s:[.28,.365]},sprites:{r:[.63,.31,1,.45],s:[.915,.41]},shop:{r:[0,.5,.3,.63],s:[.23,.545]},camp:{r:[.63,.5,1,.63],s:[.915,.545]}};
   function toScr(fx,fy,W,H){if(!LOC.BGIMG.city)return[fx,fy];return mapPt(fx,fy,W,H)}
-  function hit(fx,fy,W,H){let best=null,ba=1e9;for(const k in BLD){const r=BLD[k].r;const[a0,b0]=toScr(r[0],r[1],W,H),[a1,b1]=toScr(r[2],r[3],W,H);
+  function hit(fx,fy,W,H){if(!LOC.BGIMG.city)return null;let best=null,ba=1e9;for(const k in BLD){const r=BLD[k].r;const[a0,b0]=toScr(r[0],r[1],W,H),[a1,b1]=toScr(r[2],r[3],W,H);
     if(fx>=a0&&fx<=a1&&fy>=b0&&fy<=b1){const ar=(a1-a0)*(b1-b0);if(ar<ba){ba=ar;best=k}}}return best}
-  let SIGN=null;
-  function signCanvas(text,col,k){const c=document.createElement('canvas');const fs=Math.round(11.5*k);const g=c.getContext('2d');g.font=`800 ${fs}px Unbounded,Manrope,system-ui`;
-    const tw=g.measureText(text).width,w=Math.round(tw+30*k),h=Math.round(26*k),pad=Math.round(10*k);c.width=w+pad*2;c.height=h+pad*2+Math.round(8*k);g.font=`800 ${fs}px Unbounded,Manrope,system-ui`;
-    const x=pad,y=pad+Math.round(6*k);
-    // chains
-    g.strokeStyle='#5a3a1a';g.lineWidth=1.6*k;[x+10*k,x+w-10*k].forEach(px=>{g.beginPath();g.moveTo(px,y);g.lineTo(px,y-6*k);g.stroke()});
-    // shadow
-    g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.roundRect(x+1.5*k,y+3*k,w,h,7*k);g.fill();
-    // gold frame
-    let gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#fff0a8');gr.addColorStop(.45,'#e8a83a');gr.addColorStop(1,'#a8641c');g.fillStyle=gr;g.beginPath();g.roundRect(x,y,w,h,7*k);g.fill();
-    // wood plate
-    gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#7a4a24');gr.addColorStop(1,'#3e2210');g.fillStyle=gr;g.beginPath();g.roundRect(x+2.5*k,y+2.5*k,w-5*k,h-5*k,5*k);g.fill();
-    // wood grain + accent stripe
-    g.strokeStyle='rgba(255,220,160,.12)';g.lineWidth=1*k;for(let i=1;i<3;i++){g.beginPath();g.moveTo(x+6*k,y+h*i/3);g.lineTo(x+w-6*k,y+h*i/3+1.5*k);g.stroke()}
-    g.fillStyle=col;g.globalAlpha=.9;g.fillRect(x+6*k,y+h-6*k,w-12*k,1.6*k);g.globalAlpha=1;
-    // studs
-    g.fillStyle='#ffe9a0';[[x+6*k,y+h/2],[x+w-6*k,y+h/2]].forEach(([sx,sy])=>{g.beginPath();g.arc(sx,sy,1.8*k,0,7);g.fill()});
-    // text
-    g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=3*k;g.strokeStyle='#2a1406';g.strokeText(text,x+w/2,y+h/2+.5*k);
-    gr=g.createLinearGradient(0,y+h*.25,0,y+h*.75);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#ffe08a');g.fillStyle=gr;g.fillText(text,x+w/2,y+h/2+.5*k);
-    c.ax=x+w/2;c.ay=y-6*k;return c}
   // signs are painted in the city art; only notification badges are drawn on top
   function drawSigns(g,W,H,t,st){const k=W/400;if(!LOC.BGIMG.city||!st.dots)return;
     for(const key in BLD){if(!st.dots[key])continue;const[sx,sy]=toScr(...BLD[key].s,W,H);const X=Math.min(W-8*k,Math.max(8*k,sx*W)),Y=sy*H,p=1+.15*Math.sin(t/200);
@@ -702,27 +594,12 @@ const CITY=(()=>{
   function drawPress(g,W,H,t,st,base){const p=st.press||(st.fire&&t-st.fire.t0<350?st.fire:null);if(!p)return;const r=BLD[p.k].r;const[a0,b0]=toScr(r[0],r[1],W,H),[a1,b1]=toScr(r[2],r[3],W,H);
     const x=a0*W,y=b0*H,w=(a1-a0)*W,h=(b1-b0)*H;const e=st.press?.35:.35*(1-(t-p.t0)/350);
     g.save();g.beginPath();g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,7);g.clip();g.globalCompositeOperation='lighter';g.globalAlpha=Math.max(0,e);g.drawImage(base,x,y,w,h,x,y,w,h);g.restore()}
-  function spots(W,H){if(!LOC.BGIMG.city)return SPOTS;const o={};for(const k in SPOTS){const p=mapPt(...PAINTED[k],W,H);o[k]=Object.assign({},SPOTS[k],{x:Math.min(.86,Math.max(k==='tower'?.33:.14,p[0])),y:p[1]+(k==='tower'?.06:0)})}return o}
   function animate(g,W,H,t){
     const k=W/400;
     if(LOC.BGIMG.city){const [px,py]=mapPt(.5,.27,W,H);g.save();g.globalCompositeOperation='lighter';glow(g,px*W,py*H,(60+8*Math.sin(t/300))*k,'#ff3d8a',.35);for(let i=0;i<10;i++){const a=t/600+i*.63;glow(g,px*W+Math.cos(a)*22*k,py*H+Math.sin(a)*30*k,4*k,i%2?'#ff3d8a':'#3ad1ff')}
       const [fx,fy]=mapPt(.5,.42,W,H);for(let i=0;i<8;i++){const f=((t/900)+i/8)%1;glow(g,fx*W+Math.cos(i)*f*22*k,fy*H-Math.sin(f*Math.PI)*20*k+f*10*k,3*k,'#9ff3ff',.8*(1-f))}g.restore();return}
-    g.save();g.globalCompositeOperation='lighter';
-    // summon portal in front of temple
-    const px=W*.5,py=H*.385;glow(g,px,py,70*k,'#ff3d8a',.45+.12*Math.sin(t/300));
-    for(let i=0;i<3;i++){g.strokeStyle=['#ff3d8a','#3ad1ff','#ffffff'][i];g.lineWidth=(3-i*.7)*k;g.shadowColor=g.strokeStyle;g.shadowBlur=12*k;g.beginPath();g.ellipse(px,py,(22-i*5)*k*(1+.05*Math.sin(t/250+i)),(30-i*7)*k,Math.sin(t/700)*.1,0,7);g.stroke()}g.shadowBlur=0;
-    for(let i=0;i<14;i++){const a=t/600+i*.45;glow(g,px+Math.cos(a)*26*k,py+Math.sin(a)*34*k,4*k,i%2?'#ff3d8a':'#3ad1ff')}
-    // tower crystal pulse + rift crack
-    glow(g,W*.17,H*.42-H*.26-56*k,(30+8*Math.sin(t/300))*k,'#b45cff',.6);
-    // nest sparkles
-    for(let i=0;i<6;i++){const a=t/900+i;glow(g,W*.8+Math.cos(a)*40*k,H*.62-92*k+Math.sin(a*1.3)*24*k,5*k,'#9ff3ff',.8)}
-    // fountain water
-    for(let i=0;i<10;i++){const f=((t/900)+i/10)%1;const dx=Math.cos(i)*f*30*k;glow(g,W/2+dx,H*.55-Math.sin(f*Math.PI)*24*k+f*12*k,3.5*k,'#9ff3ff',.8*(1-f))}
-    // campfire
-    for(let i=0;i<5;i++)glow(g,W*.83+R(-4,4)*k,H*.79+2*k-R(2,14)*k,R(6,10)*k,i<2?'#fff2a0':'#ff7a1a',.9);
-    g.restore();
   }
-  return{render,animate,SPOTS,spots,hit,drawSigns,drawPress,setTop,mapPt};
+  return{render,animate,hit,drawSigns,drawPress,setTop,mapPt};
 })();
 // ===== RIG: cut-out skeletal animation for heroes with parts sheets =====
 const RIG=(()=>{
@@ -1272,11 +1149,9 @@ front2:{idle:[0,0,6,7],walk:[1,0,6,10],run:[1,0,6,14],fly:[1,0,6,10],attack:[2,0
       const src=miniatureSource(hero,view);
       if(src){
         const sprite=await loadMiniImage(src);
-        if(sprite){MINI[id]=sprite;MINI_URL[id]=src;return}
+        if(sprite){MINI[id]=sprite;MINI_URL[id]=src}
+        else delete MINI_PENDING[id]
       }
-      const legacy=await loadMiniImage('art/hero_'+id.replace(/_b$/,'_back')+'.webp');
-      if(legacy){MINI[id]=legacy;return}
-      await load(id);
     })();
   }
   function miniDraw(g,id,anim,t,p,x,y,height,flip,inst){
@@ -1290,7 +1165,7 @@ front2:{idle:[0,0,6,7],walk:[1,0,6,10],run:[1,0,6,14],fly:[1,0,6,10],attack:[2,0
     }
     if(!im){
       g.restore();
-      return draw(g,id,anim,t,p,x,y,height,flip,inst);
+      return !MINI_IDS.has(id.replace(/_b$/,''))&&draw(g,id,anim,t,p,x,y,height,flip,inst);
     }
     const breath=Math.sin(t/450)*.012;
     const moving=anim==='walk'||anim==='run'||anim==='fly';
@@ -1349,7 +1224,7 @@ const RAR={
 const HEROES=[
  {id:'aurielle',name:'Ауриэль и Веспера',rar:'LIM',el:'light',cls:'war',title:'Сёстры затмения',
   look:{skin:'#ffe5e8',hair:'#eeeaff',hs:0,out:'#e4d9c9',acc:'#8abaff',eye:'#8dcfff',extra:['wings']},weapon:'blade2',
-  ult:{n:'Союз рассвета и тьмы',t:'row',m:2.15,st:'fragile',ch:.55,shieldRatio:.15},lore:'Ауриэль укрывает отряд белыми крыльями, пока Веспера рассекает тьму. Сёстры сражаются как один боец.'},
+  ult:{n:'Союз рассвета и тьмы',t:'row',m:2.15,st:'fragile',ch:.55,shieldRatio:.15},lore:'Веспера сражается мечом на земле. Ауриэль летит рядом, атакует магией света и защищает союзников.'},
  {id:'lunelle',name:'Люнель Лунная',rar:'LIM',el:'light',cls:'sup',title:'Садовница лунных вод',
   look:{skin:'#f9e2ed',hair:'#a587d6',hs:1,out:'#8d6ec0',acc:'#efd6ff',eye:'#c092f6',extra:['halo']},
   ult:{n:'Сад лотосов',t:'heal',m:1.25},lore:'Выращивает цветы на лунном свете и лечит ими ожоги Разлома.'},
@@ -1464,7 +1339,6 @@ const riftBuffIcon=id=>`<img class="rift-buff-icon" src="art/icons/crest/buff-${
 const GEAR_SLOTS=[{k:'w',n:'Оружие',i:'🗡️',st:'atk'},{k:'a',n:'Броня',i:'🥋',st:'hp'},{k:'h',n:'Шлем',i:'⛑️',st:'def'},{k:'b',n:'Ботинки',i:'👢',st:'spd'}];
 const GEAR_TIERS=[{n:'Серое',c:'#8fa3b8'},{n:'Зелёное',c:'#5ad85a'},{n:'Синее',c:'#4aa8ff'},{n:'Фиолетовое',c:'#c06bff'},{n:'Оранжевое',c:'#ffa23a'},{n:'Красное',c:'#ff3d5a'}];
 
-const BOT_NAMES=['NeonFox','Кибер_Ваня','Aurora','Шрёдингер','BlackCat','Pixelkin','Зефирка','R0nin','ГлитчБой','Мурка_UR','Nova77','Тёмный_Лорд','SakuraX','Ктулху','Banshee','Котлетка','Valkyr','ХакерМан','Luna','DarkSoul'];
 
 const SHOP={
  packs:[
@@ -1483,7 +1357,7 @@ const SHOP={
 const PASS_LEVELS=30;
 
 // Custom painted art (file in art/ folder) and its size multiplier in battle
-const ART_FILES={hero:{astra:1.18,kairos:1.15,volta:1.0,phoenix:1.0,pyro:1.0,bastion:1.0,nyx:1.0,glitch:1.0,grom:1.0,lyra:1.0,murr:1.0,rain:1.0,cipher:1.0,mila:1.0,zhar:1.0,pixel:1.0,raven:1.0,scrap:1.0,sol:1.0,tesla:1.0,silas:1.0},back:{astra:1.18,grom:1.0,lyra:1.0,murr:1.0,rain:1.0,cipher:1.0,mila:1.0,zhar:1.0,pixel:1.0,raven:1.0,scrap:1.0,sol:1.0,tesla:1.0,kairos:1.0,volta:1.0,phoenix:1.0,glitch:1.0,pyro:1.0,bastion:1.0,nyx:1.0,silas:1.0},sprite:{slimeking:1.25,whale:1.25,catdrone:1.25,shadowfox:1.25,mercury:1.25,moth:1.25,jelly:1.25,scorp:1.25,golem:1.25,chick:1.25},enemy:{slime:1.1,bot:1.1,bat:1.1,golem:1.15,ghost:1.1}};
+const ART_FILES={sprite:{slimeking:1.25,whale:1.25,catdrone:1.25,shadowfox:1.25,mercury:1.25,moth:1.25,jelly:1.25,scorp:1.25,golem:1.25,chick:1.25},enemy:{slime:1.1,bot:1.1,bat:1.1,golem:1.15,ghost:1.1}};
 
 // Painted backgrounds (art/bg_<name>.webp). Add a name here once the file exists.
 const BG_FILES=['forest','town','tower','cave','arena','camp','city','ch_market','ch_metro','ch_docks','ch_roof','ch_lab','ch_core','rift_battle','guild_boss','worldboss'];
@@ -1789,7 +1663,7 @@ const Battle=(()=>{
     function finish(){clearTimeout(timer);pendingSteps.delete(finish);resolve()}
   });
 
-  function makeBg(type){const c=LOC.render(type,W,H,bgOpt)||SCENE.render(type,W,H,.36);rifts=LOC.makeRifts(W,H,bgOpt.rifts??2,[c.pal.n1,'#ff3d8a','#00ffc8']);return c}
+  function makeBg(type){const c=LOC.render(type,W,H);rifts=LOC.makeRifts(W,H,bgOpt.rifts??2,[c.pal.n1,'#ff3d8a','#00ffc8']);return c}
   let amb={},rifts=null,bgOpt={},locSt={};
   const clanArt=new Map();
   // ---------- unit ----------
@@ -1885,6 +1759,14 @@ const Battle=(()=>{
     const angle=dx||dy?Math.atan2(dy,dx):u.aim?.angle??(u.side==='a'?-Math.PI/2:Math.PI/2);
     return dx||dy?{dx,dy,angle}:{dx:Math.cos(angle),dy:Math.sin(angle),angle};
   }
+  function preloadFighter(id,view,groups){
+    if(id!=='aurielle')return CombatAnimation.preload(id,view,groups);
+    const whiteGroups=groups?.filter(group=>group!=='motion');
+    return Promise.all([
+      CombatAnimation.preload('sister-vespera',view,groups),
+      CombatAnimation.preload('sister-aurielle',view,whiteGroups)
+    ]);
+  }
   function aimAt(u,target,duration,groups){
     if(!target||headless)return null;
     const direction=battleDirection(u,target);
@@ -1892,7 +1774,7 @@ const Battle=(()=>{
     u.aim={unit:target,angle:direction.angle,until:Math.max(changed?0:u.aim.until,now()+duration/speed)};
     if(u.hid){
       const facing=CombatAnimation.facing(u.hid,direction.dx,direction.dy,u.facing);
-      if(changed||groups)CombatAnimation.preload(u.hid,facing.view,groups);
+      if(changed||groups)preloadFighter(u.hid,facing.view,groups);
     }
     return direction;
   }
@@ -1944,9 +1826,9 @@ const Battle=(()=>{
   // ---------- combat math ----------
   function synergy(side){const c={};alive(side).forEach(u=>c[u.el]=(c[u.el]||0)+1);const m=Math.max(0,...Object.values(c));return m>=5?.3:m>=4?.2:m>=3?.1:0}
   let syn={a:0,e:0},buffsA=null,won=false;
-  function calc(att,def,mult,tru){
+  function calc(att,def,mult,tru,damageType){
     let atk=att.st.atk*(1+syn[att.side]);if(att.s.atkUp>0)atk*=1.3;if(att.s.weak>0)atk*=.75;
-    const dt=tru?'tru':((CLS[att.cls]||{}).dt||'phys');const dv=dt==='tru'?0:(dt==='mag'?(def.st.res??def.st.def):def.st.def)*(1-(att.st.pen||0));
+    const dt=tru?'tru':(damageType||CLS[att.cls]?.dt||'phys');const dv=dt==='tru'?0:(dt==='mag'?(def.st.res??def.st.def):def.st.def)*(1-(att.st.pen||0));
     let v=atk*mult*(1-dv/(dv+380));
     let adv=0;if(ELEM[att.el]&&ELEM[att.el].beats===def.el){v*=1.3;adv=1}else if(ELEM[def.el]&&ELEM[def.el].beats===att.el){v*=.85;adv=-1}
     if(def.s.fragile>0)v*=1.25;const crit=Math.random()<att.st.crit;if(crit)v*=1.6;v*=rnd(.93,1.07);
@@ -1996,7 +1878,7 @@ const Battle=(()=>{
     const reach=Math.min(distance*.8,(uw(t)+uw(u))*.49);
     aimAt(u,t,LUNGE_MS+140,['motion','clash']);
     await wait(120);
-    if(u.hid)CombatAnimation.preload(u.hid,CombatAnimation.facing(u.hid,-dx,-dy).view,['motion']);
+    if(u.hid)preloadFighter(u.hid,CombatAnimation.facing(u.hid,-dx,-dy).view,['motion']);
     const stop=floorPoint(groundX(t)-dx/distance*reach,groundY(t)-dy/distance*reach,u);
     u.anim={t0:now(),dur:LUNGE_MS/speed,tx:stop.x,ty:stop.y};
     await wait(LUNGE_MS*STRIKE_IMPACT);
@@ -2254,27 +2136,54 @@ const Battle=(()=>{
       x1:b.x,y1:b.y,target,t0:cue.start+release/rate,dur:motion.flight/rate,color:motion.color,kind,arc:arc*h});
   }
 
+  const sisterFlight=180;
+  // Offset of the head from the top of the 150 px neutral silhouette.
+  const headOffsets={
+    astra:13,bastion:3,chrono:26,cipher:8,glitch:15,grom:8,kairos:7,
+    lunelle:6,lyra:10,mila:9,murr:13,nyx:10,phoenix:9,pixel:6,
+    pyro:14,rain:4,raven:13,scrap:6,silas:3,sol:9,tesla:8,
+    veira:4,volta:13,zhar:3,'sister-aurielle':5,'sister-vespera':5
+  };
+  const battleArtHeight=(id,h)=>h*.89*150/(150-(headOffsets[id]??0));
+  function sisterPosition(u,x,y,h,t){
+    const side=u.x>W*.51?-1:1;
+    return {x:clamp(x+side*h*.72,h*.34,W-h*.34),y:y-h*(.27+.053*Math.sin(t/260))};
+  }
+
+  function sisterBolt(cue,target,release){
+    if(headless)return;
+    const {u,rate}=cue,p=heroPoint(target),h=unitH(u),t=now();
+    const origin=sisterPosition(u,groundX(u),groundY(u),h,t);
+    fx.push({k:'proj',x0:origin.x,y0:origin.y-h*.52,x1:p.x,y1:p.y,target,
+      t0:cue.start+release/rate,dur:sisterFlight/rate,color:'#fff0ac',kind:'orb',arc:h*.22});
+  }
+
+  function skillRow(u){
+    const foes=alive(foe(u.side)),rear=foes.filter(t=>t.row==='b');
+    return rear.length?rear:foes;
+  }
+
+  function sisterShield(u){
+    for(const ally of alive(u.side)){
+      const amount=Math.round(u.maxhp*u.ult.shieldRatio);
+      grantShield(ally,amount);
+      float(ally.x,ally.y-unitH(ally),'Щит +'+fmt(amount),'#d4efff',.8);
+      ring(ally.x,ally.y-unitH(ally)*.48,'#d4efff',25);
+    }
+  }
+
   function heroSkillImpact(cue,target){
     const {u}=cue,skill=u.ult,A=u.side,E=foe(A);
     const hit=t=>{
-      cueAccent(cue,t,'impact',390);
-      damage(u,t,calc(u,t,skill.m,skill.tru));
+      cueAccent(cue,t,'impact',390,u.hid==='aurielle'?'blade':cue.motion.motif);
+      damage(u,t,calc(u,t,skill.m*(u.hid==='aurielle'?.70:1),skill.tru));
       applyStatus(t,skill.st,skill.ch||0,u);
     };
     if(skill.t==='single'||skill.t==='multi'){hit(target);return}
     if(skill.t==='aoe'||skill.t==='row'){
-      const foes=alive(E),row=foes.filter(t=>t.row==='b');
-      for(const t of skill.t==='row'&&row.length?row:foes){
+      for(const t of skill.t==='row'?skillRow(u):alive(E)){
         if(u.dead)break;
         hit(t);
-      }
-      if(skill.shieldRatio&&!u.dead){
-        for(const ally of alive(A)){
-          const amount=Math.round(u.maxhp*skill.shieldRatio);
-          grantShield(ally,amount);
-          float(ally.x,ally.y-unitH(ally),'Щит +'+fmt(amount),'#d4efff',.8);
-          ring(ally.x,ally.y-unitH(ally)*.48,'#d4efff',25);
-        }
       }
       return;
     }
@@ -2321,11 +2230,12 @@ const Battle=(()=>{
       default:target=isClose(u)?frontTarget(foe(u.side)):pick(foes);
     }
     const hits=skill?.t==='multi'?skill.hits:1;
+    const paired=u.hid==='aurielle';
     const motion=HeroMovement.get(u.hid)[kind];
     if(!headless){
       const direction=battleDirection(u,target);
       const view=CombatAnimation.facing(u.hid,direction.dx,direction.dy,u.facing).view;
-      await Promise.race([CombatAnimation.preload(u.hid,view,['actions']),wait(230*speed)]);
+      await Promise.race([preloadFighter(u.hid,view,paired?['actions','rest']:['actions']),wait(230*speed)]);
     }
     const cue=heroCue(u,kind,target,motion,hits);
     const release=cue.lead+cue.approach+cue.release;
@@ -2350,15 +2260,17 @@ const Battle=(()=>{
         const shot=release+i*(motion.flight+95);
         await waitCue(cue,shot);
         if(u.dead)break;
-        launchHero(cue,target,shot);
+        const magicTargets=paired?(skill?skillRow(u):[target]):[];
+        if(paired)magicTargets.forEach(t=>sisterBolt(cue,t,shot));
+        else launchHero(cue,target,shot);
         await waitCue(cue,shot+motion.flight);
         if(u.dead)break;
         if(skill)heroSkillImpact(cue,target);
         else{
           const enemySide=foe(u.side),melee=isClose(u);
           const mult=melee?(u.cls==='tank'?.85:1.05):u.cls==='arch'?1.05:u.cls==='mage'?1:.6;
-          cueAccent(cue,target,'impact',motifDuration(motion.motif));
-          damage(u,target,calc(u,target,mult));
+          cueAccent(cue,target,'impact',motifDuration(motion.motif),paired?'blade':motion.motif);
+          damage(u,target,calc(u,target,mult*(paired?.70:1)));
           if(u.dead)break;
           if(u.cls==='tank')grantShield(u,Math.round(u.maxhp*.05));
           if(u.cls==='mage'){
@@ -2376,6 +2288,16 @@ const Battle=(()=>{
             }
           }
           u.energy=Math.min(100,u.energy+(u.cls==='sup'?38:32));
+        }
+        if(paired){
+          await waitCue(cue,shot+sisterFlight);
+          if(u.dead)break;
+          for(const t of magicTargets){
+            if(t.dead)continue;
+            damage(u,t,calc(u,t,(skill?skill.m:1.05)*.30,false,'mag'));
+            cueAccent(cue,t,'impact',260,'spark');
+          }
+          if(skill)sisterShield(u);
         }
       }
       if(!u.dead)await waitCue(cue,cue.end);
@@ -2503,9 +2425,31 @@ const Battle=(()=>{
         facing.blend=u.visual?.blend;
         u.facing=facing;
         const id=facing.view.startsWith('back')?u.hid+'_b':u.hid;
-        if(!RIG.draw(g,id,action,time,progress,0,0,h,facing.flip,facing)){
+        if(u.hid==='aurielle'){
+          const airborne=sisterPosition(u,X,Y,h,t);
+          const delta=airborne.x-X;
+          g.save();g.translate(delta,0);
+          g.globalAlpha=alpha*.20;g.fillStyle='#0e0920';
+          g.beginPath();g.ellipse(0,2*DPR,w*.22,w*.047,0,0,7);g.fill();
+          g.translate(0,airborne.y-Y);
+          g.globalAlpha=alpha;
           if(facing.flip)g.scale(-1,1);
-          if(u.art.width>1){const width=h*u.art.width/u.art.height;g.drawImage(u.art,-width/2,-h,width,h)}
+          const casting=action==='attack'||action==='ult';
+          CombatAnimation.draw(g,'sister-aurielle',facing.view,casting?action:'idle',time+390,progress,battleArtHeight('sister-aurielle',h));
+          g.restore();
+          g.save();
+          if(facing.flip)g.scale(-1,1);
+          CombatAnimation.draw(g,'sister-vespera',facing.view,action,time,progress,battleArtHeight('sister-vespera',h),undefined,facing.blend);
+          g.restore();
+        }else{
+          const artHeight=battleArtHeight(u.hid,h);
+          if(!RIG.draw(g,id,action,time,progress,0,0,artHeight,facing.flip,facing)){
+            if(facing.flip)g.scale(-1,1);
+            if(u.art.width>1){
+              const width=artHeight*u.art.width/u.art.height;
+              g.drawImage(u.art,-width/2,-artHeight,width,artHeight);
+            }
+          }
         }
       }else if(u.clanBoss){
         g.scale(direction.dx>0?-1:1,1);
@@ -2671,9 +2615,9 @@ const Battle=(()=>{
         const d=battleDirection(u);
         return {id:u.hid,view:CombatAnimation.facing(u.hid,d.dx,d.dy).view};
       });
-      const turns=faces.filter(Boolean).map(({id,view})=>CombatAnimation.preload(id,view,[]));
+      const turns=faces.filter(Boolean).map(({id,view})=>preloadFighter(id,view,[]));
       turns.push(...units.filter(u=>u.clanBoss).map(u=>u.art.decode?.().catch(()=>{})));
-      const ready=faces.filter(Boolean).map(({id,view})=>CombatAnimation.preload(id,view,HeroMovement.get(id)?['rest','actions']:['rest']));
+      const ready=faces.filter(Boolean).map(({id,view})=>preloadFighter(id,view,HeroMovement.get(id)?['rest','actions']:['rest']));
       for(const sp of Object.values(sprites)){
         if(sp)ready.push(CombatAnimation.preload('companion-'+sp.d.id,'front',['companions']));
       }
@@ -2730,7 +2674,7 @@ const Battle=(()=>{
 })();
 // ===== UI =====
 const $=(s,r=document)=>r.querySelector(s);
-const heroImg=id=>ART.url('h:'+id,()=>ART.hero(HMAP[id]));
+const heroImg=id=>miniatureSource(id)||'art/icons/nav_heroes.png';
 const collectionMini=(id,live=false)=>`<img class="collection-mini" src="${miniatureSource(id,'front')||RIG.frontUrl(id)||heroImg(id)}" alt="${HMAP[id].name}">${live?'<canvas class="showcase" width="112" height="119" aria-hidden="true" hidden></canvas>':''}`;
 const spImg=id=>ART.url('s:'+id,()=>ART.sprite(SMAP[id]));
 const monImg=u=>u.clanArt|| (u.hid?heroImg(u.hid):ART.url('m:'+u.mon+u.col,()=>ART.monster(u.mon,u.col)));
@@ -2964,7 +2908,6 @@ function mountScene(sc,type,hz,draw){
 function glowCircle(g,x,y,r,c,a=1){const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'transparent');g.globalAlpha=a;g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1}
 
 // ---------- CITY ----------
-const SPOTS=[{k:'summon',n:'Терминал Призыва',i:'🌀',x:.5,y:.40,c:'#ff3d8a'},{k:'guild',n:'Гильдия',i:'🏰',x:.2,y:.53,c:'#ffd84a'},{k:'arena',n:'Арена',i:'🏟️',x:.8,y:.53,c:'#ff9a3a'},{k:'rift',n:'Неоновый Разлом',i:'🕳️',x:.25,y:.71,c:'#b45cff'},{k:'spcore',n:'Ядро Спрайтов',i:'💠',x:.75,y:.71,c:'#3ad1ff'}];
 function scrCity(sc){
   const wrap=el(`<div class="scene"><canvas></canvas></div>`);sc.appendChild(wrap);const cv=$('canvas',wrap);
   const r=sc.getBoundingClientRect();const D=Math.min(1.6,window.devicePixelRatio||1);const W=Math.round((r.width||400)*D),H=Math.round((r.height||800)*D);cv.width=W;cv.height=H;const g=PERF.fast(cv.getContext('2d'));
@@ -2979,6 +2922,18 @@ function scrCity(sc){
     sceneRAF=requestAnimationFrame(loop);
   };
   sceneRAF=requestAnimationFrame(loop);
+  if(!LOC.BGIMG.city){
+    const retry=el('<div class="city-art-status" role="status"><button class="btn sm gray">Повторить загрузку города</button></div>');
+    sc.appendChild(retry);
+    const button=$('button',retry);
+    button.onclick=async()=>{
+      button.disabled=true;
+      await LOC.loadBgs(['city']);
+      if(!retry.isConnected)return;
+      if(LOC.BGIMG.city)go('city');
+      else {button.disabled=false;toast('Город пока недоступен. Проверьте подключение.')}
+    };
+  }
   const act={summon:openSummon,guild:openGuild,arena:openArena,tower:openRift,sprites:()=>go('sprites'),shop:()=>go('shop'),camp:()=>go('camp')};
   st.dots={summon:S.daily.freeHero,sprites:S.daily.freeSprite,camp:afkPending().mins>=60,guild:S.daily.guildTries>0,arena:S.daily.arena>0,tower:!S.rift||S.rift.date!==today()};
   const pick=e=>{const r=cv.getBoundingClientRect();const fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;return CITY.hit(fx,fy,W,H)};
@@ -2988,11 +2943,11 @@ function scrCity(sc){
   const side=el('<div class="side city rift-city-widgets"></div>'),sideR=el('<div class="side r city rift-city-widgets"></div>');
   const entries=[
     [side,'portal','События',openRiftEvents,HeroEconomy.active()&&!S.seenScarlet],
-    [side,'gift','Почта',openRiftMail,riftMailCount()>0],
+    [side,'post','Почта',openRiftMail,riftMailCount()>0],
     [side,'courierB','Рейды',openRiftRelays,S.daily.raids>0],
     [sideR,'bag','Сумка',openBag,false],
     [sideR,'quests','Задания',openQuests,questReady()],
-    [sideR,'heroes','Профиль',openPlayerProfile,false],
+    [sideR,'profile','Профиль',openPlayerProfile,false],
   ];
   for(const [dock,icon,name,action,dot] of entries){
     const button=el(`<button class="sbtn ${dot?'dot':''}"><i>${ICON.svg(icon)}</i><span>${name}</span></button>`);
@@ -3210,7 +3165,7 @@ function heroCard(id){const d=HMAP[id],h=S.heroes[id];const c=lvlCost(h.lvl);con
 function equipBest(id){const h=S.heroes[id];h.gear=h.gear||{};let n=0;GEAR_SLOTS.forEach(s=>{let best=-1;for(let t=5;t>=0;t--)if(S.bag[s.k+t]>0){best=t;break}const cur=h.gear[s.k]??-1;if(best>cur){S.bag[s.k+best]--;if(cur>=0)S.bag[s.k+cur]=(S.bag[s.k+cur]||0)+1;h.gear[s.k]=best;n++}});
   h.imp=h.imp||[null,null];h.chip=h.chip||[null,null,null];const I=inv();const up=(arr,pre)=>{for(let i=0;i<arr.length;i++){let best=-1;for(let t=5;t>=0;t--)if((I[pre+t]||0)>0){best=t;break}const cur=arr[i]??-1;if(best>cur){I[pre+best]--;if(cur>=0)I[pre+cur]=(I[pre+cur]||0)+1;arr[i]=best;n++}}};up(h.imp,'imp');up(h.chip,'chip');return n}
 function ultDesc(u){const st={stun:'оглушение',burn:'горение/проклятие',fragile:'хрупкость'}[u.st];const ch=u.ch?` (${Math.round(u.ch*100)}% — ${st})`:'';
-  return({aoe:`Урон ${Math.round(u.m*100)}% АТК всем врагам${ch}.`,single:`Удар ${Math.round(u.m*100)}% АТК по самому слабому врагу${ch}.`,multi:`${u.hits} ударов по ${Math.round(u.m*100)}% АТК по случайным врагам${ch}.`,row:`Урон ${Math.round(u.m*100)}% АТК по заднему ряду${ch}.${u.shieldRatio?' Щит союзникам: '+Math.round(u.shieldRatio*100)+'% макс. HP.':''}`,heal:`Лечит всех союзников на ${Math.round(u.m*100)}% АТК${u.cleanse?' и снимает дебаффы':''}.`,shield:`Щит всем союзникам: ${Math.round(u.m*22)}% макс. HP.`,buff:`Атака союзников +30% на 2 раунда, +${Math.round(u.m*100)} энергии.`,revive:`Воскрешает павшего союзника с ${Math.round(u.m*100)}% HP и лечит всех.`,strip:`Снимает щиты и баффы, урон ${Math.round(u.m*100)}% АТК.`})[u.t]}
+  return({aoe:`Урон ${Math.round(u.m*100)}% АТК всем врагам${ch}.`,single:`Удар ${Math.round(u.m*100)}% АТК по самому слабому врагу${ch}.`,multi:`${u.hits} ударов по ${Math.round(u.m*100)}% АТК по случайным врагам${ch}.`,row:`${u.shieldRatio?'Веспера наносит физический, Ауриэль — магический урон. ':''}Урон ${Math.round(u.m*100)}% АТК по заднему ряду${ch}.${u.shieldRatio?' Щит союзникам: '+Math.round(u.shieldRatio*100)+'% макс. HP.':''}`,heal:`Лечит всех союзников на ${Math.round(u.m*100)}% АТК${u.cleanse?' и снимает дебаффы':''}.`,shield:`Щит всем союзникам: ${Math.round(u.m*22)}% макс. HP.`,buff:`Атака союзников +30% на 2 раунда, +${Math.round(u.m*100)} энергии.`,revive:`Воскрешает павшего союзника с ${Math.round(u.m*100)}% HP и лечит всех.`,strip:`Снимает щиты и баффы, урон ${Math.round(u.m*100)}% АТК.`})[u.t]}
 const TAPLINES={
  veira:['Тише… розы слышат.','В Разломе тоже бывает весна.','Видишь этот свет? Береги его.'],
  _:['Привет!','Готов к бою!','Чего тебе?'],
@@ -3897,62 +3852,140 @@ function chooseBuff(R,after){
 }
 
 // ---------- ARENA ----------
+function arenaSquad(entries){
+  const seen=new Set();
+  return (Array.isArray(entries)?entries:[]).slice(0,5).flatMap(entry=>{
+    const id=entry?.id;
+    if(!Object.hasOwn(HMAP,id)||seen.has(id))return [];
+    seen.add(id);
+    const star=Number.isInteger(entry.star)?clamp(entry.star,HeroRank.starter,HeroRank.max):HeroRank.starter;
+    const lvl=Number.isInteger(entry.lvl)?clamp(entry.lvl,1,HeroRank.levelCap(star)):1;
+    const gear=Object.fromEntries(GEAR_SLOTS.flatMap(({k,st})=>{
+      const tier=entry.gear?.[k];
+      return Number.isInteger(tier)&&tier>=0&&tier<GEAR_VAL[st].length?[[k,tier]]:[];
+    }));
+    return [heroUnitOf(id,{lvl,star,gear})];
+  });
+}
 function openArena(){
-  if(modeLock('arena'))return;if(!teamCheck())return;
+  if(modeLock('arena')||!teamCheck())return;
   const o=el('<section class="gacha arena-screen"></section>');$('#app').appendChild(o);
-  let opps=null;const gen=()=>{const p=teamPower();opps=[.8,1,1.18].map((k,i)=>({name:pick(BOT_NAMES),pts:S.arena.pts+Math.round((k-1)*200)+ri(-20,20),power:Math.round(p*k*rnd(.95,1.05)),team:null,k}));opps.forEach(op=>{op.team=botTeam(op.power)})};gen();
-  const render=()=>{const lb=BOT_NAMES.slice(0,9).map((n,i)=>({n,pts:2600-i*170})).concat([{n:safeText(S.name)+' (вы)',pts:S.arena.pts,me:1}]).sort((a,b)=>b.pts-a.pts);
+  const signedIn=NeonAccounts.active?.kind==='cloud';
+  let opponents=[],leaders=[],loading=false,busy=false,error='';
+  function render(){
     o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">Попыток: ${S.daily.arena}/5</span></div>
-    <div style="text-align:center"><div style="width:64px;height:64px;margin:0 auto">${ICON.svg('trophy')}</div><div class="title-neon" style="font-size:22px">Арена Неона</div><div class="mut">Ваш рейтинг: <b style="color:var(--gold)">${S.arena.pts}</b> · место ${lb.findIndex(x=>x.me)+1}</div></div>
-    <div class="row" style="margin:10px 0"><div class="h2 sp">Соперники</div><button class="btn sm cyan rf">🔄 Обновить</button></div>
-    ${opps.map((op,i)=>`<div class="li"><div class="tx"><b>${op.name}</b><small>Рейтинг ${op.pts} · ⚔ ${fmt(op.power)}</small><div class="enemies">${op.team.map(u=>`<img src="${heroImg(u.hid)}" style="width:28px">`).join('')}</div></div><button class="btn sm ${['cyan','','pink'][i]}" data-o="${i}">Бой</button></div>`).join('')}
-    <div class="h2">Тренировочный рейтинг</div>${lb.map((x,i)=>`<div class="li" style="${x.me?'border-color:var(--pink)':''}"><b style="width:24px">${i+1}</b><div class="tx"><b>${x.n}</b></div><span style="color:var(--gold)">${x.pts}</span></div>`).join('')}`;
-    $('.back',o).onclick=()=>{o.remove();refresh()};$('.rf',o).onclick=()=>{gen();render()};
-    o.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{if(S.daily.arena<=0){toast('Попытки закончились — завтра будут новые');return}S.daily.arena--;const op=opps[+b.dataset.o];o.style.display='none';
-      await Battle.run({title:`Арена · ${op.name}`,ally:playerTeamUnits(),enemy:op.team,allySprite:allySprite(),enemySprite:{id:'x',d:pick(SPRITES),star:2,core:S.core},bg:'arena',bgOpt:{rifts:2},
+    <div class="arena-heading">${ICON.svg('trophy')}<div class="title-neon">Арена Неона</div><p>Ваш рейтинг · <b>${S.arena.pts}</b></p></div>
+    <div class="row arena-subhead"><div class="h2 sp">Соперники</div>${signedIn?`<button class="btn sm cyan rf" ${loading||busy?'disabled':''}>${ICON.svg('refresh','ri')} Обновить</button>`:''}</div>
+    ${!signedIn?'<div class="card">Войдите в облачный аккаунт, чтобы сразиться с отрядами игроков.</div>':loading?'<div class="card" role="status">Загружаем игроков…</div>':error?`<div class="card" role="status">${safeText(error)}</div>`:opponents.length?opponents.map((op,i)=>`<div class="li arena-player"><div class="tx"><b>${safeText(op.nickname)}</b><small>Рейтинг ${op.rating} · ${ICON.svg('sword','ri')} ${fmt(op.power)}</small><div class="enemies">${op.team.map(u=>`<img src="${heroImg(u.hid)}" alt="${safeText(u.name)}">`).join('')}</div></div><button class="btn sm gold" data-o="${i}" ${busy||!S.daily.arena?'disabled':''}>Бой</button></div>`).join(''):'<div class="card">Пока нет соперников с сохранённым отрядом.</div>'}
+    ${leaders.length?`<div class="h2">Рейтинг игроков</div>${leaders.map((x,i)=>`<div class="li"><b class="arena-place">${i+1}</b><div class="tx"><b>${safeText(x.nickname)}${x.me?' (вы)':''}</b></div><span class="arena-score">${x.rating}</span></div>`).join('')}`:''}`;
+    $('.back',o).onclick=()=>{o.remove();refresh()};
+    const refreshButton=$('.rf',o);
+    if(refreshButton)refreshButton.onclick=loadPlayers;
+    o.querySelectorAll('[data-o]').forEach(button=>button.onclick=()=>fight(opponents[Number(button.dataset.o)]));
+  }
+  async function loadPlayers(){
+    if(loading||busy||!signedIn)return;
+    loading=true;error='';render();
+    try{
+      const data=await NeonAccounts.readArena();
+      opponents=(data?.opponents||[]).map(op=>{
+        const team=arenaSquad(op.team);
+        return {...op,team,power:team.reduce((sum,u)=>sum+powerOf(u.st),0)};
+      }).filter(op=>op.team.length).slice(0,5);
+      leaders=data?.leaders||[];
+    }catch(e){opponents=[];leaders=[];error=e.message}
+    finally{loading=false;if(o.isConnected)render()}
+  }
+  async function fight(op){
+    if(!op||busy||loading||!o.isConnected)return;
+    ensureDaily();
+    if(!S.daily.arena){render();return}
+    busy=true;S.daily.arena--;save();o.style.display='none';
+    try{
+      await Battle.run({title:`Арена · ${op.nickname}`,ally:playerTeamUnits(),enemy:op.team,allySprite:allySprite(),bg:'arena',bgOpt:{rifts:2},
         onResult:r=>{
-          if(r.win){S.arena.pts+=Math.round(18*op.k+ri(0,6));S.arena.wins++}
+          if(r.win){S.arena.pts+=18;S.arena.wins++}
           else S.arena.pts=Math.max(0,S.arena.pts-10);
           ensureDaily();
           S.daily.q.arena=(S.daily.q.arena||0)+1;
-          return grant(r.win?{gems:30+Math.round(20*op.k),gold:20000}:{});
+          const rewards=grant(r.win?{gems:50,gold:20000}:{});
+          save();return rewards;
         }});
-      o.style.display='';gen();render();renderTop()});
-  };render();
+    }finally{
+      busy=false;
+      if(o.isConnected){o.style.display='';renderTop();loadPlayers()}
+    }
+  }
+  render();if(signedIn)loadPlayers();
 }
 
 // ---------- GUILD ----------
-const CLAN_CRESTS={rift:['Разлом','clanStandard'],comet:['Комета','nestSeal'],flare:['Вспышка','riftSpark']};
-function openClanForm(create){
-  const form=el(`<form class="clan-form"><label for="clan-name"><b>Название</b></label>
-    <input id="clan-name" name="name" required minlength="3" maxlength="24" placeholder="От 3 до 24 символов" autocomplete="off">
-    <fieldset><legend>Герб</legend>${Object.entries(CLAN_CRESTS).map(([id,[name,icon]],i)=>`<label class="crest"><input type="radio" name="crest" value="${id}" ${i?'':'checked'}>${ICON.svg(icon)}<span>${name}</span></label>`).join('')}</fieldset>
-    <div class="clan-error" role="alert"></div><div class="row"><button class="btn gray cancel" type="button">Отмена</button><button class="btn gold create" type="submit">Создать</button></div></form>`);
-  const dialog=modal('Создание клана',form,[],{dismiss:false});
+function openClanForm(commit,clan){
+  const initial=ClanDesign.normalize(clan);
+  const {emblems,shapes,colors,badge}=ClanDesign;
+  const choices=(field,options,label,display)=>`<fieldset class="clan-options clan-options-${field}">
+    <legend>${label}</legend><div class="clan-picks">${Object.entries(options).map(([id,[name]])=>
+      `<label class="clan-pick"><input type="radio" name="${field}" value="${id}" ${initial[field]===id?'checked':''}>
+      <span class="clan-choice-art">${display(id)}</span><span>${name}</span></label>`).join('')}</div></fieldset>`;
+  const form=el(`<form class="clan-form clan-design-form">
+    <header class="clan-design-preview">
+      <span class="clan-preview-art">${badge(initial)}</span>
+      <div><b class="clan-preview-name">${clan?safeText(clan.name):'Новый клан'}</b><small></small></div>
+    </header>
+    <div class="clan-design-fields">
+      ${clan?'':`<label for="clan-name"><b>Название</b></label>
+        <input id="clan-name" name="name" required minlength="3" maxlength="24" placeholder="От 3 до 24 символов" autocomplete="off">`}
+      ${choices('emblem',emblems,'Эмблема',id=>badge({...initial,emblem:id}))}
+      ${choices('shape',shapes,'Форма щита',id=>badge({...initial,shape:id}))}
+      ${choices('color',colors,'Цвет герба',id=>`<i class="clan-swatch" style="--clan-light:${colors[id][1]};--clan-dark:${colors[id][2]}"></i>`)}
+    </div>
+    <footer><div class="clan-error" role="alert"></div>
+      <div class="row"><button class="btn gray cancel" type="button">Отмена</button>
+      <button class="btn gold create" type="submit">${clan?'Сохранить':'Создать'}</button></div></footer>
+  </form>`);
+  const dialog=modal(clan?'Оформление клана':'Создание клана',form,[],{dismiss:false,className:'clan-design-dialog'});
   const submit=$('.create',form),cancel=$('.cancel',form),error=$('.clan-error',form);
+  const fields=$('.clan-design-fields',form);
+  const values=()=>new FormData(form);
+  const designOf=data=>ClanDesign.normalize(Object.fromEntries(data));
+  const nameOf=data=>String(data.get('name')||'').normalize('NFC').trim().replace(/ +/g,' ');
+  function updatePreview(event){
+    const data=values(),design=designOf(data);
+    $('.clan-preview-name',form).textContent=clan?.name||nameOf(data)||'Новый клан';
+    if(event?.target.name==='name')return;
+    $('.clan-preview-art',form).innerHTML=badge(design);
+    for(const input of fields.querySelectorAll('[name=emblem],[name=shape]')){
+      const choice={...design,[input.name]:input.value};
+      $('.clan-choice-art',input.parentElement).innerHTML=badge(choice);
+    }
+    for(const [property,value] of [['--crest-light',colors[design.color][1]],['--crest-dark',colors[design.color][2]]]){
+      form.style.setProperty(property,value);
+    }
+    $('.clan-design-preview small',form).textContent=`${emblems[design.emblem][0]} · ${colors[design.color][0]}`;
+  }
+  fields.addEventListener('input',updatePreview);
+  updatePreview();
   cancel.onclick=dialog.close;
   form.onsubmit=async event=>{
     event.preventDefault();
     if(submit.disabled)return;
-    const data=new FormData(form);
-    const name=String(data.get('name')||'').normalize('NFC').trim().replace(/ +/g,' ');
-    if(!/^[\p{L}\p{N}][\p{L}\p{N}_ -]{1,22}[\p{L}\p{N}]$/u.test(name)){
+    const data=values(),name=clan?.name||nameOf(data);
+    if(!clan&&!/^[\p{L}\p{N}][\p{L}\p{N}_ -]{1,22}[\p{L}\p{N}]$/u.test(name)){
       error.textContent='Введите 3–24 символа. Можно использовать буквы, цифры, пробел, дефис и подчёркивание.';
       return;
     }
-    submit.disabled=cancel.disabled=true;
+    for(const input of form.elements)input.disabled=true;
     error.textContent='';
     try{
-      await create(name,data.get('crest'));
+      await commit(name,designOf(data));
       dialog.close();
     }catch(e){
       error.textContent=e.message;
-      submit.disabled=cancel.disabled=false;
+      for(const input of form.elements)input.disabled=false;
     }
   };
 }
 let gTab='clan-boss';
-function guildBots(){const R=seeded(+today().replace(/-/g,''));const p=teamPower();return['Aurora','Nova77','Котлетка','R0nin','SakuraX','ГлитчБой','Luna','Valkyr'].map((n,i)=>({n,role:i===0?'Глава':i<3?'Офицер':'Участник',pow:Math.round(p*(.6+R()*1)),dmg:Math.round(p*(1.5+R()*4))}))}
 function openClanInvite(accept){
   const form=el('<form class="clan-form"><label for="clan-invite-code">Код приглашения</label><input id="clan-invite-code" name="name" maxlength="36" required autocomplete="off" spellcheck="false"><div class="clan-error" role="alert"></div><div class="row"><button type="button" class="btn gray cancel">Отмена</button><button type="submit" class="btn gold">Вступить</button></div></form>');
   const dialog=modal('Вступить в клан',form,[],{dismiss:false});
@@ -3969,15 +4002,35 @@ function openClanInvite(accept){
     catch(e){error.textContent=e.message;button.disabled=cancel.disabled=false}
   };
 }
+async function openClanDirectory(joined){
+  const content=el('<div class="clan-directory" aria-live="polite">Загружаем кланы…</div>');
+  const dialog=modal('Открытые кланы',content,[{t:'Закрыть',c:'gray'}],{keyboard:true});
+  try{
+    const entries=await NeonAccounts.listOpenClans();
+    if(!content.isConnected)return;
+    content.innerHTML=entries.length?entries.map((entry,i)=>`<div class="li"><div class="ic">${ClanDesign.badge(entry)}</div><div class="tx"><b>${safeText(entry.name)}</b><small>Участников · ${entry.members}</small></div><button class="btn sm gold" data-clan="${i}">Вступить</button></div>`).join(''):'<p>Пока нет открытых кланов.</p>';
+    const error=el('<div class="clan-error" role="alert"></div>');content.appendChild(error);
+    const buttons=Array.from(content.querySelectorAll('[data-clan]'));
+    for(const button of buttons)button.onclick=async()=>{
+      buttons.forEach(el=>el.disabled=true);error.textContent='';
+      try{
+        const state=await NeonAccounts.joinOpenClan(entries[Number(button.dataset.clan)].id);
+        joined(state);dialog.close();
+      }catch(e){error.textContent=e.message;buttons.forEach(el=>el.disabled=false)}
+    };
+  }catch(e){content.textContent=e.message}
+}
 function openGuild(){
   if(modeLock('guild'))return;if(!teamCheck())return;
   const o=el('<section class="gacha clan-screen"></section>');$('#app').appendChild(o);
   const cloudClan=NeonAccounts.active?.kind==='cloud';
-  const localBosses=()=>S.guild.clan?ClanBosses.local(S.guild,S.name,save):null;
-  let clans=cloudClan?{status:NeonAccounts.readClan,begin:NeonAccounts.beginClan,finish:NeonAccounts.finishClan}:localBosses();
-  let clan=cloudClan?null:clans?.status(),loading=cloudClan,loadError=false,busy=false,fetching=false,poll=0;
+  const clans=cloudClan?{status:NeonAccounts.readClan,begin:NeonAccounts.beginClan,finish:NeonAccounts.finishClan}:null;
+  let clan=null,loading=cloudClan,loadError=false,busy=false,fetching=false,poll=0;
   function receive(state){
-    clan=state;
+    if(state&&clan&&state.name===clan.name){
+      const {emblem,shape,color,openJoin}=clan;
+      clan={emblem,shape,color,openJoin,...state};
+    }else clan=state;
     const receipts=S.guild.bossReceipts||={};
     const awards=(state?.awards||[]).filter(a=>!receipts[a.id]);
     for(const award of awards)receipts[award.id]=true;
@@ -4000,45 +4053,54 @@ function openGuild(){
       return [];
     }
   }
-  const render=()=>{const bots=guildBots();
+  const render=()=>{
     o.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span><span class="chip">${RES.guildCoins.i} ${fmt(S.guildCoins)}</span></div>
-    <section class="card clan-card"><div class="row"><span class="clan-emblem">${ICON.svg(CLAN_CRESTS[clan?.crest]?.[1]||'clanStandard')}</span><div class="sp"><b style="font-size:18px">${clan?safeText(clan.name):'Кланы'}</b><div class="mut">${clan?(cloudClan?'Ваш облачный клан':'Ваш клан на этом устройстве'):loading?'Загрузка клана…':loadError?'Не удалось загрузить клан':cloudClan?'Создайте свой клан и выберите герб':'Клан сохранится на этом устройстве'}</div></div></div>
-    ${clan||loading?'':`<div class="row clan-entry"><button class="btn gold clan-create">${loadError?'Повторить загрузку':'Создать клан'}</button>${cloudClan&&!loadError?'<button class="btn cyan clan-join">По приглашению</button>':''}</div>`}</section>
-    <div class="tabs clan-tabs">${[['clan-boss','Клановые боссы'],['boss','Тренировка'],['tree','Навыки'],['shop','Лавка'],['mem','Участники']].map(([k,n])=>`<button data-t="${k}" class="${gTab===k?'on':''}">${n}</button>`).join('')}</div><div class="body"></div>`;
+    <section class="card clan-card"><div class="row"><span class="clan-emblem">${ClanDesign.badge(clan||{})}</span><div class="sp"><b style="font-size:18px">${clan?safeText(clan.name):'Кланы'}</b><div class="mut">${clan?(cloudClan?'Ваш облачный клан':'Ваш клан на этом устройстве'):loading?'Загрузка клана…':loadError?'Не удалось загрузить клан':cloudClan?'Создайте клан или найдите открытый':'Войдите в облачный аккаунт для игры в клане'}</div></div></div>
+    ${clan?.leader&&clan.emblem?'<button class="btn sm gray clan-edit">Изменить герб</button>':''}
+    ${clan||loading||!cloudClan?'':`<div class="row clan-entry"><button class="btn gold clan-create">${loadError?'Повторить загрузку':'Создать клан'}</button>${cloudClan&&!loadError?'<button class="btn cyan clan-discover">Открытые кланы</button><button class="btn gray clan-join">По коду</button>':''}</div>`}</section>
+    <div class="tabs clan-tabs">${[['clan-boss','Клановые боссы'],['tree','Навыки'],['shop','Лавка'],['mem','Участники']].map(([k,n])=>`<button data-t="${k}" class="${gTab===k?'on':''}">${n}</button>`).join('')}</div><div class="body"></div>`;
     o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;render()});$('.back',o).onclick=()=>{clearInterval(poll);o.remove();refresh()};const B=$('.body',o);
     const newClan=$('.clan-create',o);
     if(newClan)newClan.onclick=()=>{
       if(loadError){loadClan();return}
       openClanForm(async (name,crest)=>{
-        if(cloudClan)receive(await NeonAccounts.createClan(name,crest));
-        else{
-          S.guild.clan||={name,crest};clans=localBosses();receive(clans.status());save();
-        }
+        receive(await NeonAccounts.createClan(name,crest));
         gTab='clan-boss';render();
       });
     };
+    const edit=$('.clan-edit',o);
+    if(edit)edit.onclick=()=>openClanForm(async (_,design)=>{
+      receive(await NeonAccounts.updateClanDesign(design));
+      render();
+    },clan);
     const join=$('.clan-join',o);
     if(join)join.onclick=()=>openClanInvite(async code=>{
       receive(await NeonAccounts.joinClan(code));gTab='clan-boss';render();
     });
+    const discover=$('.clan-discover',o);
+    if(discover)discover.onclick=()=>openClanDirectory(state=>{
+      receive(state);gTab='clan-boss';render();
+    });
     if(gTab==='clan-boss')renderBoss(B);
-    if(gTab==='boss'){const rank=bots.map(b=>({n:b.n,d:b.dmg})).concat([{n:safeText(S.name)+' (вы)',d:S.guild.best,me:1}]).sort((a,b)=>b.d-a.d);
-      B.innerHTML=`<div class="card" style="text-align:center;background:radial-gradient(circle,#4a0a1a,#120a2a)"><img src="${ART.url('m:golem#ff2a4a',()=>ART.monster('golem','#ff2a4a'))}" style="width:130px;filter:drop-shadow(0 0 16px #ff2a4a)"><div class="title-neon" style="font-size:18px">Пожиратель Сети</div><div class="mut">6 раундов · наносите максимум урона · награда зависит от урона</div><button class="btn pink atk" style="width:100%;margin-top:8px">Атаковать (${S.daily.guildTries}/2)</button></div>
-      <div class="h2">Урон за сегодня · тренировка</div>${rank.map((x,i)=>`<div class="li" style="${x.me?'border-color:var(--pink)':''}"><b style="width:22px">${i+1}</b><div class="tx"><b>${x.n}</b></div><span style="color:var(--gold)">${fmt(x.d)}</span></div>`).join('')}`;
-      $('.atk',B).onclick=async()=>{if(S.daily.guildTries<=0){toast('Попытки закончились');return}S.daily.guildTries--;const p=teamPower();const boss=monsterUnit(Math.max(5,Math.round(S.stage*1.3)),true,'fire');boss.mon='golem';boss.col='#ff2a4a';boss.name='Пожиратель Сети';boss.st.hp=Math.round(p*40);boss.st.atk=Math.round(p*.004);boss.st.def=50;
-        o.style.display='none';await Battle.run({title:'Босс гильдии',ally:playerTeamUnits(),enemy:[boss],allySprite:allySprite(),bg:'guild_boss',bgOpt:{rifts:3},maxRounds:6,resultTitle:'ИТОГ',
-          onResult:r=>{const d=r.enemyDmg;r.win=true;S.guild.best=Math.max(S.guild.best,d);S.guild.total+=d;quest('guild');return grant({guildCoins:150+Math.min(600,Math.floor(d/Math.max(1,p)*60)),gold:30000})}});o.style.display='';render();renderTop()};
-    }
     if(gTab==='tree'){B.innerHTML=`<div class="mut" style="margin-bottom:8px">Каждый уровень: +2% АТК и HP всем героям класса.</div>`+Object.keys(CLS).map(c=>{const l=S.guild.tree[c]||0,cost=150*(l+1);return`<div class="li"><div class="ic">${CLS[c].i}</div><div class="tx"><b>${CLS[c].n} · ур. ${l}/20</b><small>Сейчас +${l*2}% АТК/HP</small><div class="bar" style="margin-top:4px"><i style="width:${l*5}%"></i></div></div><button class="btn sm ${S.guildCoins>=cost&&l<20?'gold':'gray'}" data-c="${c}">🏅${cost}</button></div>`}).join('');
       B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,l=S.guild.tree[c]||0,cost=150*(l+1);if(l>=20||S.guildCoins<cost){toast('Не хватает жетонов');return}S.guildCoins-=cost;S.guild.tree[c]=l+1;SFX.heal();save();render();renderTop()})}
     if(gTab==='shop'){const items=[{n:'5 билетов призыва',c:400,it:{tickets:5}},{n:'5 ядер спрайтов',c:400,it:{cores:5}},{n:'10 UR-осколков',c:900,it:{urShard:10}},{n:'Фиолетовое снаряжение',c:300,it:{gear:['w3','a3','h3','b3']}},{n:'200 000 золота',c:150,it:{gold:200000}}];
       B.innerHTML=items.map((x,i)=>`<div class="li"><div class="tx"><b>${x.n}</b></div><button class="btn sm ${S.guildCoins>=x.c?'gold':'gray'}" data-i="${i}">🏅${x.c}</button></div>`).join('');
       B.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=items[+b.dataset.i];if(S.guildCoins<x.c){toast('Не хватает жетонов');return}S.guildCoins-=x.c;showRewards(grant(x.it));render();renderTop()})}
     if(gTab==='mem'){
-      const players=clan?clan.members.map(m=>({n:safeText(m.name),role:m.leader?'Глава':'Участник',pow:null}))
-        :[{n:safeText(S.name),role:'Вы',pow:teamPower()},...bots];
-      B.innerHTML=`${clan?'':'<div class="h2">Тренировочный отряд</div>'}${players.map(b=>`<div class="li"><div class="ic">${ICON.svg('heroes')}</div><div class="tx"><b>${b.n}</b><small>${b.role}</small></div>${b.pow==null?'':`<span style="color:var(--gold)">⚔ ${fmt(b.pow)}</span>`}</div>`).join('')}
+      const players=clan?.members||[];
+      B.innerHTML=`${players.length?players.map(b=>`<div class="li"><div class="ic">${ICON.svg('user')}</div><div class="tx"><b>${safeText(b.name)}</b><small>${b.leader?'Глава':'Участник'}</small></div></div>`).join(''):'<div class="card">Список появится после вступления в клан.</div>'}
+        ${clan?.leader&&typeof clan.openJoin==='boolean'?`<section class="card clan-access"><b>Настройки вступления</b><label><input type="checkbox" class="join-mode" ${clan.openJoin?'checked':''}> Открытый клан</label><small>Игроки смогут вступить из списка открытых кланов.</small><div class="clan-error" role="alert"></div></section>`:''}
         ${clan?.invite?`<section class="card clan-invitation"><b>Приглашение в клан</b><div class="row"><input readonly aria-label="Код приглашения" value="${safeText(clan.invite)}"><button class="btn sm cyan copy-invite">Копировать</button></div></section>`:''}`;
+      const mode=$('.join-mode',B);
+      if(mode)mode.onchange=async()=>{
+        if(busy||fetching){mode.checked=clan.openJoin;return}
+        busy=mode.disabled=true;
+        const error=$('.clan-error',B);error.textContent='';
+        try{await NeonAccounts.setClanOpen(mode.checked);clan={...clan,openJoin:mode.checked}}
+        catch(e){mode.checked=clan.openJoin;error.textContent=e.message}
+        finally{busy=mode.disabled=false}
+      };
       const copy=$('.copy-invite',B);
       if(copy)copy.onclick=async()=>{
         try{await navigator.clipboard.writeText(clan.invite);toast('Код скопирован')}
@@ -4048,7 +4110,7 @@ function openGuild(){
   };
   function renderBoss(B){
     if(!clan){
-      B.innerHTML=`<div class="card"><b>Клановые боссы</b><p>${loading?'Загружаем состояние…':cloudClan?'Создайте клан или вступите по приглашению.':'Создайте клан, чтобы открыть цепочку боссов на устройстве.'}</p></div>`;
+      B.innerHTML=`<div class="card"><b>Клановые боссы</b><p>${loading?'Загружаем состояние…':cloudClan?'Создайте клан или вступите в существующий.':'Войдите в облачный аккаунт, чтобы открыть клановых боссов.'}</p></div>`;
       return;
     }
     const {stages,maxTries,art,raidDamage}=ClanBosses;
@@ -4148,7 +4210,7 @@ function openGuild(){
       loadClan(false);
     },5500);
   }else{
-    receive(clan);render();
+    render();
   }
 }
 
@@ -4285,7 +4347,7 @@ function openFeatures(){S.seenFeat=S.stage;save();
   o.innerHTML=`<div class="row" style="padding:10px"><button class="btn sm gray back">← Назад</button></div><div class="ftitle">Превью функций</div>
   <div class="scroll" style="padding:0 10px 20px">${FEATURES.map((f,i)=>{const lock=f.soon||(f.need&&S.stage<=f.need);
     return`<div class="fcard ${lock?'lock':''}" style="background-image:url(art/bg_${f.bg}.webp)"><div class="frw">Основные награды ${Object.keys(f.rw).map(k=>`<span>${(RES[k]||{i:''}).i}</span>`).join('')}</div>
-      <img src="art/hero_${f.h}.webp" alt=""><div class="fnm">${f.n}</div><div class="fd">${f.d}</div>
+      <img src="${heroImg(f.h)}" alt=""><div class="fnm">${f.n}</div><div class="fd">${f.d}</div>
       <div class="fcond">${f.soon?`${ICON.svg('lock','ri')} Скоро в обновлении`:lock?`${ICON.svg('lock','ri')} Доступ после этапа ${stageName(f.need)}`:'Открыто'}</div>
       ${f.soon?'':`<button class="btn sm ${lock?'gray':'pink'} fgo" data-i="${i}">Перейти</button>`}</div>`}).join('')}</div>`;
   $('.back',o).onclick=()=>{o.remove();refresh()};
@@ -4340,8 +4402,8 @@ function openFormation(){let filt='all';
     o.querySelectorAll('.fu[data-id]').forEach(u=>u.onclick=()=>{const i=S.team.indexOf(u.dataset.id);if(i>=0){S.team[i]=null;save();render()}});
     o.querySelectorAll('.fh').forEach(h=>h.onclick=()=>{const id=h.dataset.id;const i=S.team.indexOf(id);if(i>=0)S.team[i]=null;else{const e=S.team.findIndex(x=>!x);if(e>=0)S.team[e]=id;else if(S.team.length<5)S.team.push(id);else{toast('Отряд полон: убери героя со сцены');return}}SFX.click();save();render()})};render()}
 async function boot(){
-  HEROES.filter(hero=>hero.rar==='LIM').forEach(({id})=>{ART.override('h:'+id,miniatureSource(id));ART.override('hb:'+id,miniatureSource(id,'back'))});
-  Object.entries(ART_FILES.hero).forEach(([id,k])=>ART.override('h:'+id,'art/hero_'+id+'.webp',k));Object.entries(ART_FILES.back||{}).forEach(([id,k])=>ART.override('hb:'+id,'art/hero_'+id+'_back.webp',k));Object.entries(ART_FILES.enemy).forEach(([id,k])=>ART.enemyOverride(id,'art/enemy_'+id+'.webp',k));Object.entries(ART_FILES.sprite).forEach(([id,k])=>ART.override('s:'+id,'art/sprite_'+id+'.webp',k));
+  HEROES.forEach(({id})=>{ART.override('h:'+id,miniatureSource(id));ART.override('hb:'+id,miniatureSource(id,'back'))});
+  Object.entries(ART_FILES.enemy).forEach(([id,k])=>ART.enemyOverride(id,'art/enemy_'+id+'.webp',k));Object.entries(ART_FILES.sprite).forEach(([id,k])=>ART.override('s:'+id,'art/sprite_'+id+'.webp',k));
   const session=await NeonAccounts.restore();
   load();if(!S.giftAwk){S.giftAwk=1;S.awk=(S.awk||0)+40;save()}if(!S.giftItems){S.giftItems=1;const I=inv();I.imp0=(I.imp0||0)+2;I.chip0=(I.chip0||0)+3;I.rs0=(I.rs0||0)+10;I.rs1=(I.rs1||0)+10;save()}if(!S.giftSilas){S.giftSilas=1;if(!S.heroes.silas)S.heroes.silas={lvl:10,star:HeroRank.starter,shards:0,gear:{}};save()}renderShell();
   const L=el(`<div class="loading title2"><div class="title-world" aria-hidden="true"></div><div class="title-shade" aria-hidden="true"></div><canvas class="tcv" aria-hidden="true"></canvas><div class="title-transition" aria-hidden="true"></div><div class="logo"><b>НЕОНОВЫЙ<br>РАЗЛОМ</b><span class="shn" aria-hidden="true">НЕОНОВЫЙ<br>РАЗЛОМ</span><small>4096 ПРИЗЫВОВ</small></div><button class="btn gold tbtn">Играть</button></div>`);
@@ -4376,7 +4438,11 @@ async function boot(){
   }
 
 }
-window.addEventListener('DOMContentLoaded',()=>{if(allowGameWindow())boot()});
+window.addEventListener('DOMContentLoaded',()=>{
+  if(!allowGameWindow())return;
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('offline-worker.js').catch(()=>{});
+  boot();
+});
 // ---- replace leftover emoji with painted SVG icons everywhere in the UI ----
 (()=>{const M={'🪙':'coin','💎':'gem','📘':'book','🎫':'ticket','🔷':'crystal','💠':'crystal','🏅':'medal','🌟':'shard','🎒':'bag','⭐':'star','🎁':'gift','🏆':'trophy','👑':'crown','🔒':'lock','✅':'check','🏁':'star','🆓':'free','🔥':'fire','⚡':'bolt','🌀':'vortex','✦':'light','⚔':'battle','🛡':'shield','🔮':'orb','🎯':'target','✚':'heal','❤':'heart','🩸':'drop','✨':'assistant','💾':'disk','💨':'wind','🌵':'thorns','🗡':'sword','🥋':'armor','⛑':'helmet','👢':'boot','💫':'stun','💔':'broken','⏫':'up','⏬':'down','⏭':'skip','💳':'card','🏰':'city','🏟':'arena','🔄':'refresh','🐱':'cat','👤':'user','👹':'demon','🕳':'hole','✔':'check','☀':'sun','♥':'heart','💬':'quests'};
   const re=new RegExp('('+Object.keys(M).join('|')+')️?','g');
