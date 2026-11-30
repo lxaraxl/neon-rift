@@ -411,6 +411,14 @@ const ProfileMotion = (() => {
         return;
       }
       const pose=reel[i];
+      // Veira pilot: preserve original anatomy until separate rig layers exist.
+      if(id==='veira'){
+        if(mesh?.canvas.nextElementSibling===fx)mesh.canvas.remove();
+        const a=pose.phase*TAU, lift=Math.sin(a)*box.h*.009;
+        g.drawImage(im,box.x,box.y-lift,box.w,box.h);
+        accent(g,{...box,y:box.y-lift},pose,effect,null);
+        return;
+      }
       if(mesh===undefined){
         try{mesh=createMesh()}catch{mesh=null}
       }
