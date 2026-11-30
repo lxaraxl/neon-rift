@@ -2930,19 +2930,55 @@ function glowCircle(g,x,y,r,c,a=1){const rg=g.createRadialGradient(x,y,0,x,y,r);
 
 // ---------- CITY ----------
 function scrCity(sc){
-  const owned=heroList().filter(id=>HMAP[id]);
-  const lead=S.team.find(id=>id&&S.heroes[id]&&HMAP[id])||owned[0];
-  const home=el('<section class="premium-home" aria-label="Главный экран"></section>');
-  sc.appendChild(home);
-  const entries=[['portal','События',openRiftEvents],['post','Почта',openRiftMail],['courierB','Рейды',openRiftRelays],['bag','Сумка',openBag],['quests','Задания',openQuests],['profile','Профиль',openPlayerProfile],['dragon','Клан',openGuild],['trophy','Арена',openArena],['riftSpark','Разлом',openRift],['ticket','Призыв',openSummon]];
-  const service=(e,i)=>'<button type="button" class="home-service" data-service="'+i+'"><i>'+ICON.svg(e[0])+'</i><span>'+e[1]+'</span></button>';
-  const roster=Array.from(new Set([...S.team.filter(id=>id&&S.heroes[id]&&HMAP[id]),...owned])).slice(0,5);
-  home.innerHTML='<header class="home-brand"><small>NEON RIFT</small><b>Цитадель героев</b></header><div class="home-stage"><div class="home-aura"></div><div class="home-services left">'+entries.slice(0,5).map(service).join('')+'</div><div class="home-services right">'+entries.slice(5).map((e,i)=>service(e,i+5)).join('')+'</div><div class="home-portrait">'+(lead?'<canvas aria-label="'+safeText(HMAP[lead].name)+'" role="img"></canvas><button class="home-hero-name" type="button">'+safeText(HMAP[lead].name)+'</button>':'')+'</div></div><div class="home-roster">'+roster.map((id,i)=>'<button type="button" data-roster="'+i+'"><img src="'+heroImg(id)+'" alt="'+safeText(HMAP[id].name)+'"><span>'+safeText(HMAP[id].name)+'</span></button>').join('')+'</div><div class="home-actions"><button class="home-rewards" type="button">'+(stageRwReady()?'Награда готова!':'Награды кампании')+'</button><button class="btn gold home-campaign" type="button">Кампания · '+stageName(S.stage)+'</button></div>';
-  home.querySelectorAll('[data-service]').forEach(b=>b.onclick=()=>{SFX.click();entries[Number(b.dataset.service)][2]()});
-  home.querySelectorAll('[data-roster]').forEach(b=>b.onclick=()=>openHero(roster[Number(b.dataset.roster)]));
-  $('.home-rewards',home).onclick=openStageRewards;
-  $('.home-campaign',home).onclick=startStage;
-  if(lead){ProfileMotion.mount($('canvas',home),lead,()=>bigArt(lead));$('.home-hero-name',home).onclick=()=>openHero(lead)}
+  const wrap=el(`<div class="scene"><canvas></canvas></div>`);sc.appendChild(wrap);const cv=$('canvas',wrap);
+  const r=sc.getBoundingClientRect();const D=Math.min(1.6,window.devicePixelRatio||1);const W=Math.round((r.width||400)*D),H=Math.round((r.height||800)*D);cv.width=W;cv.height=H;const g=PERF.fast(cv.getContext('2d'));
+  const tb=$('#top');CITY.setTop(tb?Math.max(0,(tb.getBoundingClientRect().bottom-r.top)*D-4*D):0);const base=CITY.render(W,H);const st={};
+  let lastCity=-Infinity;
+  const loop=t=>{
+    if(t-lastCity>=30){
+      lastCity=t;
+      g.setTransform(1,0,0,1,0,0);g.drawImage(base,0,0);
+      CITY.drawPress(g,W,H,t,st,base);if(!settingsMotionOff())CITY.animate(g,W,H,t);CITY.drawSigns(g,W,H,t,st);
+    }
+    sceneRAF=requestAnimationFrame(loop);
+  };
+  sceneRAF=requestAnimationFrame(loop);
+  if(!LOC.BGIMG.city){
+    const retry=el('<div class="city-art-status" role="status"><button class="btn sm gray">Повторить загрузку города</button></div>');
+    sc.appendChild(retry);
+    const button=$('button',retry);
+    button.onclick=async()=>{
+      button.disabled=true;
+      await LOC.loadBgs(['city']);
+      if(!retry.isConnected)return;
+      if(LOC.BGIMG.city)go('city');
+      else {button.disabled=false;toast('Город пока недоступен. Проверьте подключение.')}
+    };
+  }
+  const act={summon:openSummon,guild:openGuild,arena:openArena,tower:openRift,sprites:()=>go('sprites'),shop:()=>go('shop'),camp:()=>go('camp')};
+  st.dots={summon:S.daily.freeHero,sprites:S.daily.freeSprite,camp:afkPending().mins>=60,guild:S.daily.guildTries>0,arena:S.daily.arena>0,tower:!S.rift||S.rift.date!==today()};
+  const pick=e=>{const r=cv.getBoundingClientRect();const fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;return CITY.hit(fx,fy,W,H)};
+  cv.addEventListener('pointerdown',e=>{const k=pick(e);if(k){st.press={k,t0:performance.now()};SFX.click()}});
+  cv.addEventListener('pointerup',e=>{const k=pick(e);if(st.press&&k===st.press.k){const kk=k;st.fire={k:kk,t0:performance.now()};setTimeout(()=>{st.press=null;if(cv.isConnected)act[kk]()},170)}else st.press=null});
+  cv.addEventListener('pointerleave',()=>{st.press=null});
+  const side=el('<div class="side city rift-city-widgets"></div>'),sideR=el('<div class="side r city rift-city-widgets"></div>');
+  const entries=[
+    [side,'portal','События',openRiftEvents,HeroEconomy.active()&&!S.seenScarlet],
+    [side,'post','Почта',openRiftMail,riftMailCount()>0],
+    [side,'courierB','Рейды',openRiftRelays,S.daily.raids>0],
+    [sideR,'bag','Сумка',openBag,false],
+    [sideR,'quests','Задания',openQuests,questReady()],
+    [sideR,'profile','Профиль',openPlayerProfile,false],
+  ];
+  for(const [dock,icon,name,action,dot] of entries){
+    const button=el(`<button class="sbtn ${dot?'dot':''}"><i>${icon==='post'?'<img class="city-service-art" src="art/icons/side_mail.png" alt="">':icon==='profile'?`<img class="city-service-art profile-service-art" src="${heroImg(S.profile?.avatar&&HMAP[S.profile.avatar]?S.profile.avatar:S.team.find(Boolean)||'pixel')}" alt="">`:ICON.svg(icon)}</i><span>${name}</span></button>`);
+    button.onclick=()=>{SFX.click();if(action===openRiftEvents){S.seenScarlet=true;save();button.classList.remove('dot')}action()};
+    dock.appendChild(button);
+  }
+  sc.append(side,sideR);
+  if(LOC.BGIMG.city){const py=CITY.mapPt(0,.655,W,H)[1]*r.height;const nb=$('#nav');const lim=(nb?nb.getBoundingClientRect().top-r.top:r.height)-70-3*66;[side,sideR].forEach(c=>c.style.top=Math.max(8,Math.min(py,lim))+'px')}
+  const bb=el(`<button class="bigbtn"><i>${ICON.svg('sword')}</i><span><b>Кампания</b><small>Этап ${stageName(S.stage)}</small></span></button>`);bb.onclick=()=>startStage();sc.appendChild(bb);{const nx=nextStageRw();const rd=stageRwReady();const gbar=el(`<div class="goalbar ${rd?'ready':''}">${rd?'Награда кампании готова! Забери':nx?`Цель: пройди этап ${stageName(nx[0])}`:'Все награды кампании собраны'}<br>${nx?rwIcons(nx[1]):''}</div>`);gbar.onclick=()=>{SFX.click();openStageRewards()};sc.appendChild(gbar);requestAnimationFrame(()=>{const n=$('#nav');gbar.style.bottom=((n?n.offsetHeight:70)+24+bb.offsetHeight+8)+'px'})}
+  requestAnimationFrame(()=>{const n=$('#nav');if(n)bb.style.setProperty('bottom',(n.offsetHeight+24)+'px','important')});
 }
 function stageName(s){return`${Math.floor((s-1)/10)+1}-${(s-1)%10+1}`}
 const CHAPTERS=['Окраины Неона','Рынок Глитчей','Подземка 404','Неоновые Доки','Башни Корпорации','Облачный Квартал','Ядро Сети','Пустошь Данных','Цитадель Вирусов','Сердце Разлома'];
