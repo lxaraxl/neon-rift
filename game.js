@@ -1610,7 +1610,11 @@ function openForge(){let tab='imp';
   render()}
 function addPxp(v){S.pxp+=v;let need=S.plvl*120;while(S.pxp>=need){S.pxp-=need;S.plvl++;need=S.plvl*120;toast('Уровень аккаунта '+S.plvl+'! +100 💎');S.gems+=100}}
 function quest(k,n=1){ensureDaily();S.daily.q[k]=(S.daily.q[k]||0)+n;save()}
-function vipLevel(){const t=[0,100,500,1500,4000,9000,18000,35000,60000,100000];let l=0;t.forEach((v,i)=>{if(S.vipSpent>=v)l=i});return l}
+const VIP_THRESHOLDS=[0,100,500,1500,4000,9000,18000,35000,60000,100000];
+const VIP_GEM_PRICES=[500,1000,2000,4000,7000,11000,16000,24000,35000];
+function vipXP(){return Math.max(0,Number(S.vipSpent)||0)+Math.max(0,Number(S.vipEarned)||0)}
+function vipLevel(){let l=0;VIP_THRESHOLDS.forEach((v,i)=>{if(vipXP()>=v)l=i});return l}
+function vipGemPrice(){const v=vipLevel();return v>=9?0:Math.max(1,Math.ceil(VIP_GEM_PRICES[v]*(VIP_THRESHOLDS[v+1]-vipXP())/(VIP_THRESHOLDS[v+1]-VIP_THRESHOLDS[v])))}
 
 // AFK
 function afkRates(){const s=S.stage,v=1+vipLevel()*.05;return{gold:(40+s*14)*v,exp:(30+s*11)*v,gems:(s>5?0.25:0.1)*v}} // per minute
@@ -3722,9 +3726,11 @@ function scrShop(sc){
           }}]);
       });
     }
-    if(shopTab==='vip'){const v=vipLevel(),t=[0,100,500,1500,4000,9000,18000,35000,60000,100000];
-      B.innerHTML=`<div class="card" style="text-align:center;background:linear-gradient(135deg,#7a3a00,#ffb020)"><div style="font-size:44px;font-weight:900;color:#2a0a00">VIP ${v}</div><div style="color:#2a0a00;font-weight:700">${v<9?`До VIP ${v+1}: ${t[v+1]-S.vipSpent} ₽`:'Максимум'}</div></div>`+
-      t.slice(1).map((x,i)=>`<div class="li" style="${v>=i+1?'border-color:var(--gold)':''}"><div class="ic">👑</div><div class="tx"><b>VIP ${i+1}</b><small>АФК-доход +${(i+1)*5}% · ${['Быстрый рейд +1','Скорость ×3','Авто-разлом','Рамка аватара','Эксклюзивный чат','Бонус арены','Ежедн. сундук','Особый магазин','Титул «Легенда»'][i]}</small></div>${v>=i+1?'✔':`<span class="mut">${x} ₽</span>`}</div>`).join('');
+    if(shopTab==='vip'){const v=vipLevel(),t=VIP_THRESHOLDS,price=vipGemPrice();
+      B.innerHTML=`<div class="card" style="text-align:center;background:linear-gradient(145deg,#342043,#62405b);border:1px solid #e4ba79;color:#ffe6b5"><div style="font-size:34px;font-weight:900">✦ VIP ${v} ✦</div><div>${v<9?`Опыт: ${fmt(vipXP())} / ${fmt(t[v+1])}`:'Максимальный уровень'}</div>${v<9?`<div class="bar" style="margin:10px 0"><i style="width:${100*(vipXP()-t[v])/(t[v+1]-t[v])}%"></i></div><button class="btn gold vip-buy">VIP ${v+1} · 💎 ${fmt(price)}</button>`:''}<p class="mut">Получайте VIP-опыт за ежедневные задания или повышайте уровень за алмазы.</p></div>`+
+      t.slice(1).map((x,i)=>`<div class="li" style="${v>=i+1?'border-color:var(--gold)':''}"><div class="ic">✦</div><div class="tx"><b>VIP ${i+1}</b><small>АФК-доход +${(i+1)*5}%</small></div>${v>=i+1?'✔':`<span class="mut">${fmt(x)} XP</span>`}</div>`).join('');
+      const buy=$('.vip-buy',B);if(buy)buy.onclick=()=>modal('Повышение VIP',`Перейти на VIP ${v+1} за ${fmt(price)} алмазов?`,[{t:'Отмена',c:'gray'},{t:'Повысить',c:'gold',fn:()=>{if(vipLevel()!==v||vipGemPrice()!==price){toast('Цена изменилась');render();return}if(S.gems<price){toast('Не хватает алмазов');return}S.gems-=price;S.vipEarned=(Number(S.vipEarned)||0)+t[v+1]-vipXP();save();render();renderTop()}}]);
+
     }
   };render();window.__rerender=render;
 }
@@ -3733,7 +3739,7 @@ function scrShop(sc){
 const QUESTS=[{k:'win',n:'Победить в 3 боях',need:3,pts:20},{k:'summon',n:'Призвать героя',need:1,pts:20},{k:'afk',n:'Собрать АФК-награды',need:1,pts:10},{k:'lvl',n:'Повысить уровень героя 3 раза',need:3,pts:20},{k:'arena',n:'2 боя на арене',need:2,pts:20},{k:'sprite',n:'Призвать спрайта',need:1,pts:10},{k:'rift',n:'Пройти этаж Разлома',need:1,pts:20},{k:'guild',n:'Атаковать босса гильдии',need:1,pts:20}];
 const QCHEST=[{p:20,it:{gems:100}},{p:50,it:{tickets:3,riftKeys:1}},{p:80,it:{gold:100000,cores:2}},{p:120,it:{tickets:5,gems:200,riftKeys:2}},{p:160,it:{urShard:5,cores:5}}];
 function questReady(){return QUESTS.some(q=>(S.daily.q[q.k]||0)>=q.need&&!S.daily.cl.includes(q.k))||QCHEST.some((c,i)=>S.daily.pts>=c.p&&!S.daily.chests.includes(i))}
-function claimQuests(){const lines=[];QUESTS.forEach(q=>{if((S.daily.q[q.k]||0)>=q.need&&!S.daily.cl.includes(q.k)){S.daily.cl.push(q.k);S.daily.pts+=q.pts;S.pass.xp+=q.pts;lines.push({k:'pxp',v:q.pts})}});QCHEST.forEach((c,i)=>{if(S.daily.pts>=c.p&&!S.daily.chests.includes(i)){S.daily.chests.push(i);lines.push(...grant(c.it))}});save();return lines}
+function claimQuests(){const lines=[];QUESTS.forEach(q=>{if((S.daily.q[q.k]||0)>=q.need&&!S.daily.cl.includes(q.k)){S.daily.cl.push(q.k);S.daily.pts+=q.pts;S.pass.xp+=q.pts;S.vipEarned=(Number(S.vipEarned)||0)+Math.max(1,Math.floor(q.pts/10));lines.push({k:'pxp',v:q.pts})}});QCHEST.forEach((c,i)=>{if(S.daily.pts>=c.p&&!S.daily.chests.includes(i)){S.daily.chests.push(i);lines.push(...grant(c.it))}});save();return lines}
 function openQuests(){
   const body=()=>`<div class="card"><div class="row"><b class="sp">Активность: ${S.daily.pts}</b><span class="mut">+XP пропуска</span></div><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,S.daily.pts/160*100)}%"></i></div><div class="row" style="justify-content:space-between">${QCHEST.map((c,i)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;${S.daily.chests.includes(i)?'opacity:.35':S.daily.pts>=c.p?'filter:drop-shadow(0 0 8px gold);animation:pulse 1s ease-in-out infinite alternate':'filter:saturate(.35) brightness(.8)'}"><span style="width:46px;height:46px;background:url(art/icons/chests.webp) -${(i+1)*46}px 0/${46*6}px 46px"></span><small style="font-size:10px;font-weight:800">${c.p}</small></span>`).join('')}</div></div>`+
     '<nav class="service-tabs"><button class="quest-achv">Достижения</button><button class="quest-pass">Пропуск</button></nav>'+QUESTS.map(q=>{const v=Math.min(q.need,S.daily.q[q.k]||0),done=S.daily.cl.includes(q.k);return`<div class="li"><div class="tx"><b>${q.n}</b><small>${v}/${q.need} · +${q.pts} активности</small></div>${done?'✔':v>=q.need?'<span style="color:var(--ok);font-weight:900">Готово</span>':`<button class="btn sm gray" data-quest-route="${q.k}">Перейти</button>`}</div>`}).join('');
