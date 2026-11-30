@@ -170,8 +170,9 @@ const PortraitRig = (() => {
       [-.011*weight,.007*follow,-.044*move],
     ];
     if(wings){
-      const left=Math.sin(a*2-.12),right=Math.sin(a*2-.62);
-      parts.push([-.010*left,.017*left,.108*left], [.012*right,.019*right,-.104*right]);
+      const left=Math.sin(a-.12),right=Math.sin(a-.62);
+      const amp=pose.cinematic?1.6:1;
+      parts.push([-.010*left*amp,.017*left*amp,.108*left*amp], [.012*right*amp,.019*right*amp,-.104*right*amp]);
     }
     return parts;
   }
@@ -179,7 +180,7 @@ const PortraitRig = (() => {
   function deform(binding,pose,aspect){
     const {joints,weights,pin,positions,delta,temper,wings}=binding;
     const transforms=controls(pose,temper,wings).map(([x,y,a])=>[x,y,Math.cos(a)-1,Math.sin(a)]);
-    const driftX=pose.drift[0]*.40,driftY=-pose.drift[1]*.47;
+    const driftX=pose.drift[0]*.40,driftY=-pose.drift[1]*(pose.cinematic?.85:.47);
     for(let v=0;v<pin.length;v++){
       const i=v*2,u=uv[i],y=uv[i+1];
       let dx=0,dy=0;
