@@ -183,3 +183,28 @@
 .clan-screen button:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
 .clan-screen .body{min-width:0}
 @media(max-width:390px){.clan-screen .clan-tabs button{font-size:11px;padding-inline:5px}.clan-screen .boss-health .row{flex-wrap:wrap}.clan-screen .clan-route-heading{font-size:11px}.clan-screen .boss-rules .row{flex-wrap:wrap}}
+
+/* 3.0.6 — shop and event visual polish; scoped to existing screens */
+#screen[data-tab="shop"] .card,#screen[data-tab="shop"] .li,#screen[data-tab="shop"] .pack{background:linear-gradient(145deg,#39264e,#20132f)!important;color:#fff0df!important;border:1px solid #c6a16e!important;border-radius:10px;box-shadow:inset 0 0 0 2px #170e29,0 3px 8px #08041255!important}
+#screen[data-tab="shop"] .market-banner,#screen[data-tab="shop"] .gold-exchange{background:radial-gradient(ellipse at 30% 10%,#79519a,#251539 75%)!important}
+#screen[data-tab="shop"] .market-banner h2,#screen[data-tab="shop"] .gold-exchange h1,#screen[data-tab="shop"] .h2{color:#ffe4ad}
+#screen[data-tab="shop"] .mut,#screen[data-tab="shop"] .market-item small,#screen[data-tab="shop"] .market-banner p{color:#e5cce9}
+#screen[data-tab="shop"] .market-item[hidden]{display:none!important}
+#screen[data-tab="shop"] .market-resource strong{color:#ffe4ad}
+#screen[data-tab="shop"] .tabs button,#screen[data-tab="shop"] .market-filters button{background:linear-gradient(#49305f,#241633);color:#f2dfed;border:1px solid #a98a67;border-radius:7px}
+#screen[data-tab="shop"] .tabs button.on,#screen[data-tab="shop"] .market-filters button.on{background:linear-gradient(#ffe8b6,#b88b54);color:#392039;border-color:#ffe4ad}
+#screen[data-tab="shop"] .btn.gold:not(:disabled){background:linear-gradient(#ffe8b6,#b88b54)!important;color:#392039!important;border:1px solid #f4d7a1!important}
+#screen[data-tab="shop"] .btn:disabled{opacity:.55}
+#screen[data-tab="shop"] .pcell{background:#28183d;border:1px solid #8e739f;color:#fff0df;border-radius:7px}
+#screen[data-tab="shop"] .pcell.ok{border-color:#e8c48a;background:#513667}
+#screen[data-tab="shop"] .pcell.got{border-color:#83c6a1;background:#214a45}
+#screen[data-tab="shop"] .pcell.lock{border-color:#64556f;background:#211a2d}
+#screen[data-tab="shop"] .bar{background:#170e29;border:1px solid #a98a67}
+#screen[data-tab="shop"] .bar i{background:linear-gradient(90deg,#8552bb,#ffe1a3)}
+#screen[data-tab="shop"] .card[style*="#ffb020"]>b,#screen[data-tab="shop"] .card[style*="#ffb020"]>div{color:#ffe4ad!important}
+.rift-service.rift-events .event-entry{border:1px solid #c6a16e!important;background:linear-gradient(145deg,#39264e,#20132f)!important;color:#fff0df!important;box-shadow:inset 0 0 0 2px #170e29,0 3px 8px #08041255;border-radius:10px}
+.rift-service.rift-events .event-entry.featured{border-color:#ffe4ad!important;background:linear-gradient(145deg,#59396b,#28183d)!important}
+.rift-service.rift-events .event-entry>span>b{color:#ffe4ad}
+.rift-service.rift-events .event-entry>span>small{color:#e5cce9}
+.rift-service.rift-events .event-entry>i{color:#ffe4ad}
+#screen[data-tab="shop"] button:focus-visible,.rift-service.rift-events button:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
