@@ -413,3 +413,24 @@ img.ico,img.eli {object-fit:contain}
   background:linear-gradient(145deg,#fff9e8 0%,#f6c478 37%,#7b4635 70%,#ffdc95);position:relative}
 .clan-swatch::after{content:'';position:absolute;inset:2px;clip-path:inherit;background:
   linear-gradient(135deg,#ffffff80,transparent 46%),linear-gradient(28deg,var(--clan-dark) 25%,var(--clan-light) 85%)}
+
+
+/* Rift 2.0 — celestial action controls */
+.rift-screen .claim-dock .go,.rift-screen .claim-dock .reset{
+ position:relative;isolation:isolate;min-height:48px;border:1px solid #e6c28b!important;border-image:none!important;
+ border-radius:5px 15px!important;color:#fff1d5!important;font-weight:800;letter-spacing:.35px;
+ background:linear-gradient(115deg,#27163f,#70447f 48%,#34204d)!important;
+ box-shadow:inset 0 0 0 3px #23162e,inset 0 0 0 4px #d8b48155,0 4px 12px #10091d99!important;
+ text-shadow:0 1px 3px #170c26;
+}
+.rift-screen .claim-dock .go::before,.rift-screen .claim-dock .go::after{
+ content:'✦';position:absolute;top:50%;transform:translateY(-50%);color:#f5d7a1;font-size:16px;pointer-events:none
+}
+.rift-screen .claim-dock .go::before{left:12px}.rift-screen .claim-dock .go::after{right:12px}
+.rift-screen .claim-dock .go{padding-inline:32px!important}
+.rift-screen .claim-dock .go:active,.rift-screen .claim-dock .reset:active{filter:brightness(1.2)}
+.rift-screen .claim-dock button:focus-visible{outline:2px solid #ffe0a0;outline-offset:3px}
+.rift-screen .claim-dock button:disabled{opacity:.55;pointer-events:none}
+.rift-screen .reward-body .card{border:1px solid #ad82bd88;border-radius:12px;background:linear-gradient(145deg,#38254d,#21152f);color:#f6e5ef;box-shadow:inset 0 1px 0 #e6c5f31a}
+.rift-screen .reward-body .bar{background:#170e28;border:1px solid #aa80b55c;border-radius:8px;overflow:hidden}
+.rift-screen .reward-body .bar i{background:linear-gradient(90deg,#8052bc,#d5a6f1,#f5d5a0)}
