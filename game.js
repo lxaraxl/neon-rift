@@ -3438,12 +3438,12 @@ function pullHero(forceUR,banner='prem',featured=HeroEconomy.featured(S.limitedW
   return collectHero(!limited&&rarity==='UR'&&wished?.rar==='UR'&&Math.random()<.5?wished:pick(pool));
 }
 function openSummon(initial='prem'){let bn=typeof initial==='string'&&BANNERS[initial]?initial:'prem';S.signal=S.signal||0;S.hearts=S.hearts||0;
-  const o=el('<section class="gacha summon-screen"></section>');$('#app').appendChild(o);
+  const o=el('<section class="gacha summon-screen premium-summon"></section>');$('#app').appendChild(o);
   const render=()=>{const w=HMAP[S.wish]||HMAP.astra,B=BANNERS[bn],sel=S.sigEl;
     const tabs=`<div class="bnt">${Object.entries(BANNERS).map(([k,b])=>`<button class="${bn===k?'on':''}" data-b="${k}">${b.n}</button>`).join('')}</div>`;
     const elems=`<div class="card" style="margin-top:10px"><div class="row"><b class="sp">Стихия-фокус</b><small class="mut">50% героев выбранной стихии</small></div><div class="elx">${['any',...Object.keys(ELEM)].map(k=>`<button class="${(sel||'any')===k?'on':''}" data-e="${k}" style="--ec:${k==='any'?'#fff':ELEM[k].c}">${k==='any'?'Все':ELEM[k].i+' '+ELEM[k].n}</button>`).join('')}</div></div>`;
     let body='';
-    if(bn==='prem'){body=`<div class="gbanner"><img src="${heroImg(S.wish)}"><div class="gt"><span class="chip" style="background:var(--pink)">ИВЕНТ</span><b>Неоновый Фестиваль</b><small>Шанс UR-героя «${w.name}» — 50% от всех UR!</small></div><div class="rate">${summonRates(bn)}</div></div>
+    if(bn==='prem'){body=`<div class="gbanner"><img src="art/big/${w.id}.webp" alt="${w.name}"><div class="gt"><span class="chip" style="background:var(--pink)">ИВЕНТ</span><b>Неоновый Фестиваль</b><small>Шанс UR-героя «${w.name}» — 50% от всех UR!</small></div><div class="rate">${summonRates(bn)}</div></div>
       <div class="card" style="margin-top:10px"><div class="row"><span class="sp">Гарант мифа через <b style="color:var(--gold)">${Math.max(1,HeroEconomy.mythicGuarantee-S.pity)}</b></span><button class="btn sm cyan wish">Сменить желание</button></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,S.pity/HeroEconomy.mythicGuarantee*100)}%"></i></div><small class="mut">Легенда или выше через ${Math.max(1,HeroEconomy.legendaryGuarantee-S.premLegendPity)} призывов</small>
       <div class="row" style="margin-top:10px"><span class="sp">Очки сигнала <b style="color:#9ff3ff">${Math.min(S.signal,SIG_NEED)}</b> / ${SIG_NEED}</span>${S.signal>=SIG_NEED?'<button class="btn sm gold sig">Выбрать SSR</button>':'<small class="mut">+10 за призыв</small>'}</div><div class="bar sigb" style="margin-top:6px"><i style="width:${Math.min(100,S.signal/SIG_NEED*100)}%"></i></div>
       <div class="row" style="margin-top:8px"><span class="mut sp">Призвано: <b style="color:#fff">${S.totalPulls}</b> / ${CALENDAR_TOTAL}</span>${!S.firstTen?'<span class="chip" style="color:var(--gold)">Первый ×10 = гарант UR!</span>':''}</div></div>
@@ -3464,7 +3464,7 @@ function openSummon(initial='prem'){let bn=typeof initial==='string'&&BANNERS[in
         <button class="btn pink sp p10" ${active?'':'disabled'}>×10 · ${S.tickets>=10?ICON.svg('ticket','ri')+'10':ICON.svg('gem','ri')+'2800'}</button></div>`;
     }
     else{const isN=bn==='norm',cur=isN?'coin':'heart',have=isN?S.gold:S.hearts;const show=HEROES.filter(h=>isN?['SSR','SR','R'].includes(h.rar):['SR','R'].includes(h.rar));
-      body=`<div class="gbanner ${bn}"><img src="${heroImg(show.find(h=>h.rar===(isN?'SSR':'SR')).id)}"><div class="gt"><span class="chip" style="background:${isN?'#3a8a5a':'#e0306a'}">${isN?'ВСЕГДА':'ДРУЗЬЯ'}</span><b>${B.sub}</b><small>${isN?'Копи героев для звёзд за золото':'Сердечки приходят от друзей каждый день'}</small></div><div class="rate">${summonRates(bn)}</div></div>
+      body=`<div class="gbanner ${bn}"><img src="art/big/${show.find(h=>h.rar===(isN?'SSR':'SR')).id}.webp"><div class="gt"><span class="chip" style="background:${isN?'#3a8a5a':'#e0306a'}">${isN?'ВСЕГДА':'ДРУЗЬЯ'}</span><b>${B.sub}</b><small>${isN?'Копи героев для звёзд за золото':'Сердечки приходят от друзей каждый день'}</small></div><div class="rate">${summonRates(bn)}</div></div>
       <div class="card" style="margin-top:10px"><div class="row"><span class="sp">У тебя: ${ICON.svg(cur,'ri')} <b>${fmt(have)}</b></span></div><div class="mut" style="margin-top:4px">${isN?'Не тратит купоны и алмазы. Очки сигнала не даёт.':'+60 сердечек каждый день от друзей и гильдии.'}</div></div>
       ${skipPullControl()}<div class="row"><button class="btn sp p1 ${have>=B.cost1?'cyan':'gray'}">×1 · ${ICON.svg(cur,'ri')}${fmt(B.cost1)}</button><button class="btn sp p10 ${have>=B.cost10?'pink':'gray'}">×10 · ${ICON.svg(cur,'ri')}${fmt(B.cost10)}</button></div>
       <div class="card" style="margin-top:10px"><b>Герои баннера</b><div class="grid" style="margin-top:8px;grid-template-columns:repeat(5,1fr)">${show.map(h=>`<div class="hc ranked-card ${S.heroes[h.id]?'':'lock'}" data-r="${h.rar}">${collectionMini(h.id)}${HeroRank.badge(HeroRank.summoned)}</div>`).join('')}</div></div>`}
@@ -3524,8 +3524,8 @@ function pullAnim(cards,onDone,again){
   function result(){
     if(closed||!o.isConnected)return;
     clear();delete o.dataset.scene;
-    o.innerHTML=`<div class="pull-results">
-      <h1 class="title-neon">${cards[0].star?'Герои призваны':'Спрайты призваны'}</h1>
+    o.innerHTML=`<div class="pull-results premium-pull-results">
+      <div class="pull-result-kicker">NEON RIFT · ПРИЗЫВ</div><h1 class="title-neon">${cards[0].star?'Герои призваны':'Спрайты призваны'}</h1>
       ${recruit?`<article class="pull-recruit"><img src="${bigOrSmall(recruit.id)}" alt=""><div><small>Впервые в коллекции</small><strong>${recruit.name}</strong><button type="button" class="btn sm cyan recruit-open">Открыть героя</button></div></article>`:''}
       <div class="pull-cards ${cards.length===1?'one':''}">${cards.map(c=>`<div class="pc flip ${c.rar}${c.star?' rank-pull':''}">
         <div class="fr" style="background:${RAR[c.rar].g}">
@@ -3552,7 +3552,7 @@ function pullAnim(cards,onDone,again){
     <button class="btn gray pull-skip">Пропустить анимацию</button>`;
   const stage=$('.pull-stage',o),skip=$('.pull-skip',o);
   skip.onclick=result;skip.focus({preventScroll:true});
-  const preview=el(`<figure class="pull-preview"><img src="${best.img}" alt=""><figcaption><span class="rarity">${best.rar==='LIM'?'✦ Лимитированная':best.rar}</span><b>${best.name}</b></figcaption></figure>`);
+  const preview=el(`<figure class="pull-preview"><img src="${tavern?bigOrSmall(best.id):best.img}" alt=""><figcaption><span class="rarity">${best.rar==='LIM'?'✦ Лимитированная':best.rar}</span><b>${best.name}</b></figcaption></figure>`);
   const image=$('img',preview);
   const imageReady=image.decode?.().catch(()=>{})||Promise.resolve();
   opening=setTimeout(async ()=>{
