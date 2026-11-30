@@ -277,3 +277,28 @@
 @keyframes film-orbit-pulse{from{transform:translate(-50%,-50%) scale(.88)}to{transform:translate(-50%,-50%) scale(1.08)}}
 @keyframes film-sweep-in{from{transform:translateX(-100%);opacity:.28}to{transform:translateX(100%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.film-intro:after,.summon-film *{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}}
+
+/* Beta 3.0.12 — astral nest */
+.nest-reveal{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29485b,#14263e 45%,#080e20 85%);color:#fff3dc}
+.nest-legend{background:radial-gradient(ellipse at 50% 45%,#68512b,#24233e 45%,#080e20 85%)}
+.nest-heading{position:absolute;top:12%;left:0;right:0;text-align:center;font:800 15px Manrope,system-ui;letter-spacing:.18em;color:#e5f8ff;z-index:5}
+.nest-heading small{display:block;margin-top:8px;letter-spacing:.08em;color:var(--nest-color)}
+.nest-progress{position:absolute;top:21%;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:5}.nest-progress i{width:9px;height:5px;border-radius:50%;background:#ffffff33}.nest-progress .seen{background:#c9e6d9}.nest-progress .current{background:var(--nest-color);box-shadow:0 0 10px var(--nest-color)}
+.pull-ov .nest-skip{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;bottom:auto;left:auto;width:auto;z-index:12}
+.nest-next{position:absolute;inset:23% 0 3%;width:100%;border:0;background:transparent;color:inherit;cursor:pointer}
+.nest-orbit{position:absolute;top:31%;left:50%;width:min(80%,340px);aspect-ratio:1;border:2px dashed var(--nest-color);border-radius:50%;opacity:.45;transform:translate(-50%,-50%);animation:nest-spin 12s linear infinite;box-shadow:0 0 25px var(--nest-color)}
+.nest-pedestal{position:absolute;top:55%;left:50%;width:76%;height:13%;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(ellipse,#163a47 0 8px,#65a8a055 9px 11px,#10283a 12px 18px);border:2px solid var(--nest-color);box-shadow:0 0 35px var(--nest-color)}
+.nest-egg{position:absolute;top:31%;left:50%;width:clamp(85px,34vmin,155px);aspect-ratio: .75;transform:translate(-50%,-50%);animation:nest-charge .42s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px var(--nest-color))}
+.nest-egg i{position:absolute;inset:0;border-radius:50% 50% 46% 46% / 65% 65% 35% 35%;background:radial-gradient(ellipse at 32% 24%,#fffdf0,var(--nest-color) 25%,#35445f 70%);border:2px solid #fff4d9;clip-path:polygon(0 0,100% 0,100% 49%,65% 43%,49% 59%,31% 45%,0 53%)}
+.nest-egg i:nth-child(2){clip-path:polygon(0 53%,31% 45%,49% 59%,65% 43%,100% 49%,100% 100%,0 100%)}
+.nest-egg svg{position:absolute;inset:0;width:100%;height:100%;color:#fff;filter:drop-shadow(0 0 6px white);animation:nest-crack .8s ease-in both}
+.nest-legend .nest-egg svg{animation-duration:1.4s}
+.nest-creature{position:absolute;top:0;left:8%;width:84%;height:59%;display:grid;place-items:center;opacity:0}
+.nest-creature img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 0 22px var(--nest-color))}
+.nest-info{position:absolute;top:65%;left:4%;right:4%;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;text-align:center}
+.nest-info span{color:var(--nest-color);font-weight:900;letter-spacing:.12em}.nest-info strong{font:800 clamp(22px,6vw,36px) Philosopher,serif}.nest-info small{color:#d8e6f4}.nest-info em{font-size:12px;font-style:normal;margin-top:8px;color:#b9d8e6}
+.nest-burst{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 32%,#fff,var(--nest-color) 12%,transparent 55%);z-index:3}
+.nest-motes{position:absolute;inset:0;pointer-events:none}.nest-motes i{position:absolute;left:calc(4% + var(--i)*6%);top:calc(25% + var(--i)*3%);width:4px;height:4px;border-radius:50%;background:var(--nest-color);box-shadow:0 0 10px var(--nest-color);animation:nest-mote 2s linear infinite;animation-delay:calc(var(--i)*-.13s)}
+.hatched .nest-egg{animation:none}.hatched .nest-egg i:first-child{animation:nest-shell-up .6s ease-out both}.hatched .nest-egg i:nth-child(2){animation:nest-shell-down .6s ease-out both}.hatched .nest-egg svg{opacity:0;animation:none}.hatched .nest-creature{animation:nest-arrival .65s ease-out both}.hatched .nest-creature img{animation:nest-hover 2s .65s ease-in-out infinite alternate}.hatched .nest-info{animation:nest-info-in .4s .25s both}.hatched .nest-burst{animation:nest-flash .6s ease-out both}.nest-legend.hatched .nest-burst{animation-duration:.9s}
+@keyframes nest-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes nest-charge{from{transform:translate(-50%,-50%) rotate(-5deg) scale(.96)}to{transform:translate(-50%,-50%) rotate(5deg) scale(1.05)}}@keyframes nest-crack{from{opacity:0}to{opacity:1}}@keyframes nest-shell-up{to{transform:translate(-75%,-90%) rotate(-35deg);opacity:0}}@keyframes nest-shell-down{to{transform:translate(65%,60%) rotate(35deg);opacity:0}}@keyframes nest-arrival{from{opacity:0;transform:translateY(35px) scale(.5)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes nest-hover{to{transform:translateY(-10px)}}@keyframes nest-info-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes nest-flash{0%{opacity:.6;transform:scale(.4)}100%{opacity:0;transform:scale(1.4)}}@keyframes nest-mote{0%{opacity:0;transform:translateY(20px)}30%{opacity:1}100%{opacity:0;transform:translateY(-120px)}}
+@media(prefers-reduced-motion:reduce){.nest-reveal *{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}}
