@@ -434,3 +434,9 @@ img.ico,img.eli {object-fit:contain}
 .rift-screen .reward-body .card{border:1px solid #ad82bd88;border-radius:12px;background:linear-gradient(145deg,#38254d,#21152f);color:#f6e5ef;box-shadow:inset 0 1px 0 #e6c5f31a}
 .rift-screen .reward-body .bar{background:#170e28;border:1px solid #aa80b55c;border-radius:8px;overflow:hidden}
 .rift-screen .reward-body .bar i{background:linear-gradient(90deg,#8052bc,#d5a6f1,#f5d5a0)}
+
+/* Rift encounter journey */
+.rift-screen .rift-journey{background:linear-gradient(145deg,#352449,#17142c);border:1px solid #b38acb;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 2px #171126}
+.rift-journey-title{display:flex;justify-content:space-between;align-items:center;color:#ffe6b5;margin-bottom:12px}.rift-journey-title small{color:#d9bce9;font-size:11px}
+.rift-wave-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.rift-wave{display:grid;justify-items:center;gap:3px;color:#ad9dbd;font-size:11px}.rift-wave i{display:grid;place-items:center;width:30px;height:30px;border:1px solid #79618d;border-radius:9px 3px;background:linear-gradient(135deg,#352647,#21182f);font:normal 20px/1 serif}.rift-wave.current i{color:#fff0bd;border-color:#f4cb89;background:radial-gradient(circle,#865b91,#3c245a);box-shadow:0 0 10px #bd7dce88}.rift-wave.cleared i{color:#a7ebd9;border-color:#78b8a9;background:#24443e}
+.rift-screen .rift-enter{border:1px solid #f1ca90!important;border-radius:5px 17px!important;background:linear-gradient(110deg,#38264d,#79518c 50%,#38264d)!important;color:#fff1d1!important;box-shadow:inset 0 0 0 3px #2e1c44,0 4px 14px #12091e!important;font-weight:800;min-height:48px}.rift-screen .rift-enter:active{filter:brightness(1.2)}.rift-screen .rift-enter:focus-visible{outline:2px solid #ffe0a1;outline-offset:2px}
