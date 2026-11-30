@@ -1,0 +1,37 @@
+{
+  "canvas": [
+    947,
+    1420
+  ],
+  "layers": [
+    {
+      "file": "wing_left.png",
+      "pivot": [
+        310,
+        240
+      ]
+    },
+    {
+      "file": "wing_right.png",
+      "pivot": [
+        650,
+        240
+      ]
+    },
+    {
+      "file": "body.png",
+      "pivot": [
+        480,
+        700
+      ]
+    },
+    {
+      "file": "crystal.png",
+      "pivot": [
+        258,
+        125
+      ]
+    }
+  ],
+  "status": "prototype visible-region masks; hidden anatomy not reconstructed"
+}
