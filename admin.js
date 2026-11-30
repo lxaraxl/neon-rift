@@ -47,6 +47,27 @@ if (allowGameWindow()) {
     }
   }
 
+  for(const [label,items] of Object.entries({'Малая компенсация':{gems:200,gold:10000},'Награда события':{gems:500,tickets:5},'Призыв ×10':{tickets:10}})){
+    $('#grant-presets').append(button(label,()=>{for(const input of $('#grant-items').querySelectorAll('input'))input.value=items[input.dataset.resource]||'';}));
+  }
+  async function loadOverview(){
+    const target=$('#overview-results');message(target,'Загрузка…');
+    try{const [promos,audit]=await Promise.all([accounts.admin.promos(),accounts.admin.audit(null)]);
+      const active=promos.filter(p=>p.enabled&&new Date(p.expires_at)>Date.now()&&p.used<p.max_uses);
+      target.replaceChildren(...[['Активные промокоды (из последних 100)',active.length],['Активации (последние 100 кодов)',promos.reduce((n,p)=>n+Number(p.used),0)],['Выдачи наград (последние 50 операций)',audit.filter(x=>x.event==='grant').length]].map(([label,n])=>{const e=element('article','','entry');e.append(element('b',format.format(n)),element('p',label));return e;}));
+    }catch(error){message(target,error.message)}
+  }
+  $('#overview-refresh').onclick=loadOverview;
+  async function playerDetails(player){
+    const target=$('#player-details');target.replaceChildren();if(!player)return;
+    message(target,'Загрузка профиля…');
+    try{const p=await accounts.readPublicPlayer(player.nickname);if(selected!==player)return;
+      if(!p){message(target,'Профиль недоступен');return;}
+      const e=element('article','','entry');e.append(element('b',p.nickname||player.nickname),element('p','Уровень: '+(p.level??'—')+' · VIP XP: '+(p.vipXP??'—')));
+      for(const h of p.team||[])e.append(element('p',h.id+' · Ур. '+(h.lvl??'—')+' · ★ '+(h.star??'—')));
+      target.replaceChildren(e);
+    }catch(error){if(selected===player)message(target,error.message)}
+  }
   function collect(fieldset){
     const values=Array.from($(fieldset).querySelectorAll('input'))
       .filter(input=>input.valueAsNumber>0).map(input=>[input.dataset.resource,input.valueAsNumber]);
@@ -83,6 +104,7 @@ if (allowGameWindow()) {
 
   function selectPlayer(player,selectedButton){
     selected=player;
+    void playerDetails(player);
     for(const node of $('#players-result').querySelectorAll('button')){
       node.setAttribute('aria-pressed',String(node===selectedButton));
     }
@@ -210,6 +232,8 @@ if (allowGameWindow()) {
   function auditEntry(row){
     const labels={grant:'Выдача награды',promo_create:'Создание промокода',promo_enable:'Включение промокода',promo_disable:'Отключение промокода'};
     const entry=element('article','','entry');
+    entry.dataset.event=row.event;
+    entry.hidden=!!$('#audit-filter').value&&row.event!==$('#audit-filter').value;
     const details=row.details||{};
     entry.append(element('b',labels[row.event]||row.event),
       element('small',`${row.actor||'Удалённый аккаунт'}${row.recipient?' → '+row.recipient:''} · ${date(row.created_at)}`),
@@ -235,6 +259,7 @@ if (allowGameWindow()) {
     }finally{loadingAudit=$('#audit-refresh').disabled=$('#audit-more').disabled=false}
   }
 
+  $('#audit-filter').onchange=()=>{for(const e of $('#audit-list').querySelectorAll('[data-event]'))e.hidden=!!$('#audit-filter').value&&e.dataset.event!==$('#audit-filter').value;};
   $('#promo-refresh').onclick=loadPromos;
   $('#audit-refresh').onclick=()=>loadAudit(true);
   $('#audit-more').onclick=()=>loadAudit(false);
@@ -245,6 +270,7 @@ if (allowGameWindow()) {
         else other.removeAttribute('aria-current');
         document.getElementById(other.dataset.view).hidden=other!==tab;
       }
+      if(tab.dataset.view==='overview')void loadOverview();
       if(tab.dataset.view==='promos')void loadPromos();
       if(tab.dataset.view==='audit')void loadAudit(true);
     };
