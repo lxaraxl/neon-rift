@@ -129,3 +129,15 @@
 .premium-battle .lose .r-head{color:#e1cce9}
 .premium-battle .result-mvp,.premium-battle .r-bars{border:1px solid #b99368;border-radius:10px;background:linear-gradient(135deg,#402954,#21132f);color:#fff0df}
 .premium-battle .result-footer{background:linear-gradient(#29183e,#140b25);border-top:1px solid #d8b27b}
+
+/* 3.0.4.1 — arena and rewards finishing */
+.premium-arena .arena-player .btn.gold{background:linear-gradient(155deg,#795397,#362048 75%)!important;color:#ffe7b5!important;border:1px solid #e8c48a!important;min-height:44px;min-width:64px;touch-action:manipulation}
+.premium-arena .arena-player{border-color:#d4ad75;gap:8px}
+.premium-arena .arena-player .enemies img{box-shadow:inset 0 0 0 1px #59396b,0 2px 5px #10071e88}
+.premium-battle .result-footer h2{color:#ffe0a5;letter-spacing:.04em}
+.premium-battle .result-footer .r-rew{gap:7px;padding:3px 2px 6px;scroll-padding-inline:2px}
+.premium-battle .result-footer .rw{border:1px solid #d5af78;border-radius:8px;background:linear-gradient(145deg,#513667,#241630);color:#fff0d6;box-shadow:inset 0 1px 0 #f3cf9033;min-height:48px}
+.premium-battle .result-footer .rw .ri{filter:drop-shadow(0 1px 3px #10071e)}
+.premium-battle .b-ctrl button:disabled,.premium-arena .arena-player .btn.gold:disabled{opacity:.55;cursor:default}
+.premium-arena button:focus-visible,.premium-battle button:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
+@media(max-width:390px){.premium-arena .arena-player{padding:7px;gap:5px}.premium-arena .arena-player .enemies{gap:3px}.premium-arena .arena-player .enemies img{width:29px;height:29px}.premium-battle .result-footer{padding-inline:10px}.premium-battle .battle-result-emblem{width:54px;height:54px}.premium-battle .battle-result-emblem svg{width:36px;height:36px}}
