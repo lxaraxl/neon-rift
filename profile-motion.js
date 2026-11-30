@@ -1,5 +1,6 @@
 const ProfileMotion = (() => {
   const FPS=60;
+  const cinematicIds=new Set(['aurielle','lunelle','chrono','veira']);
   const TAU=Math.PI*2;
   // Cycle length, lift, lean, leading and trailing gestures, and effect.
   const rigs={
@@ -71,7 +72,8 @@ const ProfileMotion = (() => {
   function reelFor(id){
     if(poses.has(id))return poses.get(id);
     const [seconds,lift,lean,first,second]=rigs[id];
-    const count=Math.round(seconds*FPS);
+    const cinematic=cinematicIds.has(id);
+    const count=Math.round(Math.max(seconds,cinematic?7:5)*FPS);
     const reel=Array.from({length:count},(_,i)=>{
       const phase=i/count, angle=phase*TAU;
       const breath=Math.sin(angle*2-.4);
@@ -82,11 +84,11 @@ const ProfileMotion = (() => {
       const gaze=key(stances[id],(phase+.045)%1);
       const pulse=key(stances[id],(phase+1-delay*1.70)%1);
       return {
-        phase,move,follow,pulse,breath,gaze,weight,
-        drift:[lean*(.40*Math.sin(angle)+.60*move),lift*Math.cos(angle)-.002*breath],
+        phase,move:move*(cinematic?.85:.35),follow,pulse,breath,gaze,weight,cinematic,
+        drift:[cinematic?.003*Math.sin(angle):0,cinematic?.038*Math.cos(angle):0],
         turns:new Float32Array([
-          first[0]*move*1.26,first[1]*move*1.22,first[2]*move*1.24,
-          second[0]*follow*1.18,second[1]*follow*1.12,second[2]*follow*1.13,
+          first[0]*move*(cinematic?1.1:.32),first[1]*move*(cinematic?1.1:.32),first[2]*move*(cinematic?1.1:.32),
+          second[0]*follow*(cinematic?1:.32),second[1]*follow*(cinematic?1:.32),second[2]*follow*(cinematic?1:.32),
         ]),
       };
     });
@@ -366,7 +368,7 @@ const ProfileMotion = (() => {
 
   function mount(fx,id,getImage){
     const g=fx.getContext('2d');
-    const scene=id==='aurielle'?EclipseScene.attach(fx):null;
+    const scene=null; // Use the same mesh pipeline for all cinematic portraits.
     const reel=reelFor(id),effect=rigs[id][5],binding=PortraitRig.bind(id);
     const start=performance.now();
     const baked=new Array(reel.length);
@@ -416,7 +418,8 @@ const ProfileMotion = (() => {
       const vertices=mesh?(baked[i]||=PortraitRig.deform(binding,pose,box.w/box.h).slice()):null;
       const rendered=mesh?.draw(im,box,vertices,W,H);
       if(!rendered)fallback(g,im,box,pose);
-      accent(g,box,pose,effect,rendered?vertices:null);
+      if(pose.cinematic){g.save();g.globalCompositeOperation='screen';const a=pose.phase*TAU;for(let n=0;n<12;n++){const q=(pose.phase+n/12)%1;g.globalAlpha=Math.sin(q*Math.PI)*.38;g.fillStyle=effect[3];star(g,box.x+box.w*(.5+.46*Math.sin(n*2.4+a*.3)),box.y+box.h*(.88-q*.78),2*dpr+Math.sin(q*Math.PI)*2*dpr)}g.restore();}
+      if(pose.cinematic)accent(g,box,pose,effect,rendered?vertices:null);
     }
     requestAnimationFrame(loop);
   }
