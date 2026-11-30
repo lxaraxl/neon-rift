@@ -503,3 +503,8 @@ img.ico,img.eli {object-fit:contain}
 .bag-grid .bgc .gart{flex:none;}
 .bag-grid .bgc b{margin:0;line-height:1.2;}
 .bag-grid .bgc small{display:block;overflow:visible;min-height:3.45em;line-height:1.15;font-size:10px;overflow-wrap:anywhere;}
+
+.bag-grid .bag-gear-cell{background:#21162f;border:1px solid #745b8a;padding:3px 3px 7px;min-height:0;gap:4px}
+.bag-grid .bag-gear-cell .bgi{width:100%;aspect-ratio:1;}
+.bag-new-gear{display:block;border-radius:6px;object-fit:contain}
+.bag-grid .bag-gear-cell small{min-height:3.45em;color:#ffe9c7!important}
