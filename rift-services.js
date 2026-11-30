@@ -347,8 +347,24 @@ function openRiftEvents(){
     {name:'Чат',text:'Город и клан',art:'art/bg_guild.webp',run:openRiftChat},
     {name:'Новые режимы',text:'Открытия кампании',art:'art/bg_dungeons.webp',run:openFeatures},
   ];
-  body.innerHTML=entries.map(({name,text,art,feature},i)=>`<button type="button" class="event-entry ${feature?'featured':''}" data-event="${i}">
-    <img src="${art}" alt="" loading="lazy"><span><b>${name}</b><small>${text}</small></span><i aria-hidden="true">›</i></button>`).join('');
+  const previews={
+    'Собор алых крыльев':['Лимитированный герой','hero_choice.png','Призывайте в лимитированном баннере'],
+    'Небесное затмение':['Герои события','hero_choice.png','Откройте зал события и выполняйте условия'],
+    'Награды за вход':['Билеты, алмазы, ресурсы','res_ticket.png','Заходите ежедневно и забирайте награду'],
+    'Календарь призыва':[CALENDAR_TOTAL+' билетов','res_ticket_premium.png','Выполняйте условия календаря'],
+    'Тайник Разлома':['Случайные награды','gift_box.png','Открывайте тайник бесплатно или за ключи'],
+    'Быстрые рейды':['Золото и опыт','res_credits_big.png','Используйте бесплатный или платный рейд'],
+    'Почта':['Вложения','gift_box.png','Откройте письмо и заберите вложение'],
+    'Ежедневные цели':['Алмазы, билеты, ядра','res_gems.png','Выполняйте задания и собирайте сундуки'],
+    'Пропуск':['Награды уровней','gift_box.png','Получайте опыт за ежедневные задания'],
+    'Маршруты наград':['Награды прогресса','gift_box.png','Проходите кампанию, арену и Разлом'],
+    'Достижения':['Награды достижений','gift_box.png','Выполняйте условия достижений'],
+    'Курьерские задания':['Награды поручений','gift_box.png','Отправляйте отряд на поручения'],
+    'Кузница':['Чипы, импланты, осколки','res_forge.png','Создавайте предметы из материалов'],
+    'Ассистент':['Доступные ежедневные награды','gift_box.png','Соберите готовые награды']
+  };
+  body.innerHTML=entries.map(({name,text,art,feature},i)=>{const p=previews[name];return `<button type="button" class="event-entry ${feature?'featured':''}" data-event="${i}">
+    <img src="${art}" alt="" loading="lazy"><span><b>${name}</b><small>${text}</small>${p?`<span class="event-reward-preview" style="display:flex;align-items:center;gap:5px;margin-top:5px;color:#ffe0a4;font-size:11px"><img src="art/icons/${p[1]}" alt="" style="width:25px;height:25px;object-fit:contain;position:static;flex:none">${p[0]}</span><small style="display:block;margin-top:3px;color:#e1cce8">Как получить: ${p[2]}</small>`:''}</span><i aria-hidden="true">›</i></button>`}).join('');
   body.querySelectorAll('[data-event]').forEach(button=>button.onclick=()=>{close();entries[+button.dataset.event].run()});
 }
 
