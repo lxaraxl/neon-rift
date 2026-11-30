@@ -1205,11 +1205,11 @@ const ELEM={
 const elementIcon=(key,label='')=>`<img class="eli" src="art/icons/crest/element-${key}.webp" alt="${label}" draggable="false">`;
 for(const k in ELEM)ELEM[k].i=elementIcon(k,ELEM[k].n);
 const CLS={
-  war:{n:'Воин',i:'⚔️',hp:1000,atk:110,def:40,spd:100,front:1,dt:'phys',rm:0.7},
-  tank:{n:'Танк',i:'🛡️',hp:1550,atk:70,def:72,spd:85,front:2,dt:'phys',rm:1.0},
-  mage:{n:'Маг',i:'🔮',hp:760,atk:138,def:28,spd:96,front:0,dt:'mag',rm:1.5},
+  war:{n:'ББ',i:'⚔️',hp:1000,atk:110,def:40,spd:100,front:1,dt:'phys',rm:0.7},
+  tank:{n:'ТАНК',i:'🛡️',hp:1550,atk:70,def:72,spd:85,front:2,dt:'phys',rm:1.0},
+  mage:{n:'МАГ',i:'🔮',hp:760,atk:138,def:28,spd:96,front:0,dt:'mag',rm:1.5},
   arch:{n:'Стрелок',i:'🎯',hp:820,atk:128,def:32,spd:106,front:0,dt:'phys',rm:0.8},
-  sup:{n:'Поддержка',i:'✚',hp:920,atk:86,def:40,spd:112,front:0,dt:'mag',rm:1.3},
+  sup:{n:'САП',i:'✚',hp:920,atk:86,def:40,spd:112,front:0,dt:'mag',rm:1.3},
 };
 for(const k in CLS)CLS[k].i=`<img class="eli" src="art/icons/class_${k}.png" alt="${CLS[k].n}">`;
 
@@ -1240,7 +1240,7 @@ const HEROES=[
  {id:'kairos',name:'Вальтер Кронос',rar:'UR',el:'void',cls:'war',title:'Пожиратель времени',
   look:{skin:'#e8d0c8',hair:'#1d1530',hs:0,out:'#1b1030',acc:'#b45cff',eye:'#ff3d8a',extra:['horns','scar','dwings']},weapon:'blade2',
   ult:{n:'Остановка Мгновения',t:'single',tru:1,m:4.4,st:'stun',ch:.8},lore:'Бывший босс Разлома. Уволился и перешёл на сторону героев.'},
- {id:'volta',name:'Райка Сэн',rar:'UR',el:'storm',cls:'arch',title:'Королева рельсотрона',
+ {id:'volta',name:'Райка Сэн',rar:'UR',el:'storm',cls:'mage',title:'Королева рельсотрона',
   look:{skin:'#ffe0d0',hair:'#3ad1ff',hs:2,out:'#14243a',acc:'#3ad1ff',eye:'#9ff3ff',extra:['phones']},
   ult:{n:'Рельсовый Шторм',t:'multi',m:1.15,hits:6,st:'stun',ch:.18},lore:'Стреляет быстрее, чем грузится реклама.'},
  {id:'phoenix',name:'Аурен Фенрис',rar:'UR',el:'fire',cls:'sup',title:'Перерождённый протокол',
@@ -1264,7 +1264,7 @@ const HEROES=[
  {id:'rain',name:'Кайден Вальтерис',rar:'SSR',el:'storm',cls:'mage',title:'Шторм в бутылке',
   look:{skin:'#ead6c8',hair:'#2a6aff',hs:0,out:'#0f2a5a',acc:'#9ff3ff',eye:'#9ff3ff',extra:['scarf']},
   ult:{n:'Цепная Молния',t:'multi',m:1.05,hits:5,st:'stun',ch:.25},lore:'Заряжает телефон пальцем.'},
- {id:'murr',name:'Нэко Рэй',rar:'SSR',el:'light',cls:'arch',title:'Мурлыкающий снайпер',
+ {id:'murr',name:'Нэко Рэй',rar:'SSR',el:'light',cls:'mage',title:'Мурлыкающий снайпер',
   look:{skin:'#fff0e0',hair:'#ffcf7a',hs:0,out:'#3a2a1a',acc:'#ffd84a',eye:'#7aff9a',extra:['ears','tail','scarf']},
   ult:{n:'Мяу-Залп',t:'multi',m:1.0,hits:6,st:'fragile',ch:.3},lore:'Подписал контракт за коробку и лазерную указку.'},
  {id:'silas',name:'Хаято Сигурэ',rar:'SSR',el:'storm',cls:'war',title:'Клинок бури',
@@ -1273,7 +1273,7 @@ const HEROES=[
  {id:'grom',name:'Бьёрн Айрон',rar:'SR',el:'storm',cls:'tank',title:'Трансформатор',
   look:{skin:'#c89878',hair:'#ffe14a',hs:0,out:'#2a3a5a',acc:'#3ad1ff',eye:'#3ad1ff',extra:[]},
   ult:{n:'Заземление',t:'shield',m:1.1},lore:'Его трудно вывести из себя. Только током.'},
- {id:'cipher',name:'Сайфер Рэйвен',rar:'SR',el:'void',cls:'arch',title:'Хакер-снайпер',
+ {id:'cipher',name:'Сайфер Рэйвен',rar:'SR',el:'void',cls:'mage',title:'Хакер-снайпер',
   look:{skin:'#f0d0b8',hair:'#20d0a0',hs:3,out:'#101820',acc:'#20ffa0',eye:'#20ffa0',extra:['visor'],hood:'#1a2a30'},
   ult:{n:'Взлом Цели',t:'single',m:3.4,st:'fragile',ch:.8},lore:'Знает пароль от вашего Wi-Fi.'},
  {id:'mila',name:'Мию Хосино',rar:'SR',el:'light',cls:'sup',title:'Диджей поддержки',
@@ -1291,7 +1291,7 @@ const HEROES=[
  {id:'scrap',name:'Бруно Ферран',rar:'R',el:'fire',cls:'tank',title:'Мусорный рыцарь',
   look:{skin:'#c8a088',hair:'#6a4a2a',hs:3,out:'#5a4a3a',acc:'#ff8a3a',eye:'#ffcf3a',extra:['visor'],hood:'#7a6a5a'},
   ult:{n:'Броня из Хлама',t:'shield',m:.9},lore:'Собран со свалки. Почти полностью.'},
- {id:'pixel',name:'Юки Рэй',rar:'R',el:'storm',cls:'arch',title:'Новичок с бластером',
+ {id:'pixel',name:'Юки Рэй',rar:'R',el:'storm',cls:'mage',title:'Новичок с бластером',
   look:{skin:'#ffe0c8',hair:'#3a8aff',hs:0,out:'#2a3a4a',acc:'#9ff3ff',eye:'#3a8aff',extra:[]},
   ult:{n:'Очередь',t:'multi',m:.9,hits:4},lore:'Мечтает стать UR. Работает над этим.'},
  {id:'sol',name:'Люциан Аурель',rar:'R',el:'light',cls:'mage',title:'Ученик солнца',
@@ -4132,7 +4132,7 @@ function openGuild(){
       receive(state);gTab='clan-boss';render();
     });
     if(gTab==='clan-boss')renderBoss(B);
-    if(gTab==='tree'){B.innerHTML=`<div class="mut" style="margin-bottom:8px">Каждый уровень: +2% АТК и HP всем героям класса.</div>`+Object.keys(CLS).map(c=>{const l=S.guild.tree[c]||0,cost=150*(l+1);return`<div class="li"><div class="ic">${CLS[c].i}</div><div class="tx"><b>${CLS[c].n} · ур. ${l}/20</b><small>Сейчас +${l*2}% АТК/HP</small><div class="bar" style="margin-top:4px"><i style="width:${l*5}%"></i></div></div><button class="btn sm ${S.guildCoins>=cost&&l<20?'gold':'gray'}" data-c="${c}">🏅${cost}</button></div>`}).join('');
+    if(gTab==='tree'){B.innerHTML=`<div class="mut" style="margin-bottom:8px">Каждый уровень: +2% АТК и HP всем героям класса.</div>`+['war','mage','tank','sup'].map(c=>{const l=S.guild.tree[c]||0,cost=150*(l+1);return`<div class="li"><div class="ic">${CLS[c].i}</div><div class="tx"><b>${CLS[c].n} · ур. ${l}/20</b><small>Сейчас +${l*2}% АТК/HP</small><div class="bar" style="margin-top:4px"><i style="width:${l*5}%"></i></div></div><button class="btn sm ${S.guildCoins>=cost&&l<20?'gold':'gray'}" data-c="${c}">🏅${cost}</button></div>`}).join('');
       B.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,l=S.guild.tree[c]||0,cost=150*(l+1);if(l>=20||S.guildCoins<cost){toast('Не хватает жетонов');return}S.guildCoins-=cost;S.guild.tree[c]=l+1;SFX.heal();save();render();renderTop()})}
     if(gTab==='shop'){const items=[{n:'5 билетов призыва',c:400,it:{tickets:5}},{n:'5 ядер спрайтов',c:400,it:{cores:5}},{n:'10 UR-осколков',c:900,it:{urShard:10}},{n:'Фиолетовое снаряжение',c:300,it:{gear:['w3','a3','h3','b3']}},{n:'200 000 золота',c:150,it:{gold:200000}}];
       B.innerHTML=items.map((x,i)=>`<div class="li"><div class="tx"><b>${x.n}</b></div><button class="btn sm ${S.guildCoins>=x.c?'gold':'gray'}" data-i="${i}">🏅${x.c}</button></div>`).join('');
