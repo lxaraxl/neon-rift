@@ -370,6 +370,7 @@ const ProfileMotion = (() => {
     const g=fx.getContext('2d');
     const scene=null; // Use the same mesh pipeline for all cinematic portraits.
     const reel=reelFor(id),effect=rigs[id][5],binding=PortraitRig.bind(id);
+    const layers=id==='veira'?Object.fromEntries(['wing_left','wing_right','body','crystal'].map(k=>{const image=new Image();image.src='art/'+k+'.png';return [k,image]})):null;
     const start=performance.now();
     const baked=new Array(reel.length);
     let lastFrame=-1,lastImage,lastReduced,box;
@@ -415,7 +416,17 @@ const ProfileMotion = (() => {
       if(id==='veira'){
         if(mesh?.canvas.nextElementSibling===fx)mesh.canvas.remove();
         const a=pose.phase*TAU, lift=Math.sin(a)*box.h*.009;
-        g.drawImage(im,box.x,box.y-lift,box.w,box.h);
+        if(layers&&Object.values(layers).every(img=>img.complete&&img.naturalWidth)){
+          const draw=(key,px,py,angle,dy=0)=>{
+            g.save();g.translate(box.x,box.y-lift+dy);g.scale(box.w/947,box.h/1420);
+            g.translate(px,py);g.rotate(angle);g.translate(-px,-py);
+            g.drawImage(layers[key],0,0,947,1420);g.restore();
+          };
+          draw('wing_left',310,240,-.025*(1-Math.cos(a)));
+          draw('wing_right',650,240,.025*(1-Math.cos(a-.35)));
+          draw('body',480,700,0);
+          draw('crystal',258,125,.035*Math.sin(a*2),Math.sin(a*2)*box.h*.004);
+        }else g.drawImage(im,box.x,box.y-lift,box.w,box.h);
         accent(g,{...box,y:box.y-lift},pose,effect,null);
         return;
       }
