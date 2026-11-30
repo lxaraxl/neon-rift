@@ -1234,67 +1234,67 @@ const HEROES=[
  {id:'veira',name:'Вейра Терновая',rar:'LIM',el:'void',cls:'mage',title:'Хранительница алых крыльев',
   look:{skin:'#ffe5ea',hair:'#ece0f5',hs:1,out:'#751839',acc:'#e892bb',eye:'#b261bb',extra:['dwings']},
   ult:{n:'Терновое цветение',t:'aoe',m:2.45,st:'fragile',ch:.75},lore:'В руинах собора она выращивает розы из осколков Разлома. Каждый бутон хранит чужое обещание.'},
- {id:'astra',name:'Астра Нова',rar:'UR',el:'light',cls:'mage',title:'Звёздная архитекторка',
+ {id:'astra',name:'Элисия Астрей',rar:'UR',el:'light',cls:'mage',title:'Звёздная архитекторка',
   look:{skin:'#ffe2cf',hair:'#f4f1ff',hs:1,out:'#2a2f8a',acc:'#ffd84a',eye:'#ffd84a',extra:['halo']},
   ult:{n:'Сверхновая',t:'aoe',m:2.4,st:'fragile',ch:.6},lore:'Собрала собственную звезду из списанных серверов.'},
- {id:'kairos',name:'Кайрос',rar:'UR',el:'void',cls:'war',title:'Пожиратель времени',
+ {id:'kairos',name:'Рейнар Вальд',rar:'UR',el:'void',cls:'war',title:'Пожиратель времени',
   look:{skin:'#e8d0c8',hair:'#1d1530',hs:0,out:'#1b1030',acc:'#b45cff',eye:'#ff3d8a',extra:['horns','scar','dwings']},weapon:'blade2',
   ult:{n:'Остановка Мгновения',t:'single',tru:1,m:4.4,st:'stun',ch:.8},lore:'Бывший босс Разлома. Уволился и перешёл на сторону героев.'},
- {id:'volta',name:'Вольта',rar:'UR',el:'storm',cls:'arch',title:'Королева рельсотрона',
+ {id:'volta',name:'Селеста Райден',rar:'UR',el:'storm',cls:'arch',title:'Королева рельсотрона',
   look:{skin:'#ffe0d0',hair:'#3ad1ff',hs:2,out:'#14243a',acc:'#3ad1ff',eye:'#9ff3ff',extra:['phones']},
   ult:{n:'Рельсовый Шторм',t:'multi',m:1.15,hits:6,st:'stun',ch:.18},lore:'Стреляет быстрее, чем грузится реклама.'},
- {id:'phoenix',name:'Феникс-07',rar:'UR',el:'fire',cls:'sup',title:'Перерождённый протокол',
+ {id:'phoenix',name:'Игнис Рейнхарт',rar:'UR',el:'fire',cls:'sup',title:'Перерождённый протокол',
   look:{skin:'#ffd8c0',hair:'#ff5a2a',hs:1,out:'#5a1408',acc:'#ffb020',eye:'#ffe27a',extra:['wings'],wing:'#ff9a3a'},
   ult:{n:'Протокол Возрождения',t:'revive',m:.45},lore:'Седьмая версия. Предыдущие шесть сгорели на работе.'},
- {id:'glitch',name:'Императрица Глитч',rar:'UR',el:'void',cls:'mage',title:'Владычица ошибок',
+ {id:'glitch',name:'Моргана Нокс',rar:'UR',el:'void',cls:'mage',title:'Владычица ошибок',
   look:{skin:'#f0d8e8',hair:'#ff3d8a',hs:2,out:'#2a0a2a',acc:'#00ffc8',eye:'#00ffc8',extra:['crown']},
   ult:{n:'Синий Экран Смерти',t:'aoe',m:2.1,st:'burn',ch:1},lore:'Сломала игру. Потом решила её спасти.'},
- {id:'pyro',name:'Пиро',rar:'SSR',el:'fire',cls:'mage',title:'Поджигатель неба',
+ {id:'pyro',name:'Каэль Фларис',rar:'SSR',el:'fire',cls:'mage',title:'Поджигатель неба',
   look:{skin:'#f4c8a8',hair:'#ff7a2a',hs:1,out:'#3a1a10',acc:'#ff6a3d',eye:'#ffcf3a',extra:['hat']},
   ult:{n:'Огненный Дождь',t:'aoe',m:1.9,st:'burn',ch:.9},lore:'Курит только метеориты.'},
- {id:'bastion',name:'Бастион',rar:'SSR',el:'light',cls:'tank',title:'Живая стена',
+ {id:'bastion',name:'Гаррет Стоун',rar:'SSR',el:'light',cls:'tank',title:'Живая стена',
   look:{skin:'#d8b098',hair:'#c0c8e0',hs:3,out:'#5a6a8a',acc:'#ffd84a',eye:'#7ad8ff',extra:['visor'],hood:'#8a9ab8'},
   ult:{n:'Эгида Неона',t:'shield',m:1.4},lore:'Никогда не отступал. Просто не умеет ходить назад.'},
- {id:'nyx',name:'Никс',rar:'SSR',el:'void',cls:'war',title:'Тень без имени',
+ {id:'nyx',name:'Сэйра Найт',rar:'SSR',el:'void',cls:'war',title:'Тень без имени',
   look:{skin:'#e0c8d8',hair:'#3a2a5a',hs:3,out:'#150f22',acc:'#b45cff',eye:'#d08bff',extra:['visor'],hood:'#24183a'},weapon:'blade2',
   ult:{n:'Казнь Тенью',t:'single',tru:1,m:3.6,st:'fragile',ch:1},lore:'Её видели все. Никто не запомнил.'},
- {id:'lyra',name:'Лира',rar:'SSR',el:'light',cls:'sup',title:'Голос сервера',
+ {id:'lyra',name:'Мелисса Люмьер',rar:'SSR',el:'light',cls:'sup',title:'Голос сервера',
   look:{skin:'#ffe6d8',hair:'#ffb8d8',hs:1,out:'#f4f0ff',acc:'#ff7ab8',eye:'#ff7ab8',extra:['ears','ribbon']},
   ult:{n:'Песнь Исцеления',t:'heal',m:2.6},lore:'Её стримы лечат лучше, чем аптечки.'},
- {id:'rain',name:'Рейн',rar:'SSR',el:'storm',cls:'mage',title:'Шторм в бутылке',
+ {id:'rain',name:'Эйден Шторм',rar:'SSR',el:'storm',cls:'mage',title:'Шторм в бутылке',
   look:{skin:'#ead6c8',hair:'#2a6aff',hs:0,out:'#0f2a5a',acc:'#9ff3ff',eye:'#9ff3ff',extra:['scarf']},
   ult:{n:'Цепная Молния',t:'multi',m:1.05,hits:5,st:'stun',ch:.25},lore:'Заряжает телефон пальцем.'},
- {id:'murr',name:'Кибер-Кот Мурр',rar:'SSR',el:'light',cls:'arch',title:'Мурлыкающий снайпер',
+ {id:'murr',name:'Феликс',rar:'SSR',el:'light',cls:'arch',title:'Мурлыкающий снайпер',
   look:{skin:'#fff0e0',hair:'#ffcf7a',hs:0,out:'#3a2a1a',acc:'#ffd84a',eye:'#7aff9a',extra:['ears','tail','scarf']},
   ult:{n:'Мяу-Залп',t:'multi',m:1.0,hits:6,st:'fragile',ch:.3},lore:'Подписал контракт за коробку и лазерную указку.'},
- {id:'silas',name:'Сайлас',rar:'SSR',el:'storm',cls:'war',title:'Клинок бури',
+ {id:'silas',name:'Рэн Кагэ',rar:'SSR',el:'storm',cls:'war',title:'Клинок бури',
   look:{skin:'#ffe0d0',hair:'#e8e8ff',hs:0,out:'#1a2238',acc:'#3ad1ff',eye:'#3ad1ff',extra:['scarf']},weapon:'sword',
   ult:{n:'Разрез Грозы',t:'row',m:2.8,st:'stun',ch:.4},lore:'Пришёл с сервера, где всегда идёт гроза. Его клинок быстрее молнии.'},
- {id:'grom',name:'Гром',rar:'SR',el:'storm',cls:'tank',title:'Трансформатор',
+ {id:'grom',name:'Бранд Вольф',rar:'SR',el:'storm',cls:'tank',title:'Трансформатор',
   look:{skin:'#c89878',hair:'#ffe14a',hs:0,out:'#2a3a5a',acc:'#3ad1ff',eye:'#3ad1ff',extra:[]},
   ult:{n:'Заземление',t:'shield',m:1.1},lore:'Его трудно вывести из себя. Только током.'},
- {id:'cipher',name:'Сайфер',rar:'SR',el:'void',cls:'arch',title:'Хакер-снайпер',
+ {id:'cipher',name:'Зейн Кроу',rar:'SR',el:'void',cls:'arch',title:'Хакер-снайпер',
   look:{skin:'#f0d0b8',hair:'#20d0a0',hs:3,out:'#101820',acc:'#20ffa0',eye:'#20ffa0',extra:['visor'],hood:'#1a2a30'},
   ult:{n:'Взлом Цели',t:'single',m:3.4,st:'fragile',ch:.8},lore:'Знает пароль от вашего Wi-Fi.'},
- {id:'mila',name:'Мила Бит',rar:'SR',el:'light',cls:'sup',title:'Диджей поддержки',
+ {id:'mila',name:'Юна Мелоди',rar:'SR',el:'light',cls:'sup',title:'Диджей поддержки',
   look:{skin:'#ffe0cc',hair:'#a07aff',hs:2,out:'#2a1a4a',acc:'#ffd84a',eye:'#ffd84a',extra:['phones']},
   ult:{n:'Бас-Буст',t:'buff',m:.3},lore:'Под её биты атака растёт сама.'},
- {id:'zhar',name:'Жар',rar:'SR',el:'fire',cls:'war',title:'Уличный боец',
+ {id:'zhar',name:'Рю Аканэ',rar:'SR',el:'fire',cls:'war',title:'Уличный боец',
   look:{skin:'#d8a080',hair:'#2a1a1a',hs:0,out:'#8a1a1a',acc:'#ff9a2a',eye:'#ff9a2a',extra:['scar','scarf']},
   ult:{n:'Кулак Вулкана',t:'single',m:3.3,st:'burn',ch:1},lore:'Однажды подрался с Разломом. Ничья.'},
- {id:'tesla',name:'Тесла',rar:'SR',el:'storm',cls:'sup',title:'Инженер-медик',
+ {id:'tesla',name:'Эрика Вольт',rar:'SR',el:'storm',cls:'sup',title:'Инженер-медик',
   look:{skin:'#f4dcc8',hair:'#ff9a3a',hs:2,out:'#3a4a5a',acc:'#3ad1ff',eye:'#3ad1ff',extra:['phones']},
   ult:{n:'Нано-Ремонт',t:'heal',m:1.9},lore:'Чинит героев изолентой и любовью.'},
- {id:'raven',name:'Ворон',rar:'SR',el:'void',cls:'mage',title:'Некромант облака',
+ {id:'raven',name:'Корвин Мор',rar:'SR',el:'void',cls:'mage',title:'Некромант облака',
   look:{skin:'#d8d0e0',hair:'#101018',hs:1,out:'#1a1028',acc:'#7a5aff',eye:'#ff4a6a',extra:['hat']},
   ult:{n:'Стая Тьмы',t:'row',m:2.6,st:'burn',ch:.7},lore:'Хранит души в облачном хранилище.'},
- {id:'scrap',name:'Скрап',rar:'R',el:'fire',cls:'tank',title:'Мусорный рыцарь',
+ {id:'scrap',name:'Роланд Ферро',rar:'R',el:'fire',cls:'tank',title:'Мусорный рыцарь',
   look:{skin:'#c8a088',hair:'#6a4a2a',hs:3,out:'#5a4a3a',acc:'#ff8a3a',eye:'#ffcf3a',extra:['visor'],hood:'#7a6a5a'},
   ult:{n:'Броня из Хлама',t:'shield',m:.9},lore:'Собран со свалки. Почти полностью.'},
- {id:'pixel',name:'Пиксель',rar:'R',el:'storm',cls:'arch',title:'Новичок с бластером',
+ {id:'pixel',name:'Кай Сильвер',rar:'R',el:'storm',cls:'arch',title:'Новичок с бластером',
   look:{skin:'#ffe0c8',hair:'#3a8aff',hs:0,out:'#2a3a4a',acc:'#9ff3ff',eye:'#3a8aff',extra:[]},
   ult:{n:'Очередь',t:'multi',m:.9,hits:4},lore:'Мечтает стать UR. Работает над этим.'},
- {id:'sol',name:'Сол',rar:'R',el:'light',cls:'mage',title:'Ученик солнца',
+ {id:'sol',name:'Леон Соларис',rar:'R',el:'light',cls:'mage',title:'Ученик солнца',
   look:{skin:'#f8d8c0',hair:'#ffd84a',hs:0,out:'#6a4a1a',acc:'#fff0a0',eye:'#ffb020',extra:['ribbon']},
   ult:{n:'Солнечный Луч',t:'row',m:1.9},lore:'Светится от радости. Буквально.'},
 ];
@@ -1453,6 +1453,8 @@ function ensureDaily(){
 }
 
 // ---------- stats ----------
+const GEAR_NAMES={"w":["Клинок рекрута","Оружие следопыта","Лазурное оружие","Оружие сумерек","Оружие солнечного ордена","Оружие вечного разлома"],"a":["Доспех рекрута","Доспех следопыта","Лазурная броня","Облачение сумерек","Доспех солнечного ордена","Доспех вечного разлома"],"h":["Шлем рекрута","Шлем следопыта","Лазурный шлем","Венец сумерек","Шлем солнечного ордена","Корона вечного разлома"],"b":["Сапоги рекрута","Сапоги следопыта","Лазурные сапоги","Сапоги сумерек","Сапоги солнечного ордена","Сапоги вечного разлома"]};
+const gearName=(slot,tier)=>GEAR_NAMES[slot]?.[tier]||GEAR_SLOTS.find(s=>s.k===slot)?.n||'Снаряжение';
 const GEAR_VAL={atk:[8,20,40,75,130,220],hp:[80,200,400,750,1300,2200],def:[4,10,20,36,60,100],spd:[2,4,7,10,14,20]};
 function spriteBond(album){
   const stars=album.ids.map(id=>S.sprites[id]?.star||0);
@@ -3348,7 +3350,7 @@ function openHero(id,selection=null){
     if(k==='team'){const i=S.team.indexOf(id);if(i>=0)S.team[i]=null;else{const e=S.team.indexOf(null);if(e<0){toast('Отряд полон — уберите кого-то');return}S.team[e]=id}save();render();renderTop();toast(S.team.includes(id)?'Добавлен в отряд':'Убран из отряда');return}
     let html='';
     if(k==='info')html=`<div class="h2">Ульта</div><div class="card"><b style="color:${ec}">✦ ${d.ult.n}</b><div class="mut" style="margin-top:4px">${ultDesc(d.ult)} Срабатывает при 100 энергии.</div><div class="mut" style="margin-top:6px"><b>Тип урона:</b> ${d.ult.tru?'чистый (игнорирует защиту) в ульте, ':''}${CLS[d.cls].dt==='mag'?'магический':'физический'} в обычных атаках. Броня ${fmt(heroStats(id).def)} · Сопротивление ${fmt(heroStats(id).res)} · Пробивание ${Math.round(heroStats(id).pen*100)}%</div><div class="mut" style="margin-top:8px;font-style:italic">«${d.lore}»</div></div>`;
-    if(k==='gear')html=`<div class="h2">Снаряжение</div><div class="card"><div class="gear">${GEAR_SLOTS.map(sl=>{const t=(h.gear||{})[sl.k];return`<button class="gslot" data-equip-slot="${sl.k}" type="button" style="--gc:${t!=null?GEAR_TIERS[t].c:'#3a2a5a'};${t!=null?`background-image:url(art/icons/frame_${t+1}.png);background-size:100% 100%;border-color:transparent;box-shadow:none`:''}">${gearArt(sl.k,t,d.cls,44)||sl.i}<small>${t!=null?GEAR_TIERS[t].n:sl.n}</small></button>`}).join('')}</div>${(()=>{const im=h.imp||[null,null],ch=h.chip||[null,null,null];const sl=(row,t,n)=>`<div class="gslot" style="--gc:${t!=null?ITC[t]:'#3a2a5a'};${t!=null?`background-image:url(art/icons/frame_${t+1}.png);background-size:100% 100%;border-color:transparent;box-shadow:none`:''}">${itemBig(row,t??0,40,t==null)}<small>${t!=null?ITIER[t]:n}</small></div>`;let ia=1,ih=1,cd=1,cc=0;im.forEach(t=>{if(t!=null){ia*=1+IMP_V[t]}});ch.forEach(t=>{if(t!=null){cd*=1+CHIP_DEF[t];cc+=CHIP_CR[t]}});return`<div class="h2" style="margin-top:10px">Импланты и чипы</div><div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap">${im.map(t=>sl(0,t,'Имплант')).join('')}${ch.map(t=>sl(1,t,'Чип')).join('')}</div><div class="mut" style="text-align:center;margin-top:4px">АТК/ХП ${pct(ia-1)} · ЗАЩ ${pct(cd-1)} · Крит ${pct(cc)}</div>`})()}<button class="btn cyan eq" style="width:100%;margin-top:10px">Надеть лучшее</button><button class="btn sm gray fg" style="width:100%;margin-top:6px">Кузница имплантов и чипов</button></div>`;
+    if(k==='gear')html=`<div class="h2">Снаряжение</div><div class="card"><div class="gear">${GEAR_SLOTS.map(sl=>{const t=(h.gear||{})[sl.k];return`<button class="gslot" data-equip-slot="${sl.k}" type="button" style="--gc:${t!=null?GEAR_TIERS[t].c:'#3a2a5a'};${t!=null?`background-image:url(art/icons/frame_${t+1}.png);background-size:100% 100%;border-color:transparent;box-shadow:none`:''}">${gearArt(sl.k,t,d.cls,44)||sl.i}<small>${t!=null?gearName(sl.k,t):sl.n}</small></button>`}).join('')}</div>${(()=>{const im=h.imp||[null,null],ch=h.chip||[null,null,null];const sl=(row,t,n)=>`<div class="gslot" style="--gc:${t!=null?ITC[t]:'#3a2a5a'};${t!=null?`background-image:url(art/icons/frame_${t+1}.png);background-size:100% 100%;border-color:transparent;box-shadow:none`:''}">${itemBig(row,t??0,40,t==null)}<small>${t!=null?ITIER[t]:n}</small></div>`;let ia=1,ih=1,cd=1,cc=0;im.forEach(t=>{if(t!=null){ia*=1+IMP_V[t]}});ch.forEach(t=>{if(t!=null){cd*=1+CHIP_DEF[t];cc+=CHIP_CR[t]}});return`<div class="h2" style="margin-top:10px">Импланты и чипы</div><div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap">${im.map(t=>sl(0,t,'Имплант')).join('')}${ch.map(t=>sl(1,t,'Чип')).join('')}</div><div class="mut" style="text-align:center;margin-top:4px">АТК/ХП ${pct(ia-1)} · ЗАЩ ${pct(cd-1)} · Крит ${pct(cc)}</div>`})()}<button class="btn cyan eq" style="width:100%;margin-top:10px">Надеть лучшее</button><button class="btn sm gray fg" style="width:100%;margin-top:6px">Кузница имплантов и чипов</button></div>`;
     if(k==='star')html=heroRankPanel(id,from);
     if(k==='aw')html=awHtml(id);
     P.innerHTML=`<div class="in">${html}<button class="btn gray cl" style="width:100%;margin-top:6px">Закрыть</button></div>`;P.classList.add('on');
@@ -4396,12 +4398,12 @@ function openBag(){let tab='res';
     const slot=GEAR_SLOTS.find(x=>x.k===k[0]),tier=+k.slice(1),rar=GEAR_TIERS[tier];
     if(!slot||!rar)return;
     const names={atk:'Атака',hp:'Здоровье',def:'Защита',spd:'Скорость'};
-    modal(slot.n,`<div class="bag-inspect"><div class="bag-inspect-art">${gearArt(slot.k,tier,'war',80)||ICON.svg(GI[slot.k],'ri')}</div><b style="color:${rar.c}">${rar.n}</b><p>В сумке: ${fmt(S.bag[k]||0)}</p><h3>Характеристики</h3><p>${names[slot.st]}: +${GEAR_VAL[slot.st][tier]}</p><p>Можно экипировать героя в соответствующий слот.</p></div>`,[{t:'Закрыть',c:'gold'}],{keyboard:true});
+    modal(gearName(slot.k,tier),`<div class="bag-inspect"><div class="bag-inspect-art">${gearArt(slot.k,tier,'war',80)||ICON.svg(GI[slot.k],'ri')}</div><b style="color:${rar.c}">${rar.n}</b><p>В сумке: ${fmt(S.bag[k]||0)}</p><h3>Характеристики</h3><p>${names[slot.st]}: +${GEAR_VAL[slot.st][tier]}</p><p>Можно экипировать героя в соответствующий слот.</p></div>`,[{t:'Закрыть',c:'gold'}],{keyboard:true});
   }
   const render=()=>{let cells='';
     if(tab==='res'){cells=Object.keys(RES).filter(k=>k!=='gear'&&k!=='pxp'&&(S[k]||0)>0).map(k=>`<button type="button" class="bgc" data-resource="${k}" style="background-image:url(art/icons/frame_3.png);cursor:pointer"><span class="bgi">${RES[k].i}</span><b>${fmt(S[k])}</b><small>${RES[k].n}</small></button>`).join('')}
     else if(tab==='craft'||tab==='shard'){cells=Object.entries(inv()).filter(([k,v])=>v>0&&RES[k]&&(tab==='shard'?k.startsWith('rs'):!k.startsWith('rs'))).map(([k,v])=>`<button type="button" class="bgc" data-resource="${k}" style="background-image:url(art/icons/frame_${+k.slice(-1)+1}.png);cursor:pointer"><span class="bgi">${itemBig(k[0]==='i'?0:k[0]==='c'?1:2,+k.slice(-1),48)}</span><b>×${fmt(v)}</b><small>${RES[k].n}</small></button>`).join('')}
-    else{cells=Object.entries(S.bag||{}).filter(([k,v])=>v>0&&GEAR_SLOTS.some(slot=>slot.k===k[0])&&GEAR_TIERS[+k.slice(1)]).sort((a,b)=>+b[0].slice(1)-+a[0].slice(1)).map(([k,v])=>{const sl=GEAR_SLOTS.find(x=>x.k===k[0]),t=+k.slice(1);return`<button type="button" class="bgc" data-gear="${k}" style="background-image:url(art/icons/frame_${t+1}.png)"><span class="bgi">${gearArt(k[0],t,'war',52)||ICON.svg(GI[k[0]]||'bag','ri')}</span><b>×${v}</b><small style="color:${GEAR_TIERS[t].c}">${sl?sl.n:''} · ${GEAR_TIERS[t].n}</small></button>`}).join('')}
+    else{cells=Object.entries(S.bag||{}).filter(([k,v])=>v>0&&GEAR_SLOTS.some(slot=>slot.k===k[0])&&GEAR_TIERS[+k.slice(1)]).sort((a,b)=>+b[0].slice(1)-+a[0].slice(1)).map(([k,v])=>{const sl=GEAR_SLOTS.find(x=>x.k===k[0]),t=+k.slice(1);return`<button type="button" class="bgc" data-gear="${k}" style="background-image:url(art/icons/frame_${t+1}.png)"><span class="bgi">${gearArt(k[0],t,'war',52)||ICON.svg(GI[k[0]]||'bag','ri')}</span><b>×${v}</b><small style="color:${GEAR_TIERS[t].c}">${gearName(k[0],t)}</small></button>`}).join('')}
     o.innerHTML=`<div class="row" style="padding:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span></div><div class="ftitle">Сумка</div>
     <div style="position:absolute;left:8px;right:8px;top:38%;bottom:10px;display:flex;flex-direction:column;background:linear-gradient(#fffaf0,#f3e3bf);border:3px solid #f2c14e;box-shadow:0 0 0 2px #6b3410;border-radius:18px;padding:10px">
       <div class="bag-tabs">${[['res','Ресурсы'],['gear','Броня'],['craft','Чипы'],['shard','Осколки']].map(([key,label])=>`<button class="btn sm ${tab===key?'gold':'gray'}" data-bag-tab="${key}">${label}</button>`).join('')}</div>
