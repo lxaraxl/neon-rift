@@ -12,7 +12,7 @@
   <script defer src="frame-guard.js"></script>
   <script defer src="account-config.js?v=neon-cloud"></script>
   <script defer src="accounts.js?v=player-id"></script>
-  <script defer src="admin.js?v=player-id"></script>
+  <script defer src="admin.js?v=2.0.19"></script>
 </head>
 <body>
   <header class="top">
@@ -31,12 +31,12 @@
 
     <div id="workspace" class="workspace" hidden>
       <nav class="nav" aria-label="Админ-панель">
-        <button type="button" data-view="players" aria-current="page">Игроки</button>
+        <button type="button" data-view="overview">Обзор</button><button type="button" data-view="players" aria-current="page">Игроки</button>
         <button type="button" data-view="promos">Промокоды</button>
         <button type="button" data-view="audit">Журнал</button>
       </nav>
 
-      <section id="players" class="panel">
+      <section id="overview" class="panel card" hidden><div class="section-head"><h2>Обзор управления</h2><button id="overview-refresh" class="btn quiet">Обновить</button></div><div id="overview-results" class="results" aria-live="polite"></div></section><section id="players" class="panel">
         <div class="split">
           <section class="card">
             <h2>Найти игрока</h2>
@@ -44,13 +44,13 @@
               <label for="needle">Ник или игровой ID</label>
               <div class="row"><input id="needle" name="nickname" maxlength="36" placeholder="Например, #0" required><button class="btn primary" type="submit">Найти</button></div>
             </form>
-            <div id="players-result" class="results" aria-live="polite"></div>
+            <div id="players-result" class="results" aria-live="polite"></div><div id="player-details" class="results" aria-live="polite"></div>
           </section>
           <section class="card">
             <h2>Отправить награду</h2>
             <p id="selected-player" class="selected">Выберите игрока в результатах поиска</p>
             <form id="grant-form">
-              <fieldset id="grant-items" class="resource-grid"><legend>Ресурсы</legend></fieldset>
+              <div id="grant-presets" class="row"></div><fieldset id="grant-items" class="resource-grid"><legend>Ресурсы</legend></fieldset>
               <label for="grant-note">Причина выдачи</label>
               <input id="grant-note" minlength="3" maxlength="180" placeholder="Например, награда за турнир" required>
               <p id="grant-status" class="feedback" role="status"></p>
@@ -85,7 +85,7 @@
 
       <section id="audit" class="panel card" hidden>
         <div class="section-head"><h2>Журнал операций</h2><button type="button" id="audit-refresh" class="btn quiet">Обновить</button></div>
-        <div id="audit-list" class="results" aria-live="polite"></div>
+        <label>Тип операции<select id="audit-filter"><option value="">Все операции</option><option value="grant">Награды</option><option value="promo_create">Создание промокодов</option><option value="promo_enable">Включение</option><option value="promo_disable">Отключение</option></select></label><div id="audit-list" class="results" aria-live="polite"></div>
         <button id="audit-more" class="btn quiet" type="button" hidden>Показать более ранние</button>
       </section>
     </div>
