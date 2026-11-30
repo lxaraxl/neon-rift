@@ -4197,7 +4197,7 @@ function openGuild(){
       return `<li class="${passed?'passed':active?'current':'locked'}" ${active?'aria-current="step"':''}><b>${n}</b><span>${state}</span></li>`;
     }).join('');
     const rewardStatus=clan.awards.length?`<small>Получено наград за этапы: ${clan.awards.length}</small>`:'';
-    B.innerHTML=`<section class="clan-boss-panel"><ol class="clan-stages" aria-label="Этапы босса">${progress}</ol>
+    B.innerHTML=`<section class="clan-boss-panel"><div class="clan-route"><div class="clan-route-heading"><b>Путь завоевателя</b><span>${Math.min(clan.stage-1,stages.length)} / ${stages.length} пройдено</span></div><ol class="clan-stages" aria-label="Этапы босса">${progress}</ol></div>
     ${!stage?`<div class="card clan-chain-complete"><span>${ICON.svg('medal')}</span><b>Цепочка пройдена</b>${rewardStatus}</div>`:
      `<div class="clan-boss-stage" style="--boss:${stage.color}">
         <p class="boss-stage-number">Этап ${clan.stage} из ${stages.length}</p><h1>${stage.name}</h1>
@@ -4212,8 +4212,10 @@ function openGuild(){
         <div class="row"><b class="sp">Попытки сегодня</b><span>${clan.tries} / ${maxTries}</span></div>
         <div class="row"><button class="btn pink boss-challenge" ${busy||clan.pending==='raid'||(!clan.tries&&!clan.pending)?'disabled':''}>${clan.pending==='challenge'?'Продолжить бой':'Вызов'}</button>
         <button class="btn cyan boss-raid" ${busy||clan.pending==='challenge'||!clan.best||(!clan.tries&&!clan.pending)?'disabled':''}>Рейд</button></div>
-        <p>${clan.best?'Рейд · '+num(raidDamage(clan.best))+' урона до ограничения остатком HP':'Рейд откроется после вызова, в котором вы нанесёте урон.'}</p>
+        <p>${!clan.tries&&!clan.pending?'Попытки исчерпаны. Возвращайтесь после ежедневного сброса.':clan.best?'Рейд · до '+num(raidDamage(clan.best))+' урона':'Рейд откроется после первого успешного удара.'}</p>
       </div>`}${S.guild.bossSubmission?`<div class="card"><button class="btn sm cyan boss-resend" ${busy?'disabled':''}>Повторить отправку результата</button></div>`:''}</section>`;
+    const track=$('.clan-stages',B),current=track?.querySelector('.current');
+    if(current)track.scrollLeft=Math.max(0,current.offsetLeft-track.offsetLeft-track.clientWidth/2+current.offsetWidth/2);
     const challenge=$('.boss-challenge',B),raid=$('.boss-raid',B),resend=$('.boss-resend',B);
     if(challenge)challenge.onclick=()=>runBoss('challenge');
     if(raid)raid.onclick=()=>modal('Рейд на босса',`<p>Быстрая попытка против <b>${stage.name}</b>. Урон до ${num(raidDamage(clan.best))}, расходуется одна попытка.</p>`,
