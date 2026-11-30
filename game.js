@@ -3643,7 +3643,7 @@ const passF=i=>i%5===0?{tickets:5}:{gems:50+i*5},passP=i=>i%5===0?{tickets:15,ur
 function scrShop(sc){
   const w=el(`<div class="scroll"></div>`);sc.appendChild(w);
   const render=()=>{
-    w.innerHTML=`<div class="tabs">${[['packs','Наборы'],['pass','Пропуск'],['fund','Фонд роста'],['gems','Алмазы'],['gold','Золото'],['vip','VIP']].map(([k,n])=>`<button data-t="${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>${shopTab==='gold'?'':'<div class="shop-demo">Демо-лавка · тестовые покупки</div>'}<div class="shop-actions"></div><div class="body"></div>`;
+    w.innerHTML=`<div class="tabs">${[['market','Рынок'],['packs','Наборы'],['pass','Пропуск'],['fund','Фонд роста'],['gems','Алмазы'],['gold','Золото'],['vip','VIP']].map(([k,n])=>`<button data-t="${k}" class="${shopTab===k?'on':''}">${n}</button>`).join('')}</div>${['gold','market','vip'].includes(shopTab)?'':'<div class="shop-demo">Демо-лавка · тестовые покупки</div>'}<div class="shop-actions"></div><div class="body"></div>`;
     w.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;w.scrollTop=0;render()});const B=$('.body',w);
     const actions=$('.shop-actions',w);
     function available(count,claim){
@@ -3654,6 +3654,21 @@ function scrShop(sc){
       if(!rewards.length)return;
       showRewards(grantBatch(rewards));
       refresh();
+    }
+    if(shopTab==='market'){
+      const goods=[
+        {id:'gold',name:'Казна торговца',items:{gold:100000},price:120,limit:5,cat:'resources'},
+        {id:'exp',name:'Знания древних',items:{exp:50000},price:100,limit:5,cat:'resources'},
+        {id:'awk',name:'Кристаллы пробуждения',items:{awk:10},price:180,limit:3,cat:'growth'},
+        {id:'cores',name:'Магические ядра',items:{cores:5},price:250,limit:3,cat:'growth'},
+        {id:'tickets',name:'Свитки призыва',items:{tickets:5},price:600,limit:2,cat:'summon'},
+        {id:'rift',name:'Ключи Разлома',items:{riftKeys:2},price:150,limit:2,cat:'resources'},
+        {id:'shards',name:'Осколки UR',items:{urShard:5},price:900,limit:1,cat:'growth'}
+      ];
+      const key=g=>'market:'+g.id+'@'+today(),left=g=>Math.max(0,g.limit-(S.shop[key(g)]||0));
+      B.innerHTML=`<div class="card market-banner"><small>✦ ЕЖЕДНЕВНЫЙ АССОРТИМЕНТ ✦</small><h2>Лавка странников</h2><p>Редкие товары за алмазы · обновление каждый день</p></div><div class="market-filters service-tabs">${[['all','Все'],['resources','Ресурсы'],['growth','Развитие'],['summon','Призыв']].map(([k,n])=>`<button data-market-filter="${k}">${n}</button>`).join('')}</div><div class="market-grid">${goods.map(g=>`<article class="card market-item" data-market-cat="${g.cat}"><small>В наличии: ${left(g)}/${g.limit}</small><div class="market-loot">${itemsText(g.items)}</div><b>${g.name}</b><button class="btn gold sm" data-market-buy="${g.id}" ${left(g)?'':'disabled'}>${left(g)?'💎 '+fmt(g.price):'Раскуплено'}</button></article>`).join('')}</div>`;
+      B.querySelectorAll('[data-market-filter]').forEach(btn=>btn.onclick=()=>{B.querySelectorAll('[data-market-cat]').forEach(card=>card.hidden=btn.dataset.marketFilter!=='all'&&card.dataset.marketCat!==btn.dataset.marketFilter);B.querySelectorAll('[data-market-filter]').forEach(x=>x.classList.toggle('on',x===btn))});
+      B.querySelectorAll('[data-market-buy]').forEach(btn=>btn.onclick=()=>{const g=goods.find(x=>x.id===btn.dataset.marketBuy),day=today();if(!g||!left(g))return;modal(g.name,itemsText(g.items)+'<p>Стоимость: 💎 '+fmt(g.price)+'</p>',[{t:'Отмена',c:'gray'},{t:'Купить',c:'gold',fn:()=>{if(today()!==day||!left(g)){toast('Ассортимент изменился');render();return}if(S.gems<g.price){toast('Не хватает алмазов');return}S.gems-=g.price;S.shop[key(g)]=(S.shop[key(g)]||0)+1;finish([g.items])}}])});
     }
     if(shopTab==='packs'){
       B.innerHTML=[['day','Ежедневные'],['week','Еженедельные'],['month','Ежемесячные']].map(([t,n])=>`<div class="h2">${n}</div>`+SHOP.packs.filter(p=>p.tab===t).map(p=>{const b=boughtCount(p),left=p.lim-b;return`<div class="pack"><div class="pk-ic">${ICON.svg(p.p?'gift':'free')}</div><div class="sp"><b>${p.n}</b><div class="mut">Осталось: ${left}/${p.lim}</div><div class="its">${itemsText(p.it)}</div></div><button class="btn sm ${left>0?(p.p?'gold':'cyan'):'gray'}" data-p="${p.id}">${left>0?(p.p?p.p+' ₽':'Взять'):'✔'}</button></div>`}).join('')).join('');
