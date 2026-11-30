@@ -2051,8 +2051,10 @@ const Battle=(()=>{
       ((groundX(b)-groundX(u))**2+(groundY(b)-groundY(u))**2));
     if(!targets.length)return;
     const back=targets.filter(t=>t.row==='b');
-    const marked=u.clanBoss==='forge'?targets.slice(0,2):u.clanBoss==='hydra'?targets.slice(0,3):back.length?back:targets.slice(-2);
-    const prep=u.clanBoss==='forge'?1100:u.clanBoss==='hydra'?850:1250;
+    const spec=ClanBosses.profile(u.name);
+    const marked=spec?.target?(spec.target==='back'?(back.length?back:targets.slice(-2)):targets).slice(0,spec.count):u.clanBoss==='forge'?targets.slice(0,2):u.clanBoss==='hydra'?targets.slice(0,3):back.length?back:targets.slice(-2);
+    const effect=spec?.effect||(u.clanBoss==='forge'?'slash':u.clanBoss==='hydra'?'bolt':'vortex');
+    const prep=effect==='bolt'?850:effect==='vortex'?1250:1100;
     aimAt(u,marked[0],prep+520);
     if(!headless){
       u.cast={t0:now(),dur:(prep+490)/speed,big:true};
@@ -2061,17 +2063,14 @@ const Battle=(()=>{
     }
     await wait(prep);
     for(const t of marked){
+      if(t.dead)continue;
       const y=groundY(t)-unitH(t)*.43;
-      if(u.clanBoss==='forge'){
-        nova(t.x,t.y,u.col,70,440);
-        slash(t.x,y,u.col,battleDirection(u,t).angle);
-      }else if(u.clanBoss==='hydra'){
-        bolt(groundX(u),groundY(u)-unitH(u)*.70,t.x,y,u.col,420);
-      }else{
-        vortex(t.x,t.y,u.col,560);
-        applyStatus(t,'burn',1,u);
-      }
-      damage(u,t,calc(u,t,u.clanBoss==='hydra'?.72:1.03));
+      if(effect==='slash'){nova(t.x,t.y,u.col,70,440);slash(t.x,y,u.col,battleDirection(u,t).angle)}
+      else if(effect==='bolt'){bolt(groundX(u),groundY(u)-unitH(u)*.70,t.x,y,u.col,420)}
+      else if(effect==='frost'){nova(t.x,t.y,u.col,85,600);applyStatus(t,'stun',.35,u)}
+      else if(effect==='fire'){nova(t.x,t.y,u.col,95,550);applyStatus(t,'burn',1,u)}
+      else{vortex(t.x,t.y,u.col,560);applyStatus(t,'burn',1,u)}
+      damage(u,t,calc(u,t,marked.length>=4?.58:effect==='bolt'?.72:1.03));
     }
     await wait(360);
   }
