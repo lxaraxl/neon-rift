@@ -416,17 +416,25 @@ const ProfileMotion = (() => {
       // Veira pilot: preserve original anatomy until separate rig layers exist.
       if(id==='veira'){
         if(mesh?.canvas.nextElementSibling===fx)mesh.canvas.remove();
-        const a=pose.phase*TAU, lift=Math.sin(a)*box.h*.009;
+        const t=(elapsed/4600)%1, a=t*TAU;
+        const smooth=x=>x*x*(3-2*x);
+        const lift=box.h*(t<.58?.045-.09*smooth(t/.58):-.045+.09*smooth((t-.58)/.42));
+        const thrust=t<.48?0:t<.72?Math.sin(Math.PI*(t-.48)/.24):0;
+        const flap=.018*Math.sin(a)+.13*thrust;
+        const floorY=box.y+box.h*.956;
+        g.save();g.translate(box.x+box.w*.47,floorY);g.scale(1,.24);g.rotate(elapsed*.00065);g.strokeStyle='#e9aaff';g.shadowColor='#c86cff';g.shadowBlur=8*dpr;g.lineWidth=1.5*dpr;
+        const radius=box.w*.31;for(const r of [1,.86,.55]){g.beginPath();g.arc(0,0,radius*r,0,TAU);g.stroke();}for(let j=0;j<12;j++){g.save();g.rotate(j*TAU/12);g.beginPath();g.moveTo(radius*.87,0);g.lineTo(radius*.94,-radius*.035);g.lineTo(radius,0);g.lineTo(radius*.94,radius*.035);g.closePath();g.stroke();g.restore();}g.restore();
         if(layers&&Object.values(layers).every(img=>img.complete&&img.naturalWidth)){
           const draw=(key,px,py,angle,dy=0)=>{
             g.save();g.translate(box.x,box.y-lift+dy);g.scale(box.w/im.width,box.h/im.height);
             g.translate(px,py);g.rotate(angle);g.translate(-px,-py);
-            g.drawImage(layers[key],0,0,im.width,im.height);g.restore();
+            g.drawImage(layers[key],0,0,layers[key].naturalWidth,layers[key].naturalHeight,0,0,im.width,im.height);g.restore();
           };
-          draw('wing_left',im.width*.33,im.height*.16,-.025*(1-Math.cos(a)));
-          draw('wing_right',im.width*.69,im.height*.16,.025*(1-Math.cos(a-.35)));
+          draw('wing_left',im.width*.33,im.height*.16,-flap);
+          draw('wing_right',im.width*.69,im.height*.16,flap);
           draw('body',im.width*.5,im.height*.5,0);
-          draw('magic',im.width*.27,im.height*.09,.012*Math.sin(a*2),Math.sin(a*2)*box.h*.003);
+          // Keep the baked ground effect stationary; rotating runes are drawn separately.
+          g.save();g.translate(box.x,box.y);g.drawImage(layers.magic,0,0,box.w,box.h);g.restore();
         }else g.drawImage(im,box.x,box.y-lift,box.w,box.h);
         accent(g,{...box,y:box.y-lift},pose,effect,null);
         return;
