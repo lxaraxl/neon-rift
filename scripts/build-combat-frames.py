@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 MOTIONS = json.loads((ROOT / 'hero-movement.js').read_text().split('const HERO_MOVEMENT_DATA = ',1)[1].split(';',1)[0])
@@ -655,6 +655,146 @@ def scarf_follow(mask, phase, release, direction):
             mask*BODY*(-.023*windup-.065*drag+.033*settle))
 
 
+def silas_rig(rgba, view, wrist, original):
+    """Cut and bind the visible joints in the authored Silas views."""
+    ys, xs = np.nonzero(original[:, :, 3] > 18)
+    x, y = xs.min(), ys.min()
+    width, height = xs.max()-x, ys.max()-y
+
+    def point(u, v):
+        return (x+width*u, y+height*v)
+
+    def poly(points):
+        image = Image.new('L', (WIDTH, HEIGHT))
+        ImageDraw.Draw(image).polygon([point(*p) for p in points], fill=255)
+        return np.asarray(image, dtype=np.float32)/255
+
+    source=rgba.copy()
+    source[:, :, :3]*=255/np.maximum(source[:, :, 3:4],1)
+    if view=='right':
+        shoulder,elbow=point(.495,.498),point(.535,.616)
+        arm=poly([(.43,.463),(.57,.467),(.669,.531),(.641,.623),(.666,.701),
+                  (.614,.733),(.496,.728),(.421,.680),(.402,.600),(.383,.515)])
+        neck=point(.59,.423)
+        head=poly([(0,0),(1,0),(1,.407),(.72,.436),(.43,.421),(.27,.387),(0,.400)])
+        tail=poly([(.435,.441),(.458,.486),(.348,.556),(.260,.678),(.245,.757),
+                   (.095,.748),(.059,.674),(.072,.561),(.231,.488)])
+        support=np.zeros_like(arm)
+        support_shoulder=shoulder
+    elif view=='back':
+        shoulder,elbow=point(.535,.496),point(.601,.602)
+        arm=poly([(.482,.473),(.559,.452),(.616,.520),(.652,.603),(.713,.657),
+                  (.71,.710),(.639,.731),(.594,.686),(.556,.623),(.510,.562)])
+        support=poly([(.318,.490),(.374,.513),(.355,.566),(.336,.614),(.303,.649),
+                      (.258,.635),(.251,.595),(.274,.548)])
+        support_shoulder=point(.342,.512)
+        neck=point(.413,.418)
+        head=poly([(0,0),(1,0),(1,.39),(.60,.403),(.50,.423),(.30,.423),(0,.389)])
+        tail=poly([(.329,.410),(.418,.493),(.31,.569),(.204,.606),(.197,.752),
+                   (.094,.743),(.034,.682),(.004,.636),(0,.551),(.128,.497)])
+    else:
+        shoulder,elbow=point(.627,.535),point(.685,.616)
+        arm=poly([(.603,.491),(.678,.508),(.737,.574),(.746,.633),(.795,.700),
+                  (.766,.735),(.690,.718),(.643,.646),(.602,.576),(.578,.510)])
+        support=poly([(.353,.506),(.411,.520),(.391,.586),(.369,.650),(.337,.714),
+                      (.272,.718),(.245,.668),(.268,.590),(.301,.550)])
+        support_shoulder=point(.365,.53)
+        neck=point(.502,.421)
+        head=poly([(0,0),(1,0),(1,.39),(.72,.405),(.64,.423),(.32,.423),(0,.399)])
+        tail=poly([(.427,.446),(.480,.489),(.397,.544),(.268,.594),(.242,.690),
+                   (.179,.751),(.101,.747),(.084,.684),(.012,.638),(0,.533),(.130,.477)])
+    split=np.clip((Y-elbow[1]+1.25)/2.5,0,1)
+    used=np.clip(head+tail+arm+support,0,1)
+    pieces={
+        'head':layer_with_mask(source,head),
+        'tail':layer_with_mask(source,tail),
+        'upper':layer_with_mask(source,arm*(1-split)),
+        'fore':layer_with_mask(source,arm*split),
+        'support':layer_with_mask(source,support),
+    }
+    body=rgba*(1-used[:,:,None])
+    legs=[]
+    leg_centers={'right':(.534,.534),'back':(.319,.530),'back-alt':(.366,.637)}
+    for index,u in enumerate(leg_centers[view]):
+        hip=point(u,.738 if view=='right' else .777)
+        knee=point(u+.008,.846 if view=='right' else .866)
+        foot=point(u+.028,.945 if view=='right' else .949)
+        span=.156 if view=='right' else .108
+        mask=poly([(u-span,.756),(u+span,.756),(u+span+.035,1),(u-span,1)])
+        if view=='right':
+            mask=poly([(.450,.744),(.608,.739),(.715,.809),(.804,.961),
+                       (.798,1),(.395,1),(.423,.924),(.452,.831)])
+        remainder=np.clip(mask-used,0,1)
+        bend=np.clip((Y-knee[1]+1.3)/2.6,0,1)
+        shade=.76 if index==0 and view=='right' else 1
+        boot=np.clip((Y-foot[1]+1.2)/2.4,0,1)
+        legs.append((
+            [layer_with_mask(source,remainder*(1-bend),shade),
+             layer_with_mask(source,remainder*bend*(1-boot),shade),
+             layer_with_mask(source,remainder*boot,shade)],
+            (hip,knee,foot),
+        ))
+        body*=1-remainder[:,:,None]
+    body[:, :, :3]*=255/np.maximum(body[:, :, 3:4],1)
+    pieces['torso']=Image.fromarray(np.uint8(np.clip(body,0,255)))
+    return pieces,legs,neck,shoulder,elbow,support_shoulder,wrist
+
+
+def draw_silas_rig(rig, blade, neutral, q, release, shift, crouch, toe):
+    if q==0 or q==1:
+        return neutral
+    pieces,legs,neck,shoulder,elbow,support_shoulder,wrist=rig
+    frame=Image.new('RGBA',(WIDTH,HEIGHT))
+    load=impulse(q,.0,release*.55,release)
+    cut=impulse(q,release*.55,release,1)
+    lag=impulse(q,release*.75,min(.87,release+.19),1)
+    hip=legs[-1][1][0]
+    crouch*=.63
+    root=(hip[0]+BODY*(shift+.021*cut),hip[1]+BODY*crouch)
+    lean=-.115*load+.165*cut
+
+    def turn(point,origin,target,angle):
+        dx,dy=point[0]-origin[0],point[1]-origin[1]
+        c,s=math.cos(angle),math.sin(angle)
+        return (target[0]+c*dx-s*dy,target[1]+s*dx+c*dy)
+
+    def paint(piece,pivot,target,angle):
+        frame.alpha_composite(piece.rotate(-math.degrees(angle),Image.Resampling.BICUBIC,
+                              center=pivot,translate=(target[0]-pivot[0],target[1]-pivot[1])))
+
+    for i,(layers,points) in enumerate(legs):
+        step,lift=(toe if i==1 else (0,0))
+        origin,knee,ankle=points
+        leg_root=(origin[0]+root[0]-hip[0],origin[1]+root[1]-hip[1])
+        shoe=(ankle[0]+step*BODY*.74,ankle[1]+lift*BODY*.76)
+        thigh,shin=math.dist(origin,knee),math.dist(knee,ankle)
+        dx,dy=shoe[0]-leg_root[0],shoe[1]-leg_root[1]
+        distance=max(1,math.hypot(dx,dy))
+        reach=min(distance,thigh+shin)
+        ux,uy=dx/distance,dy/distance
+        along=(thigh*thigh-shin*shin+reach*reach)/(2*reach)
+        bend=math.sqrt(max(0,thigh*thigh-along*along))
+        joint=(leg_root[0]+ux*along+uy*bend,leg_root[1]+uy*along-ux*bend)
+        frame.alpha_composite(segment(layers[0],origin,knee,leg_root,joint))
+        frame.alpha_composite(segment(layers[1],knee,ankle,joint,shoe))
+        paint(layers[2],ankle,shoe,0)
+    collar=turn(neck,hip,root,lean)
+    paint(pieces['tail'],neck,collar,lean+.19*load-.44*lag)
+    paint(pieces['torso'],hip,root,lean)
+    support=turn(support_shoulder,hip,root,lean)
+    paint(pieces['support'],support_shoulder,support,lean-.32*cut+.17*load)
+    upper=lean+.81*load-1.03*cut
+    fore=upper+.45*load-.46*cut+.23*lag
+    socket=turn(shoulder,hip,root,lean)
+    new_elbow=turn(elbow,shoulder,socket,upper)
+    new_wrist=turn(wrist,elbow,new_elbow,fore)
+    paint(pieces['upper'],shoulder,socket,upper)
+    paint(pieces['fore'],elbow,new_elbow,fore)
+    paint(blade,wrist,new_wrist,fore+.23*load-.24*cut)
+    paint(pieces['head'],neck,collar,lean*.38-.12*lag)
+    return frame
+
+
 def build_actions(job):
     path,hero,view,style,shape=job
     front_left=hero in FRONT_LEFT or hero=='silas'
@@ -662,9 +802,12 @@ def build_actions(job):
     direction=-1 if view=='left' or view.startswith('front') and front_left or view.startswith('back') and back_left else 1
     rgba,weights,_,pivots,masks,_=setup(path,hero,view,direction)
     neutral = render(rgba,weights,np.zeros((15,2),np.float32),pivots,masks,(0,0),0,direction)
-    scarf=silas_scarf(rgba,direction) if hero=='silas' else None
+    rig_view=hero=='silas' and view in ('right','back','back-alt')
+    scarf=silas_scarf(rgba,direction) if hero=='silas' and not rig_view else None
+    original=rgba
     if hero=='silas':
         rgba,weapon,wrist=silas_blade(rgba,view)
+    rig=silas_rig(rgba,view,wrist,original) if rig_view else None
     profile = view in ('left', 'right') and hero!='vespera'
     if profile:
         upper, near, far, *points = side_legs(rgba, hero, direction)
@@ -681,10 +824,13 @@ def build_actions(job):
             cloth=None
             if hero=='silas':
                 release=MOTIONS[hero][row+1][1]
-                cloth=scarf_follow(scarf,phase,release,direction)
+                if scarf is not None:
+                    cloth=scarf_follow(scarf,phase,release,direction)
                 opacity=min(ease(phase/.18),ease((1-phase)/.18)) if view=='left' else 1
                 prop=weapon,wrist,opacity
-            if profile and STANCES[hero][2+row]:
+            if rig:
+                frame=draw_silas_rig(rig,weapon,neutral,phase,release,shift,crouch,toe)
+            elif profile and STANCES[hero][2+row]:
                 # Use two knees and separate ankle paths when the artwork
                 # overlaps the feet in profile. The far ankle stays pinned.
                 offsets[7]=offsets[13]=(0, 0)
