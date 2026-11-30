@@ -48,3 +48,31 @@
 .home-roster img{width:100%;height:100%;object-fit:contain}.home-roster span{position:absolute;bottom:0;left:0;right:0;background:#160b29dd;color:#ffe8bc;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:7px;flex:none}.home-actions button{min-height:40px;font-size:12px;padding:5px}.home-rewards{border:1px solid #b9926a;border-radius:9px;background:#28163eea;color:#ffe7b5;font-weight:800}
 @media(max-height:650px){.home-service i{width:28px;height:28px}.home-service{font-size:9px}.home-brand b{font-size:17px}.home-roster button{height:42px}}
+
+/* 3.0.2 — treasury and character detail */
+.premium-bag{display:flex!important;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,#160b2ac9,#10091de8),url(art/bg_bag.webp) center/cover!important}
+.premium-bag-header{position:relative;display:grid;place-items:center;min-height:64px;flex:none;text-align:center}
+.premium-bag-header .back{position:absolute;left:0;top:8px;z-index:1}
+.premium-bag-header small{font-size:9px;letter-spacing:.3em;color:#d6af7c}
+.premium-bag-header h1{font:700 clamp(23px,6vw,32px) Philosopher,serif;color:#ffe7b5;margin:3px 0 0;text-shadow:0 2px 6px #10071e}
+.premium-bag-panel{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding:9px;border:1px solid #d5af7a;border-radius:12px;background:linear-gradient(145deg,#2c1c40ed,#140c26f5);box-shadow:inset 0 0 0 3px #160e29,0 6px 20px #08041280}
+.premium-bag .bag-tabs{flex:none;gap:5px}
+.premium-bag .bag-tabs .btn{min-height:38px;border:1px solid #a78968;box-shadow:none;border-radius:6px;background:linear-gradient(#39264f,#21152f);color:#e8d4ed}
+.premium-bag .bag-tabs .btn.gold{background:linear-gradient(#ffe7b5,#ba8951);color:#382039;border-color:#ffe2a3}
+.premium-bag .bag-section-heading{flex:none}
+.premium-bag .bag-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:8px;padding:4px 2px}
+.premium-bag .bag-grid .bgc{width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;position:relative;padding:4px 4px 7px;border:1px solid var(--item-tone,#b99368);border-radius:8px;background:linear-gradient(145deg,#35244a,#1a102a);box-shadow:inset 0 0 0 2px #160e28}
+.premium-bag .bag-grid .bgc .bgi{width:100%;aspect-ratio:1;height:auto;display:grid;place-items:center;border:0;background:radial-gradient(ellipse,#78549c55,transparent 72%)}
+.premium-bag .bag-grid .bgc .bgi img{max-width:100%;max-height:100%;object-fit:contain}
+.premium-bag .bag-grid .bgc b{position:absolute;top:6px;right:6px;padding:2px 5px;border-radius:4px;background:#120a23e8;color:#ffe7b5;font-size:11px}
+.premium-bag .bag-grid .bgc small{font-size:11px;line-height:1.25;min-height:2.5em;text-align:center;color:#f5e1c5}
+.premium-bag .eqb{flex:none;min-height:44px}
+.premium-profile-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#ffe3ad;font:700 15px Philosopher,serif}
+.premium-profile-heading button{font:700 11px Manrope,sans-serif;color:#e4c28e;padding:4px 8px;border:1px solid #a98763;border-radius:5px;background:#28163f}
+.hd2 .hd2-panel{padding-top:12px}
+.hd2 .hd2-sk .sk i{width:44px;height:44px}
+.hd2 .hd2-pop .in{max-height:88%;overflow:auto;overscroll-behavior:contain}
+.hd2 .hd2-pop .h2{color:#ffe0a6;background:none;font-family:Philosopher,serif}
+.hd2 .hero-gear-panel .hero-gear-slot{background:radial-gradient(ellipse at 50% 35%,#604179,#21142f 78%);box-shadow:inset 0 0 0 2px #170e29;border-color:var(--gc)}
+.hd2 .hero-gear-panel .hero-gear-art{filter:drop-shadow(0 3px 4px #0e071b)}
+@media(max-width:350px){.premium-bag-header h1{font-size:21px}.premium-bag-header .back{font-size:10px;padding:5px}.premium-bag .bag-grid{gap:5px}.premium-bag .bag-grid .bgc small{font-size:10px}}
