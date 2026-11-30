@@ -420,7 +420,7 @@ const ProfileMotion = (() => {
         const smooth=x=>x*x*(3-2*x);
         const lift=box.h*(t<.58?.045-.09*smooth(t/.58):-.045+.09*smooth((t-.58)/.42));
         const thrust=t<.38||t>.84?0:Math.pow(Math.sin(Math.PI*(t-.38)/.46),2);
-        const flap=0; // Disable broken cutout rotation until wing roots are reconstructed.
+        const flap=.018*Math.sin(a)+.055*thrust; // Root-locked feather motion, not whole-wing rotation.
         const floorY=box.y+box.h*.956;
         g.save();g.translate(box.x+box.w*.47,floorY);g.scale(1,.24);g.rotate(elapsed*.00065);g.strokeStyle='#e9aaff';g.shadowColor='#c86cff';g.shadowBlur=8*dpr;g.lineWidth=1.5*dpr;
         const radius=box.w*.31;for(const r of [1,.86,.55]){g.beginPath();g.arc(0,0,radius*r,0,TAU);g.stroke();}for(let j=0;j<12;j++){g.save();g.rotate(j*TAU/12);g.beginPath();g.moveTo(radius*.87,0);g.lineTo(radius*.94,-radius*.035);g.lineTo(radius,0);g.lineTo(radius*.94,radius*.035);g.closePath();g.stroke();g.restore();}g.restore();
@@ -439,11 +439,22 @@ const ProfileMotion = (() => {
               layers.cleanBody=c;
             }
             const src=key==='body'?layers.cleanBody:layers[key];
-            g.drawImage(src,0,0,im.width,im.height);g.restore();
+            if(key==='wing_left'||key==='wing_right'){
+              const left=key==='wing_left', sw=src.naturalWidth, sh=src.naturalHeight;
+              const n=96;
+              for(let k=0;k<n;k++){
+                const x=k/n, end=(k+1)/n, mid=(x+end)/2;
+                const distance=Math.max(0,Math.min(1,left?(.32-mid)/.32:(mid-.68)/.32));
+                const weight=distance*distance*(3-2*distance);
+                const offset=im.height*flap*weight;
+                g.drawImage(src,x*sw,0,(end-x)*sw,sh,x*im.width,offset,(end-x)*im.width+.45,im.height);
+              }
+            }else g.drawImage(src,0,0,im.width,im.height);
+            g.restore();
           };
           g.save();g.translate(box.x,box.y);g.drawImage(layers.magic,0,0,box.w,box.h);g.restore();
-          draw('wing_left',im.width*.33,im.height*.16,-flap);
-          draw('wing_right',im.width*.69,im.height*.16,flap);
+          draw('wing_left',im.width*.33,im.height*.16,0);
+          draw('wing_right',im.width*.69,im.height*.16,0);
           draw('body',im.width*.5,im.height*.5,0);
           // Ground effect is drawn behind the character.
         }else g.drawImage(im,box.x,box.y-lift,box.w,box.h);
