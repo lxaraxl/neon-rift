@@ -130,7 +130,7 @@ const CombatAnimation = (() => {
     const source=name==='companions'?`art/companions/${hero.slice(10)}.webp?v=1`:
       name==='actions'?`art/actions/${hero}-${view}.webp`:stride?`art/stride/${hero}-${view}.webp`:
       `art/combat/${hero}-${view}-${name}.webp?v=${revised?'stride2':'hd1'}`;
-    const tagged=name==='actions'?source+'?v=planted-feet':
+    const tagged=name==='actions'?source+(hero==='silas'?'?v=silas-weight':'?v=planted-feet'):
       dims===heroSize&&(stride||name==='rest')?source.replace(/\?.*$/,'')+'?v=hero-movement':source;
     return load(atlas[name],tagged,atlasBudget[name],weight);
   }

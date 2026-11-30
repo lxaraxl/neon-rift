@@ -515,7 +515,7 @@ def wing_motion(hero, action, q):
     return .16*(math.sin(q*math.tau)-0),-.18*(math.sin(q*math.tau-.55)+math.sin(.55))
 
 
-def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, safe=False, soles=None, prop=None, wings=None):
+def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, safe=False, soles=None, prop=None, wings=None, cloth=None):
     dx=np.einsum('i,ijk->jk',offsets[:,0],weights,optimize=False)
     dy=np.einsum('i,ijk->jk',offsets[:,1],weights,optimize=False)
     for (px,py),mask,angle in zip(pivots,masks,rotations):
@@ -535,6 +535,9 @@ def render(rgba, weights, offsets, pivots, masks, rotations, fall, direction, sa
             c,s=math.cos(angle)-1,math.sin(angle)
             dx += (c*ax-s*ay)*mask
             dy += (s*ax+c*ay)*mask
+    if cloth is not None:
+        dx += cloth[0]
+        dy += cloth[1]
     if safe:
         gain=safe_sprite_gain(rgba,dx,dy)
         dx*=gain;dy*=gain
@@ -631,6 +634,27 @@ def silas_blade(rgba,view):
     return rgba*(1-mask[:,:,None]),layer_with_mask(source,mask),(sx,sy)
 
 
+def silas_scarf(rgba, direction):
+    """Pin the scarf at the neck and isolate its blue trailing ribbons."""
+    ys, xs = np.nonzero(rgba[:, :, 3] > 18)
+    left, top, right, bottom = xs.min(), ys.min(), xs.max(), ys.max()
+    width, height = right-left, bottom-top
+    u, v = (X-left)/width, (Y-top)/height
+    edge = np.clip(((-direction)*(u-.51)-.065)/.28, 0, 1)
+    band = np.clip((v-.43)/.068, 0, 1)*np.clip((.80-v)/.12, 0, 1)
+    red, green, blue = (rgba[:, :, channel] for channel in range(3))
+    dye = np.clip((blue-red*1.30)/45, 0, 1)*np.clip((green-red*.93)/31, 0, 1)
+    return edge*edge*band*dye
+
+
+def scarf_follow(mask, phase, release, direction):
+    windup = impulse(phase, .04, release*.70, release+.035)
+    drag = impulse(phase, release*.79, release+.18, min(.96, release+.39))
+    settle = impulse(phase, release+.18, min(.88, release+.32), 1)
+    return (mask*BODY*direction*(.047*windup-.068*drag+.030*settle),
+            mask*BODY*(-.023*windup-.065*drag+.033*settle))
+
+
 def build_actions(job):
     path,hero,view,style,shape=job
     front_left=hero in FRONT_LEFT or hero=='silas'
@@ -638,6 +662,7 @@ def build_actions(job):
     direction=-1 if view=='left' or view.startswith('front') and front_left or view.startswith('back') and back_left else 1
     rgba,weights,_,pivots,masks,_=setup(path,hero,view,direction)
     neutral = render(rgba,weights,np.zeros((15,2),np.float32),pivots,masks,(0,0),0,direction)
+    scarf=silas_scarf(rgba,direction) if hero=='silas' else None
     if hero=='silas':
         rgba,weapon,wrist=silas_blade(rgba,view)
     profile = view in ('left', 'right') and hero!='vespera'
@@ -653,7 +678,10 @@ def build_actions(job):
             shift,crouch,toe=attack_stance(hero,action,phase,view,direction)
             weight_transfer(offsets,direction,shift,crouch,toe)
             prop=None
+            cloth=None
             if hero=='silas':
+                release=MOTIONS[hero][row+1][1]
+                cloth=scarf_follow(scarf,phase,release,direction)
                 opacity=min(ease(phase/.18),ease((1-phase)/.18)) if view=='left' else 1
                 prop=weapon,wrist,opacity
             if profile and STANCES[hero][2+row]:
@@ -663,13 +691,13 @@ def build_actions(job):
                 body_shift=(crouch+.013)*BODY
                 frame=Image.new('RGBA',(WIDTH,HEIGHT))
                 posed_leg(frame,far,points,-.031,0,body_shift,direction,True)
-                frame.alpha_composite(render(upper,weights,offsets,pivots,masks,rotations,0,direction,True,prop=prop))
+                frame.alpha_composite(render(upper,weights,offsets,pivots,masks,rotations,0,direction,True,prop=prop,cloth=cloth))
                 posed_leg(frame,near,points,toe[0]*direction,toe[1],body_shift,direction)
                 blend=min(ease(phase/.09),ease((1-phase)/.09))
                 if blend<1:
                     frame=Image.blend(neutral,frame,blend)
             else:
-                frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True,soles,prop,wing_motion(hero,action,phase))
+                frame=render(rgba,weights,offsets,pivots,masks,rotations,0,direction,True,soles,prop,wing_motion(hero,action,phase),cloth)
             atlas.paste(frame,(i%COLS*WIDTH,(row*3+i//COLS)*HEIGHT))
     atlas.save(ACTION_OUTPUT/f'{hero}-{view}.webp',quality=83,method=3,alpha_quality=85)
 
