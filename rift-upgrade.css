@@ -495,3 +495,11 @@ img.ico,img.eli {object-fit:contain}
 .clan-boss-controls .btn{min-width:0;white-space:normal}
 .clan-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .clan-tabs button{min-width:0;white-space:normal}
+
+/* Inventory: independent rows, full labels, scroll within panel */
+.bag-grid{min-height:0;grid-auto-rows:max-content;align-items:start;gap:8px;overscroll-behavior:contain;padding:4px;}
+.bag-grid .bgc{aspect-ratio:auto;min-height:116px;height:auto;padding:8px 3px 7px;gap:3px;background-size:100% 100%;justify-content:flex-start;}
+.bag-grid .bgc .bgi{width:76%;height:auto;aspect-ratio:1;flex:none;}
+.bag-grid .bgc .gart{flex:none;}
+.bag-grid .bgc b{margin:0;line-height:1.2;}
+.bag-grid .bgc small{display:block;overflow:visible;min-height:3.45em;line-height:1.15;font-size:10px;overflow-wrap:anywhere;}
