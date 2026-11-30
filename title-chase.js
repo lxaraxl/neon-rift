@@ -1,5 +1,5 @@
 const TitleChase = (() => {
-  const duration=8600;
+  const duration=10400;
   const fps=60;
   const chase=[
     {id:'astra',x:.11,y:-.004,phase:115,color:'#ffd687'},
@@ -20,7 +20,7 @@ const TitleChase = (() => {
     const escape=ease((q-.74)/.23);
     // The runners head right. The city and near road both travel left.
     const distance=q*.82+escape*.18;
-    const veil=1-ease(Math.min(q/.052,(1-q)/.073));
+    const veil=.18*(1-ease(Math.min(q/.052,(1-q)/.073)));
     return {frame,q,distance,escape,veil};
   }
 
@@ -143,13 +143,28 @@ const TitleChase = (() => {
       const bossX=Math.min(rightEdge,width*(.705+advance*.049+escape*.18)+Math.sin(t/705)*width*.011);
       const bossY=ground-height*.008;
       const approach=ease(q/.13);
-      const fade=reduced?1:approach*(1-ease((q-.88)/.12));
+      const fade=reduced?1:.75+.25*approach;
       g.imageSmoothingEnabled=true;
       g.imageSmoothingQuality='medium';
       g.clearRect(0,0,width,height);
       road(reduced?0:distance,ground);
       portal(rightEdge,bossY,h*1.78,ease((q-.65)/.16)*(1-ease((q-.92)/.08)));
       sparks(t,ground,bossX);
+      if(!reduced){
+        g.save();g.globalCompositeOperation='screen';
+        for(let i=0;i<24;i++){
+          const p=motes[i%motes.length],a=frac(p.x+t*(.035+i%4*.012)/1000);
+          const x=width*frac(p.y-distance*.25+i*.137),y=height*(.26+a*.46);
+          g.globalAlpha=Math.sin(a*Math.PI)*.45;
+          g.fillStyle=i%3?'#e7a0ff':'#8deaff';g.beginPath();g.arc(x,y,(1+i%3*.55)*scale,0,Math.PI*2);g.fill();
+        }
+        const surge=ease((q-.62)/.12)*(1-ease((q-.91)/.09));
+        if(surge>0){
+          g.globalAlpha=surge*.65;g.strokeStyle='#c891ff';g.lineWidth=1.5*scale;
+          for(let i=0;i<3;i++){const a=frac(t/1000+i/3);g.beginPath();g.ellipse(rightEdge,bossY-h*.65,h*(.18+a*.7),h*(.35+a*.9),0,0,Math.PI*2);g.stroke()}
+        }
+        g.restore();
+      }
       figure('mob-golem','front',reduced?'idle':'run',bossX,bossY,bossHeight*(1-escape*.23),t*.81,fade*(1-escape*.72),'#ff687a');
       for(const actor of chase){
         const body=h;
