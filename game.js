@@ -3595,8 +3595,29 @@ function pullAnim(cards,onDone,again){
       if(closed||o.dataset.scene!=='film')return;
       clear();ready=false;
       const c=cards[frame],gold=legendary(c),tone=c.rar==='UR'?'#ffd36c':RAR[c.rar].c;
-      o.innerHTML=`<div class="summon-film film-frame ${gold?'film-legend':''}" style="--film-color:${tone}"><div class="film-rays" aria-hidden="true"></div><div class="film-strip top"></div><div class="film-strip bottom"></div><div class="film-count">${frame+1} / ${cards.length}</div><button class="film-next" type="button" aria-label="Следующий герой"><div class="film-portrait"><img src="${bigOrSmall(c.id)}" alt=""></div><div class="film-info"><span>${c.rar==='LIM'?'ЛИМИТИРОВАННЫЙ':c.rar==='UR'?'ЛЕГЕНДАРНЫЙ · UR':c.rar}</span><strong>${safeText(c.name)}</strong>${c.star?HeroRank.badge(c.star):''}<small>${c.isNew?'Новый герой':'+10 осколков'}</small></div><div class="film-hint">${frame+1===cards.length?'Нажми для результатов':'Нажми для следующего героя'} ›</div></button></div><button class="btn gray pull-skip film-skip">Пропустить</button>`;
+      o.innerHTML=`<div class="summon-film film-frame ${gold?'film-legend':''}" style="--film-color:${tone}"><div class="film-rays" aria-hidden="true"></div><div class="film-orbit" aria-hidden="true"></div><div class="film-sweep" aria-hidden="true"></div><div class="film-strip top"></div><div class="film-strip bottom"></div><div class="film-count">${frame+1} / ${cards.length}<div class="film-progress">${cards.map((_,i)=>`<i class="${i===frame?'current':i<frame?'seen':''}"></i>`).join('')}</div></div><button class="film-next" type="button" aria-label="Следующий герой"><div class="film-portrait"><img src="${bigOrSmall(c.id)}" alt=""></div><div class="film-info"><span>${c.rar==='LIM'?'ЛИМИТИРОВАННЫЙ':c.rar==='UR'?'ЛЕГЕНДАРНЫЙ · UR':c.rar}</span><strong>${safeText(c.name)}</strong>${c.star?HeroRank.badge(c.star):''}<small>${c.isNew?'Новый герой':'+10 осколков'}</small></div><div class="film-hint">${frame+1===cards.length?'Нажми для результатов':'Нажми для следующего героя'} ›</div></button></div><button class="btn gray pull-skip film-skip">Пропустить</button>`;
       $('.film-skip',o).onclick=result;
+      const portrait=$('.film-portrait img',o);
+      const normalize=()=>{
+        if(!portrait.isConnected||!portrait.naturalWidth)return;
+        try{
+          const cv=document.createElement('canvas'),ratio=Math.min(1,256/Math.max(portrait.naturalWidth,portrait.naturalHeight));
+          cv.width=Math.max(1,Math.round(portrait.naturalWidth*ratio));cv.height=Math.max(1,Math.round(portrait.naturalHeight*ratio));
+          const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(portrait,0,0,cv.width,cv.height);
+          const pixels=ctx.getImageData(0,0,cv.width,cv.height).data;
+          let l=cv.width,t=cv.height,r=-1,b=-1;
+          for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(pixels[(y*cv.width+x)*4+3]>64){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+          if(r<l||b<t)return;
+          const pad=4;l=Math.max(0,l-pad);t=Math.max(0,t-pad);r=Math.min(cv.width-1,r+pad);b=Math.min(cv.height-1,b+pad);
+          const host=portrait.parentElement,w=host.clientWidth,h=host.clientHeight;
+          if(!w||!h)return;
+          const scale=Math.min(w*.90/(r-l+1),h*.94/(b-t+1));
+          portrait.style.width=cv.width*scale+'px';portrait.style.height=cv.height*scale+'px';
+          portrait.style.left=(w-(r-l+1)*scale)/2-l*scale+'px';
+          portrait.style.top=(h-(b-t+1)*scale)/2-t*scale+'px';
+        }catch{}
+      };
+      portrait.addEventListener('load',normalize,{once:true});if(portrait.complete)normalize();
       const next=$('.film-next',o);
       next.onclick=()=>{if(!ready)return;if(++frame>=cards.length)result();else showFrame()};
       gold?SFX.ur():SFX.click();
