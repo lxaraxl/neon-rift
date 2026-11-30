@@ -448,6 +448,17 @@ const ProfileMotion = (() => {
           // Ground effect is drawn behind the character.
         }else g.drawImage(im,box.x,box.y-lift,box.w,box.h);
         accent(g,{...box,y:box.y-lift},pose,effect,null);
+        // Independent magical swallows, with articulated wing silhouettes.
+        for(let j=0;j<4;j++){
+          const q=elapsed*.00085+j*TAU/4, x=box.x+box.w*(.5+.43*Math.cos(q)), y=box.y+box.h*(.46+.23*Math.sin(q*2+j));
+          const dir=Math.sin(q)>0?-1:1, flap=Math.sin(elapsed*.012+j*2), z=box.w*(.035+.012*Math.sin(q));
+          g.save();g.translate(x,y);g.scale(dir*z,z);g.rotate(.18*Math.cos(q));g.shadowColor='#f29aff';g.shadowBlur=8*dpr;g.fillStyle='#ffd5ff';
+          g.beginPath();g.moveTo(1,0);g.quadraticCurveTo(.1,-.35,-.5,0);g.lineTo(-1,.35);g.lineTo(-.45,.05);g.lineTo(-1,-.28);g.quadraticCurveTo(.1,.35,1,0);g.fill();
+          for(const side of [-1,1]){g.beginPath();g.moveTo(.25,0);g.quadraticCurveTo(-.05,side*(.65+.3*flap),-.85,side*(1.05+.45*flap));g.quadraticCurveTo(-.4,side*.25,-.35,0);g.fill();}
+          g.restore();
+          for(let k=1;k<=5;k++){const p=q-k*.045;g.save();g.globalAlpha=(6-k)*.09;g.fillStyle='#f5aaff';g.beginPath();g.arc(box.x+box.w*(.5+.43*Math.cos(p)),box.y+box.h*(.46+.23*Math.sin(p*2+j)),(6-k)*.45*dpr,0,TAU);g.fill();g.restore();}
+        }
+        for(let j=0;j<9;j++){const p=(elapsed*.00012+j/9)%1;g.save();g.translate(box.x+box.w*(.5+.43*Math.sin(j*2.4+p*5)),box.y+box.h*(.9-p*.65));g.rotate(p*TAU+j);g.globalAlpha=Math.sin(p*Math.PI)*.65;g.fillStyle='#f4a3d9';g.beginPath();g.ellipse(0,0,3*dpr,1.4*dpr,0,0,TAU);g.fill();g.restore();}
         return;
       }
       if(mesh===undefined){
