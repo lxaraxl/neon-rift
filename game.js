@@ -4075,8 +4075,9 @@ function openGuild(){
   let clan=null,loading=cloudClan,loadError=false,busy=false,fetching=false,poll=0;
   function receive(state){
     if(state&&clan&&state.name===clan.name){
-      const {emblem,shape,color,openJoin}=clan;
-      clan={emblem,shape,color,openJoin,...state};
+      const {emblem,shape,color,openJoin,role,members}=clan;
+      const roster=state.members?.map(member=>({...members?.find(previous=>previous.name===member.name),...member}));
+      clan={emblem,shape,color,openJoin,role,...state,members:roster||members};
     }else clan=state;
     const receipts=S.guild.bossReceipts||={};
     const awards=(state?.awards||[]).filter(a=>!receipts[a.id]);
