@@ -1,0 +1,19 @@
+insert into public.neon_clan_boss_catalog(stage,max_hp,damage_limit,rewards) values
+  (4, 45000, 29250, '{"guildCoins":900,"gold":155000,"tickets":5}'::jsonb),
+  (5, 56300, 36595, '{"guildCoins":1050,"gold":190000,"tickets":5}'::jsonb),
+  (6, 70300, 45695, '{"guildCoins":1200,"gold":225000,"tickets":6}'::jsonb),
+  (7, 87900, 57135, '{"guildCoins":1350,"gold":260000,"tickets":6}'::jsonb),
+  (8, 109900, 71435, '{"guildCoins":1500,"gold":295000,"tickets":6}'::jsonb),
+  (9, 137300, 89245, '{"guildCoins":1650,"gold":330000,"tickets":7}'::jsonb),
+  (10, 171700, 111605, '{"guildCoins":1800,"gold":365000,"tickets":7}'::jsonb),
+  (11, 214600, 139490, '{"guildCoins":1950,"gold":400000,"tickets":7}'::jsonb),
+  (12, 268200, 174330, '{"guildCoins":2100,"gold":435000,"tickets":8}'::jsonb),
+  (13, 335300, 217945, '{"guildCoins":2250,"gold":470000,"tickets":8}'::jsonb),
+  (14, 419100, 272415, '{"guildCoins":2400,"gold":505000,"tickets":8}'::jsonb),
+  (15, 523900, 340535, '{"guildCoins":2550,"gold":540000,"tickets":9}'::jsonb),
+  (16, 654800, 425620, '{"guildCoins":2700,"gold":575000,"tickets":9}'::jsonb),
+  (17, 818500, 532025, '{"guildCoins":2850,"gold":610000,"tickets":9}'::jsonb),
+  (18, 1023200, 665080, '{"guildCoins":3000,"gold":645000,"tickets":10}'::jsonb),
+  (19, 1279000, 831350, '{"guildCoins":3150,"gold":680000,"tickets":10}'::jsonb),
+  (20, 1598700, 1039155, '{"guildCoins":3300,"gold":715000,"tickets":10}'::jsonb);
+update public.neon_clan_boss_progress set hp=(select max_hp from public.neon_clan_boss_catalog where stage=4) where stage=4 and hp=0;
