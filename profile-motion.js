@@ -424,11 +424,22 @@ const ProfileMotion = (() => {
         const floorY=box.y+box.h*.956;
         g.save();g.translate(box.x+box.w*.47,floorY);g.scale(1,.24);g.rotate(elapsed*.00065);g.strokeStyle='#e9aaff';g.shadowColor='#c86cff';g.shadowBlur=8*dpr;g.lineWidth=1.5*dpr;
         const radius=box.w*.31;for(const r of [1,.86,.55]){g.beginPath();g.arc(0,0,radius*r,0,TAU);g.stroke();}for(let j=0;j<12;j++){g.save();g.rotate(j*TAU/12);g.beginPath();g.moveTo(radius*.87,0);g.lineTo(radius*.94,-radius*.035);g.lineTo(radius,0);g.lineTo(radius*.94,radius*.035);g.closePath();g.stroke();g.restore();}g.restore();
-        if(layers&&Object.values(layers).every(img=>img.complete&&img.naturalWidth)){
+        if(layers&&['wing_left','wing_right','body','magic','full'].every(k=>layers[k].complete&&layers[k].naturalWidth)){
           const draw=(key,px,py,angle,dy=0)=>{
             g.save();g.translate(box.x,box.y-lift+dy);g.scale(box.w/im.width,box.h/im.height);
             g.translate(px,py);g.rotate(angle);g.translate(-px,-py);
-            g.drawImage(layers[key],0,0,layers[key].naturalWidth,layers[key].naturalHeight,0,0,im.width,im.height);g.restore();
+            if(key==='body'&&!layers.cleanBody){
+              const img=layers[key], cut=.918, fade=.025;
+              const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+              const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+              ctx.globalCompositeOperation='destination-in';
+              const grad=ctx.createLinearGradient(0,c.height*(cut-fade),0,c.height*cut);
+              grad.addColorStop(0,'#fff');grad.addColorStop(1,'transparent');
+              ctx.fillStyle=grad;ctx.fillRect(0,0,c.width,c.height);
+              layers.cleanBody=c;
+            }
+            const src=key==='body'?layers.cleanBody:layers[key];
+            g.drawImage(src,0,0,im.width,im.height);g.restore();
           };
           g.save();g.translate(box.x,box.y);g.drawImage(layers.magic,0,0,box.w,box.h);g.restore();
           draw('wing_left',im.width*.33,im.height*.16,-flap);
