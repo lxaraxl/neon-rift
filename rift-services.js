@@ -406,8 +406,9 @@ function openRiftChat(){
       feed.dataset.last=newest;
       const atEnd=feed.scrollHeight-feed.scrollTop-feed.clientHeight<120;
       feed.innerHTML=rows.slice().reverse().map(message=>`<article class="chat-message ${message.own?'own':''}"><header>
-        <b>${safeText(message.author)}</b><time>${new Date(message.sent_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time></header>
+        <button type="button" class="chat-author" data-public-name="${safeText(message.author)}">${safeText(message.author)}</button><time>${new Date(message.sent_at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</time></header>
         <p>${safeText(message.body)}</p></article>`).join('')||'<p class="service-empty">Пока тихо. Начните разговор.</p>';
+      feed.querySelectorAll('[data-public-name]').forEach(btn=>btn.onclick=()=>openPublicPlayer(btn.dataset.publicName));
       if(atEnd)feed.scrollTop=feed.scrollHeight;
     }catch(error){
       if(root.isConnected&&version===readVersion)status.textContent=error.message;
