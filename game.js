@@ -4401,7 +4401,7 @@ const TUT=(()=>{
   return{start,hint,active:()=>!!root}})();
 
 // ===== FEATURES v2: stage rewards, feature preview, formation, element cycle =====
-const BIGLIST=['aurielle','lunelle','chrono','veira','astra','bastion','cipher','glitch','grom','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','tesla','volta','zhar'];
+const BIGLIST=['kairos','silas','sol','aurielle','lunelle','chrono','veira','astra','bastion','cipher','glitch','grom','lyra','mila','murr','nyx','phoenix','pixel','pyro','rain','raven','scrap','tesla','volta','zhar'];
 const bigOrSmall=id=>BIGLIST.includes(id)?'art/big/'+id+'.webp':heroImg(id);
 const STAGE_RW=[[2,{gems:100}],[4,{tickets:5}],[6,{gold:50000,gems:150}],[8,{tickets:5,gems:100}],[10,{urShard:10,gems:200}],[13,{tickets:10}],[16,{gems:300,cores:5}],[20,{urShard:20,tickets:10}],[25,{gems:500}],[30,{urShard:30,tickets:15}],[35,{gems:600,cores:10}],[40,{urShard:40,tickets:20}],[50,{urShard:60,gems:1000}]];
 const MODE_LOCK={arena:6,rift:11,guild:16};
