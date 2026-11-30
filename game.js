@@ -4119,10 +4119,22 @@ function openGuild(){
       B.innerHTML=items.map((x,i)=>`<div class="li"><div class="tx"><b>${x.n}</b></div><button class="btn sm ${S.guildCoins>=x.c?'gold':'gray'}" data-i="${i}">🏅${x.c}</button></div>`).join('');
       B.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=items[+b.dataset.i];if(S.guildCoins<x.c){toast('Не хватает жетонов');return}S.guildCoins-=x.c;showRewards(grant(x.it));render();renderTop()})}
     if(gTab==='mem'){
-      const players=clan?.members||[];
-      B.innerHTML=`${players.length?players.map(b=>`<div class="li"><div class="ic">${ICON.svg('user')}</div><div class="tx"><b>${safeText(b.name)}</b><small>${b.leader?'Глава':'Участник'}</small></div></div>`).join(''):'<div class="card">Список появится после вступления в клан.</div>'}
+      const players=clan?.members||[],roles={leader:'Глава',deputy:'Заместитель',elder:'Старейшина',member:'Участник'};
+      B.innerHTML=`${players.length?players.map(b=>`<div class="li"><div class="ic">${ICON.svg('user')}</div><div class="tx"><b>${safeText(b.name)}</b><small>${roles[b.role]||(b.leader?'Глава':'Участник')}</small></div>${b.id&&!b.leader&&(clan.leader||clan.role==='deputy'&&['member','elder'].includes(b.role))?`<button class="btn sm gray" data-member="${safeText(b.id)}">Управление</button>`:''}</div>`).join(''):'<div class="card">Список появится после вступления в клан.</div>'}
         ${clan?.leader&&typeof clan.openJoin==='boolean'?`<section class="card clan-access"><b>Настройки вступления</b><label><input type="checkbox" class="join-mode" ${clan.openJoin?'checked':''}> Открытый клан</label><small>Игроки смогут вступить из списка открытых кланов.</small><div class="clan-error" role="alert"></div></section>`:''}
         ${clan?.invite?`<section class="card clan-invitation"><b>Приглашение в клан</b><div class="row"><input readonly aria-label="Код приглашения" value="${safeText(clan.invite)}"><button class="btn sm cyan copy-invite">Копировать</button></div></section>`:''}`;
+      async function memberAction(fn){if(busy||fetching)return;busy=true;try{receive(await fn());render()}catch(e){toast(e.message)}finally{busy=false}}
+      B.querySelectorAll('[data-member]').forEach(btn=>btn.onclick=()=>{
+        const target=players.find(p=>p.id===btn.dataset.member);if(!target)return;
+        const actions=[{t:'Отмена',c:'gray'}];
+        if(clan.leader)for(const role of ['member','deputy','elder'])if(target.role!==role)actions.push({t:roles[role],c:'gold',fn:()=>memberAction(()=>NeonAccounts.setClanRole(target.id,role))});
+        actions.push({t:'Исключить',c:'gray',fn:()=>modal('Исключение участника','Исключить '+safeText(target.name)+' из клана?',[{t:'Отмена',c:'gray'},{t:'Исключить',c:'gold',fn:()=>memberAction(()=>NeonAccounts.kickClanMember(target.id))}])});
+        modal('Управление участником',safeText(target.name),actions);
+      });
+      if(cloudClan&&clan&&(clan.leader||['deputy','elder'].includes(clan.role))){
+        const rally=el('<button class="btn gold" style="width:100%;margin-top:8px">Призвать к атаке босса</button>');B.appendChild(rally);
+        rally.onclick=async()=>{if(rally.disabled)return;rally.disabled=true;try{await NeonAccounts.rallyClan();toast('Призыв отправлен в чат клана')}catch(e){toast(e.message)}finally{rally.disabled=false}};
+      }
       if(cloudClan&&clan){
         const action=el('<button class="btn gray clan-membership-action" style="width:100%;margin-top:12px">'+(clan.leader?'Удалить клан':'Покинуть клан')+'</button>');
         B.appendChild(action);
