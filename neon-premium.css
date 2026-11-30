@@ -208,3 +208,24 @@
 .rift-service.rift-events .event-entry>span>small{color:#e5cce9}
 .rift-service.rift-events .event-entry>i{color:#ffe4ad}
 #screen[data-tab="shop"] button:focus-visible,.rift-service.rift-events button:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
+
+/* 3.0.8 — cinematic hero summon, no changes to reward logic */
+.pull-stage.tavern-cinematic .pull-relic{position:absolute;top:43%;left:50%;width:clamp(86px,27vmin,132px);border:2px solid var(--drop);background:radial-gradient(circle,#fff6dc 0%,var(--drop) 16%,#382052 48%,#160c2a 78%);animation:nr-summon-charge .85s ease-in both;box-shadow:0 0 25px var(--drop),inset 0 0 20px var(--drop)}
+.pull-ov[data-scene=rare] .tavern-cinematic .pull-relic{animation-duration:1.4s}
+.tavern-cinematic .pull-relic::before,.tavern-cinematic .pull-relic::after{content:'';position:absolute;inset:-35%;border:2px dashed var(--drop);border-radius:50%;pointer-events:none;animation:nr-summon-spin 2s linear infinite}
+.tavern-cinematic .pull-relic::after{inset:-65%;border:1px solid #ffe6ad;border-top:5px solid var(--drop);animation-direction:reverse;animation-duration:1.4s}
+.pull-stage.tavern-cinematic .tavern-room{animation:nr-summon-camera 4s ease-out both}
+.pull-stage.tavern-cinematic .tavern-dust i{width:5px;height:5px;background:var(--drop);box-shadow:0 0 10px var(--drop);animation:nr-summon-particle 1.15s linear infinite;animation-delay:calc(var(--i)*-.13s)}
+.pull-stage.tavern-cinematic.is-open .pull-preview,.pull-ov[data-scene=rare] .pull-stage.tavern-cinematic.is-open .pull-preview{animation:nr-summon-arrival .85s cubic-bezier(.15,.8,.2,1) both}
+.pull-stage.tavern-cinematic.is-open .pull-preview img{animation:nr-summon-float 1.8s ease-in-out .85s infinite alternate}
+.pull-stage.tavern-cinematic.is-open .pull-preview figcaption{animation:nr-summon-caption .6s .35s both}
+.pull-stage.tavern-cinematic.is-open::after,.pull-ov[data-scene=rare] .pull-stage.tavern-cinematic.is-open::after{inset:0;animation:nr-summon-flash .65s ease-out both;background:radial-gradient(ellipse at 50% 48%,#fff8e6 0%,var(--drop) 16%,transparent 65%)}
+@keyframes nr-summon-charge{0%{transform:translate(-50%,-50%) scale(.25) rotate(-35deg);opacity:0}30%{opacity:1}65%{transform:translate(-50%,-50%) scale(.85) rotate(45deg)}100%{transform:translate(-50%,-50%) scale(1.35) rotate(110deg);opacity:1}}
+@keyframes nr-summon-spin{to{transform:rotate(360deg)}}
+@keyframes nr-summon-camera{from{transform:scale(1.16)}to{transform:scale(1)}}
+@keyframes nr-summon-particle{0%{transform:translate3d(0,0,0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translate3d(12px,-260px,0) scale(1.2);opacity:0}}
+@keyframes nr-summon-arrival{0%{opacity:0;transform:translate3d(0,55px,0) scale(.72)}55%{opacity:1;transform:translate3d(0,-8px,0) scale(1.035)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes nr-summon-float{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+@keyframes nr-summon-caption{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nr-summon-flash{0%{opacity:.65;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
+@media(prefers-reduced-motion:reduce){.pull-stage.tavern-cinematic *,.pull-stage.tavern-cinematic::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important}}
