@@ -4293,9 +4293,27 @@ function gearArt(slot,tier,cls,size){const key=GEAR_ART[cls+'_'+slot]?cls+'_'+sl
 function openBag(){let tab='res';
   const o=el(`<div class="gacha fx2" style="background:linear-gradient(rgba(10,4,30,.15),rgba(10,4,30,.1) 30%,rgba(10,4,30,.5)),url(art/bg_bag.webp) center top/cover"></div>`);$('#app').appendChild(o);
   const GI={w:'sword',a:'armor',h:'helmet',b:'boot'};
+  const resourceInfo={
+    gold:['Основная валюта для развития героев и экипировки.','Кампания, лагерь, награды клана.'],
+    gems:['Премиальная игровая валюта.','Кампания, арена, награды событий.'],
+    exp:['Опыт для повышения уровня героев.','Кампания и лагерь.'],
+    tickets:['Билеты для призыва героев.','Награды входа, события и клановые боссы.'],
+    cores:['Материал развития спрайтов.','Награды клановых боссов.'],
+    guildCoins:['Валюта гильдии.','Клановые боссы.'],
+    urShard:['Универсальные осколки мифических героев.','Разлом и награды призыва.'],
+    hearts:['Валюта дружеского призыва.','Дружеская система.'],
+    awk:['Материал пробуждения.','Награды и обмен Небесного затмения.'],
+    riftKeys:['Ключи для тайника Разлома.','Награды и обмен Небесного затмения.']
+  };
+  function inspectResource(k){
+    const r=RES[k];if(!r)return;
+    const details=resourceInfo[k]||(k.startsWith('rs')?['Фрагмент реликвии.','Награды игровых режимов.']:['Материал улучшения.','Награды игровых режимов.']);
+    const count=tab==='res'?S[k]:inv()[k];
+    modal(r.n,`<div style="text-align:center;font-size:42px">${r.i}</div><p><b>В наличии: ${fmt(count||0)}</b></p><p>${details[0]}</p><p><b>Где получить:</b> ${details[1]}</p>`,[{t:'Закрыть',c:'gold'}],{keyboard:true});
+  }
   const render=()=>{let cells='';
-    if(tab==='res'){cells=Object.keys(RES).filter(k=>k!=='gear'&&k!=='pxp'&&(S[k]||0)>0).map(k=>`<div class="bgc" style="background-image:url(art/icons/frame_3.png)"><span class="bgi">${RES[k].i}</span><b>${fmt(S[k])}</b><small>${RES[k].n}</small></div>`).join('')}
-    else if(tab==='craft'||tab==='shard'){cells=Object.entries(inv()).filter(([k,v])=>v>0&&RES[k]&&(tab==='shard'?k.startsWith('rs'):!k.startsWith('rs'))).map(([k,v])=>`<div class="bgc" style="background-image:url(art/icons/frame_${+k.slice(-1)+1}.png)"><span class="bgi">${itemBig(k[0]==='i'?0:k[0]==='c'?1:2,+k.slice(-1),48)}</span><b>×${fmt(v)}</b><small>${RES[k].n}</small></div>`).join('')}
+    if(tab==='res'){cells=Object.keys(RES).filter(k=>k!=='gear'&&k!=='pxp'&&(S[k]||0)>0).map(k=>`<button type="button" class="bgc" data-resource="${k}" style="background-image:url(art/icons/frame_3.png);cursor:pointer"><span class="bgi">${RES[k].i}</span><b>${fmt(S[k])}</b><small>${RES[k].n}</small></button>`).join('')}
+    else if(tab==='craft'||tab==='shard'){cells=Object.entries(inv()).filter(([k,v])=>v>0&&RES[k]&&(tab==='shard'?k.startsWith('rs'):!k.startsWith('rs'))).map(([k,v])=>`<button type="button" class="bgc" data-resource="${k}" style="background-image:url(art/icons/frame_${+k.slice(-1)+1}.png);cursor:pointer"><span class="bgi">${itemBig(k[0]==='i'?0:k[0]==='c'?1:2,+k.slice(-1),48)}</span><b>×${fmt(v)}</b><small>${RES[k].n}</small></button>`).join('')}
     else{cells=Object.entries(S.bag||{}).filter(([k,v])=>v>0).sort((a,b)=>+b[0].slice(1)-+a[0].slice(1)).map(([k,v])=>{const sl=GEAR_SLOTS.find(x=>x.k===k[0]),t=+k.slice(1);return`<div class="bgc" style="background-image:url(art/icons/frame_${t+1}.png)"><span class="bgi">${gearArt(k[0],t,'war',52)||ICON.svg(GI[k[0]]||'bag','ri')}</span><b>×${v}</b><small style="color:${GEAR_TIERS[t].c}">${sl?sl.n:''} · ${GEAR_TIERS[t].n}</small></div>`}).join('')}
     o.innerHTML=`<div class="row" style="padding:10px"><button class="btn sm gray back">← Назад</button><span class="sp"></span></div><div class="ftitle">Сумка</div>
     <div style="position:absolute;left:8px;right:8px;top:38%;bottom:10px;display:flex;flex-direction:column;background:linear-gradient(#fffaf0,#f3e3bf);border:3px solid #f2c14e;box-shadow:0 0 0 2px #6b3410;border-radius:18px;padding:10px">
@@ -4303,6 +4321,7 @@ function openBag(){let tab='res';
       <div class="bgrid">${cells||'<div style="grid-column:1/-1;text-align:center;color:#8a5a2a;font:700 14px Philosopher,serif;padding:20px">Пока пусто — проходи этапы кампании</div>'}</div>
       ${tab==='gear'?'<button class="btn gold eqb" style="margin-top:8px">Надеть лучшее на отряд</button>':''}</div>`;
     $('.back',o).onclick=()=>{o.remove();refresh()};o.querySelectorAll('[data-bag-tab]').forEach(button=>button.onclick=()=>{tab=button.dataset.bagTab;render()});
+    o.querySelectorAll('[data-resource]').forEach(button=>button.onclick=()=>inspectResource(button.dataset.resource));
     const eb=$('.eqb',o);if(eb)eb.onclick=()=>{S.team.filter(Boolean).forEach(id=>equipBest(id));save();toast('Снаряжение надето');render()}};
   render()}
 function openStageRewards(){
