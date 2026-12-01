@@ -1224,7 +1224,7 @@ const RAR={
 const HEROES=[
  {id:'aurielle',name:'Ауриэль и Веспера',rar:'LIM',el:'light',cls:'war',title:'Сёстры затмения',
   look:{skin:'#ffe5e8',hair:'#eeeaff',hs:0,out:'#e4d9c9',acc:'#8abaff',eye:'#8dcfff',extra:['wings']},weapon:'blade2',
-  ult:{n:'Союз рассвета и тьмы',t:'row',m:2.15,st:'fragile',ch:.55,shieldRatio:.15},lore:'Веспера сражается мечом на земле. Ауриэль летит рядом, атакует магией света и защищает союзников.'},
+  ult:{n:'Союз рассвета и тьмы',t:'row',m:2.15,st:'fragile',ch:.55,shieldRatio:.15},lore:'Веспера летит выше и сражается мечом. Ауриэль держится ближе к земле, атакует магией света и защищает союзников.'},
  {id:'lunelle',name:'Люнель Лунная',rar:'LIM',el:'light',cls:'sup',title:'Садовница лунных вод',
   look:{skin:'#f9e2ed',hair:'#a587d6',hs:1,out:'#8d6ec0',acc:'#efd6ff',eye:'#c092f6',extra:['halo']},
   ult:{n:'Сад лотосов',t:'heal',m:1.25},lore:'Выращивает цветы на лунном свете и лечит ими ожоги Разлома.'},
@@ -2109,7 +2109,7 @@ const Battle=(()=>{
       const distance=HeroMovement.ease(p),travel=back?1-distance:distance;
       const action=back?'walk':'run';
       return {x:u.x+(cue.to.x-u.x)*travel,y:u.y+(cue.to.y-u.y)*travel,action,back,
-        phase:0,clock:CombatAnimation.strideTime(move*distance,unitH(u),action),blend:HeroMovement.gaitBlend(p)};
+        phase:0,clock:CombatAnimation.strideTime(move*distance,unitH(u)*unitVisualScale(u),action),blend:HeroMovement.gaitBlend(p)};
     }
     let phase=clip/motion.duration;
     if(clip>release&&hold){
@@ -2147,20 +2147,20 @@ const Battle=(()=>{
     astra:13,bastion:3,chrono:26,cipher:8,glitch:15,grom:8,kairos:7,
     lunelle:6,lyra:10,mila:9,murr:13,nyx:10,phoenix:9,pixel:6,
     pyro:14,rain:4,raven:13,scrap:6,silas:3,sol:9,tesla:8,
-    veira:4,volta:13,zhar:3,'sister-aurielle':5,'sister-vespera':5
+    veira:4,volta:13,zhar:3,'sister-vespera':5
   };
   const battleArtHeight=(id,h)=>h*.89*150/(150-(headOffsets[id]??0));
-  function sisterPosition(u,x,y,h,t){
-    const side=u.x>W*.51?-1:1;
-    return {x:clamp(x+side*h*.72,h*.34,W-h*.34),y:y-h*(.27+.053*Math.sin(t/260))};
-  }
-
+  const unitVisualScale=u=>u.hid==='aurielle'?.63:1;
+  const sisterArtHeight=u=>battleArtHeight('sister-vespera',unitH(u)*unitVisualScale(u));
   function sisterBolt(cue,target,release){
     if(headless)return;
-    const {u,rate}=cue,p=heroPoint(target),h=unitH(u),t=now();
-    const origin=sisterPosition(u,groundX(u),groundY(u),h,t);
-    fx.push({k:'proj',x0:origin.x,y0:origin.y-h*.52,x1:p.x,y1:p.y,target,
-      t0:cue.start+release/rate,dur:sisterFlight/rate,color:'#fff0ac',kind:'orb',arc:h*.22});
+    const {u,rate}=cue,p=heroPoint(target),height=sisterArtHeight(u);
+    const direction=battleDirection(u,target),face=CombatAnimation.facing(u.hid,direction.dx,direction.dy,u.facing);
+    const socket=CombatAnimation.hoverPosition(face.view,height,now(),face.flip);
+    const x=groundX(u)+(face.flip?-socket.x:socket.x)+Math.cos(direction.angle)*height*.12;
+    const y=groundY(u)+socket.y-height*.40;
+    fx.push({k:'proj',owner:u,x0:x,y0:y,x1:p.x,y1:p.y,target,
+      t0:cue.start+release/rate,dur:sisterFlight/rate,color:'#fff0ac',kind:'orb',arc:height*.20});
   }
 
   function skillRow(u){
@@ -2386,7 +2386,7 @@ const Battle=(()=>{
     }
     // units
     units.slice().sort((a,b)=>a.renderY-b.renderY).forEach(u=>{
-      const w=uw(u),h=unitH(u),X=u.renderX,Y=u.renderY;
+      const scale=unitVisualScale(u),w=uw(u)*scale,h=unitH(u)*scale,X=u.renderX,Y=u.renderY;
       let alpha=1;
       if(t<u.appear)return;
       if(t-u.appear<260)alpha=(t-u.appear)/260;
@@ -2431,21 +2431,10 @@ const Battle=(()=>{
         u.facing=facing;
         const id=facing.view.startsWith('back')?u.hid+'_b':u.hid;
         if(u.hid==='aurielle'){
-          const airborne=sisterPosition(u,X,Y,h,t);
-          const delta=airborne.x-X;
-          g.save();g.translate(delta,0);
-          g.globalAlpha=alpha*.20;g.fillStyle='#0e0920';
-          g.beginPath();g.ellipse(0,2*DPR,w*.22,w*.047,0,0,7);g.fill();
-          g.translate(0,airborne.y-Y);
-          g.globalAlpha=alpha;
-          if(facing.flip)g.scale(-1,1);
-          const casting=action==='attack'||action==='ult';
-          CombatAnimation.draw(g,'sister-aurielle',facing.view,casting?action:'idle',time+390,progress,battleArtHeight('sister-aurielle',h));
-          g.restore();
-          g.save();
-          if(facing.flip)g.scale(-1,1);
-          CombatAnimation.draw(g,'sister-vespera',facing.view,action,time,progress,battleArtHeight('sister-vespera',h),undefined,facing.blend);
-          g.restore();
+          const offset=CombatAnimation.hoverPosition(facing.view,sisterArtHeight(u),t,facing.flip);
+          g.save();g.globalAlpha=alpha*.28;g.fillStyle='#0e0920';
+          g.beginPath();g.ellipse(facing.flip?-offset.x:offset.x,3*DPR,w*.25,w*.056,0,0,7);g.fill();g.restore();
+          CombatAnimation.drawDuo(g,facing.view,action,t,progress,sisterArtHeight(u),facing.blend,facing.flip);
         }else{
           const artHeight=battleArtHeight(u.hid,h);
           if(!RIG.draw(g,id,action,time,progress,0,0,artHeight,facing.flip,facing)){
@@ -2492,7 +2481,7 @@ const Battle=(()=>{
         g.restore();
       }
       if(!u.dead&&alpha>0){
-        const bw=w*.62,bx=X-bw/2,by=Y-h*1.06-4*DPR,bh=6*DPR;
+        const bw=w*.62,bx=X-bw/2,by=Y-h*(u.hid==='aurielle'?1.40:1.06)-4*DPR,bh=6*DPR;
         g.fillStyle='rgba(8,4,20,.8)';g.beginPath();g.roundRect(bx-1.5*DPR,by-1.5*DPR,bw+3*DPR,bh+6*DPR,4*DPR);g.fill();
         const hp=Math.max(0,Math.min(1,u.hp/u.maxhp));
         g.strokeStyle='#c8a36e';g.lineWidth=.8*DPR;g.beginPath();g.roundRect(bx-1*DPR,by-1*DPR,bw+2*DPR,bh+2*DPR,3*DPR);g.stroke();

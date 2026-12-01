@@ -120,6 +120,38 @@ const CombatAnimation = (() => {
   }
 
   const isSister=hero=>hero.startsWith('sister-');
+  const rider='sister-aurielle',carrier='sister-vespera';
+  const shoulder={front:.54,'front-alt':.53,left:.47,right:-.47,'back-alt':-.53,back:-.54};
+  function hoverPosition(view,height,time,flip=false){
+    const frontal=view.startsWith('front')||view.startsWith('back');
+    const side=shoulder[view]*(flip&&frontal?-1:1);
+    return {x:height*side,y:height*(-.065+.032*Math.sin(time/260))};
+  }
+  function drawDuo(g,view,action,time,progress,height,blend,flip=false){
+    const light=hoverPosition(view,height,time,flip);
+    const casting=action==='attack'||action==='ult';
+    const moving=action==='walk'||action==='run';
+    const clip=casting?action:'idle';
+    const rear=view.startsWith('back');
+    const side=light.x<0?-1:1;
+    g.save();
+    if(flip)g.scale(-1,1);
+    const drawHover=()=>{
+      g.save();g.translate(light.x,light.y);
+      g.rotate(side*(.055+.018*Math.sin(time/310)));
+      const painted=draw(g,rider,view,clip,time+390,progress,height);
+      g.restore();
+      return painted;
+    };
+    const behind=rear&&drawHover();
+    g.save();g.translate(0,height*(-.48+.052*Math.sin(time/220+.8)));
+    g.rotate(-side*(moving?.13:.072+.022*Math.sin(time/275)));
+    const high=draw(g,carrier,view,clip,time,progress,height,undefined,blend);
+    g.restore();
+    const ahead=!rear&&drawHover();
+    g.restore();
+    return high||behind||ahead;
+  }
   function size(hero){
     return hero.startsWith('mob-')||hero.startsWith('companion-')?creatureSize:heroSize;
   }
@@ -128,7 +160,7 @@ const CombatAnimation = (() => {
     const stride=dims===heroSize&&name==='motion'&&!legacy;
     const weight=dims.width*dims.height*frameCount*(stride?2:groups[name].length);
     const revised=name==='motion'||hero==='bastion';
-    const source=isSister(hero)?`art/sisters/${hero.slice(7)}-${view}-${name}.webp?v=1`:
+    const source=isSister(hero)?`art/sisters/flight/${hero.slice(7)}-${view}-${name}.webp?v=chibi`:
       name==='companions'?`art/companions/${hero.slice(10)}.webp?v=1`:
       name==='actions'?`art/actions/${hero}-${view}.webp`:stride?`art/stride/${hero}-${view}.webp`:
       `art/combat/${hero}-${view}-${name}.webp?v=${revised?'stride2':'hd1'}`;
@@ -149,13 +181,18 @@ const CombatAnimation = (() => {
     tints.clear();deferred.clear();
   }
   function still(hero,view){
-    const source = isSister(hero)?`art/duo/miniatures/${hero.slice(7)}-${view}.webp`:
+    const source = isSister(hero)?`art/sisters/flight/${hero.slice(7)}-${view}.webp?v=chibi`:
       hero.startsWith('mob-') ? `art/enemy_${hero.slice(4)}.webp`
       : hero.startsWith('companion-') ? `art/sprite_${hero.slice(10)}.webp`
       : miniatureSource(hero,view);
     return load(stills,source,42);
   }
   function preload(hero,view,names=['rest']){
+    if(isSister(hero))names=names.filter(name=>name==='actions'||name==='rest');
+    if(hero==='aurielle'){
+      const clips=names.filter(name=>name==='actions'||name==='rest');
+      return Promise.all([preload(carrier,view,clips),preload(rider,view,clips)]);
+    }
     const fallbacks=isSister(hero)
       ? (names.length? [view]:turnViews).map(angle=>still(hero,angle).ready)
       : [warmTurn(hero).ready];
@@ -195,6 +232,7 @@ const CombatAnimation = (() => {
     return tile;
   }
   function draw(g,hero,view,action,time,progress,height,tint,blend=1){
+    if(hero==='aurielle')return drawDuo(g,view,action,time,progress,height,blend);
     if(isSister(hero)&&!['idle','attack','ult','walk','run'].includes(action))action='idle';
     if(blend<.22){action='idle';time=0}
     const key=action==='tap'?'attack':action;
@@ -226,6 +264,11 @@ const CombatAnimation = (() => {
     if(tint)return false;
     const fallback = still(hero,view).image;
     if(!fallback)return false;
+    if(isSister(hero)){
+      const {width,height:cellHeight,body,foot}=heroSize,k=height/body;
+      g.drawImage(fallback,-width*k/2,-foot*k,width*k,cellHeight*k);
+      return true;
+    }
     const w = height*fallback.naturalWidth/fallback.naturalHeight;
     g.drawImage(fallback,-w/2,-height,w,height);
     return true;
@@ -307,5 +350,5 @@ const CombatAnimation = (() => {
     g.restore();
   }
 
-  return {frameCount, frameIndex, strideTime, facing, preload, draw, effect, release};
+  return {frameCount, frameIndex, strideTime, facing, preload, hoverPosition, drawDuo, draw, effect, release};
 })();

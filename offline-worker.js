@@ -1,5 +1,5 @@
 const cachePrefix='neon-rift-offline-';
-const cacheName=cachePrefix+'embrace-lift-1';
+const cacheName=cachePrefix+'sister-chibi-1';
 const scope=new URL(self.registration.scope);
 const entry=new URL('index.html',scope).href;
 

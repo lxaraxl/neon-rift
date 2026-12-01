@@ -7,7 +7,7 @@ const HeroShowcase = (() => {
       const image=new Image();
       image.decoding='async';
       image.fetchPriority='low';
-      image.src=`art/showcase/${id}.webp?v=hero-movement`;
+      image.src=`art/showcase/${id}.webp?v=${id==='aurielle'?'chibi':'hero-movement'}`;
       images.set(id,image);
     }
     return images.get(id);
